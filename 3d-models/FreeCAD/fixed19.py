@@ -1,0 +1,421 @@
+"""Run from repository root using freecadcmd -c "exec(open('3d-models/FreeCAD/fixed19.py').read())"."""
+from pathlib import Path
+import math, json
+import FreeCAD as A, Part, MeshPart
+
+V = A.Vector
+Z = V(0, 0, 1)
+Y = V(0, 1, 0)
+root = Path("3d-models/FreeCAD/generated").resolve()
+out = root / "fixed19"
+out.mkdir(exist_ok=True)
+C = V(61.5, 5, 0)
+h = 11.3
+origin = V(0, 0, h)
+R = 9.525
+az = 5.25
+ar = math.sqrt((R + 2) ** 2 - (h - az) ** 2)
+split = 6.15
+tilt = 22
+rim_top = 19.0
+throat = 7.15
+clear_radius = 9.99
+
+
+def box(x, y, z, a, b, c):
+    return Part.makeBox(a - x, b - y, c - z, V(x, y, z))
+
+
+def cyl(x, y, r, z, t):
+    return Part.makeCylinder(r, t - z, V(x, y, z))
+
+
+def rnd(x, y, z, a, b, c, r):
+    p = box(x, y, z, a, b, c)
+    return p.makeFillet(r, [e for e in p.Edges if e.BoundBox.ZLength > 0.1])
+
+
+def rot(p, ang):
+    p.rotate(V(), Z, ang)
+    return p
+
+
+def sensor(x, y, z, a, b, c):
+    p = box(x, y, z, a, b, c)
+    p.rotate(V(), Y, tilt)
+    p.translate(origin)
+    return p
+
+
+def axle(r, w):
+    return Part.makeCylinder(r, 2 * w, V(ar, -w, az), Y)
+
+
+def shift(p, v):
+    q = p.copy()
+    q.translate(v)
+    return q
+
+
+def verify_capture(tray, cover):
+    """Fixed material points enclose the ball center. Every hull face must
+    fit in a disk smaller than the ball, so no center path can cross it."""
+    from itertools import combinations
+
+    points = [V(0, 0, 1.0)]
+    assert tray.isInside(points[0], 1e-6, False)
+    for r, z, angles in [
+        (7.22, 18.38, [-24, 0, 30, 56]),
+        (10.04, 11.05, [129, 158, 202, 231]),
+        (10.08, 8.6, [45, 75, 105, 135, 165, 195, 225, 255, 285, 315]),
+    ]:
+        for a in angles:
+            point = V(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z)
+            assert cover.isInside(point, 1e-6, False), (r, z, a)
+            points.append(point)
+    radii = []
+    for a, b, c in combinations(points, 3):
+        normal = (b - a).cross(c - a)
+        if normal.Length < 1e-8:
+            continue
+        distances = [normal.dot(p - a) for p in points]
+        if min(distances) < -1e-7 and max(distances) > 1e-7:
+            continue
+        assert normal.dot(origin - a) * sum(distances) > 0
+        x, y, w = sorted(((a - b).Length, (a - c).Length, (b - c).Length))
+        radii.append(
+            w / 2 if w * w >= x * x + y * y else x * y * w / (2 * normal.Length)
+        )
+    print("Capture radius", max(radii), flush=True)
+    assert max(radii) < R
+    (out / "capture.json").write_text(
+        json.dumps(
+            dict(
+                ball_radius_mm=R,
+                max_face_disk_radius_mm=max(radii),
+                radial_margin_mm=R - max(radii),
+                material_points=len(points),
+                supporting_triangles=len(radii),
+            ),
+            indent=2,
+        )
+        + "\n"
+    )
+
+
+def soften_edges(shape):
+    # Local points on the middle of exposed edges, independent of edge numbering.
+    # Round the crest and the ends separately from the load-bearing throat.
+    groups = [
+        (
+            0.36,
+            [
+                (8.3887, -1.653, 19),
+                (7.6081, 3.9012, 19),
+                (8.787, -4.6721, 17.1308),
+                (4.976, 8.6186, 17.1308),
+            ],
+        ),
+        (0.22, [(4.6428, 8.0416, 14.9848), (8.1987, -4.3593, 14.9848)]),
+        # Round the two ball guides.
+        (
+            0.30,
+            [
+                (-9.4457, -3.2524, 10.05),
+                (-5.73, -8.1833, 10.05),
+                (-5.73, 8.1833, 10.05),
+                (-9.4457, 3.2524, 10.05),
+            ],
+        ),
+        (
+            0.22,
+            [
+                (-9.0693, -4.189, 11.25),
+                (-6.7516, -7.3631, 11.25),
+                (-6.7516, 7.3631, 11.25),
+                (-9.0693, 4.189, 11.25),
+            ],
+        ),
+        # Shoulder over the sensor, then the exposed screw tabs and left rim.
+        (0.60, [(18.9, 1.6, 11.75)]),
+        (0.35, [(24.5, 1.15, 7.35)]),
+        (0.13, [(-12.5768, 8.8958, 7.35), (-12.5768, -8.8958, 7.35)]),
+        (0.14, [(-11.85, 0, 8.85)]),
+        (0.16, [(-8.7825, -5.611, 11.35), (-8.7825, 5.611, 11.35)]),
+    ]
+    for radius, points in groups:
+        edges = []
+        for point in points:
+            vertex = Part.Vertex(V(*point))
+            matches = [e for e in shape.Edges if e.distToShape(vertex)[0] < 0.001]
+            assert len(matches) == 1, point
+            edges.append(matches[0])
+        shape = shape.makeFillet(radius, edges)
+        assert shape.isValid(), points
+    return shape
+
+
+def build():
+    src = A.openDocument(str(root / "torabo-tsuki-om-keyboard-case.FCStd"))
+
+    def local(obj):
+        return shift(obj.Shape, -C)
+
+    tray = local(src.right_BottomTray)
+    plate = local(src.right_TopPlate)
+    pcb = local(src.right_PCB_reference)
+    # Close the slide and its underside rebate, and widen the cable exit.
+    tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
+    tray = tray.cut(box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
+    holes = [(-10.25, -7.25), (-10.25, 7.25), (21.2, 0)]
+
+    def outline(z, t):
+        p = cyl(0, 0, 11.85, z, t).fuse(rnd(8.4, -8.4, z, 24.5, 10.7, t, 2.7))
+        for x, y in holes[:2]:
+            p = p.fuse(cyl(x, y, 2.85, z, t))
+        return p.removeSplitter()
+
+    # Circular apron projects slightly beyond the old straight edge.
+    base = outline(0, split)
+    cover = outline(split, 8.85)
+    tower = rnd(9.3, -7.5, 8.8, 24.5, 10.7, 11.75, 2.5)
+    tower = tower.makeFillet(1.1, [e for e in tower.Edges if e.BoundBox.ZMin > 11.7])
+    cover = cover.fuse(tower).removeSplitter()
+    base = base.cut(Part.makeSphere(10.04, origin))
+    # Only the sector on the right has an overhang. Leave the other
+    # three cardinal directions open down to the bearing retainer.
+    def sector(start, end, top, radius):
+        wedge = rot(
+            Part.makeCylinder(11.6, top - 8.6, V(0, 0, 8.6), Z, end - start), start
+        )
+        wedge = wedge.makeFillet(
+            radius,
+            [
+                e
+                for e in wedge.Edges
+                if e.BoundBox.ZLength > 1
+                and e.BoundBox.XMax**2 + e.BoundBox.YMax**2 > 100
+            ],
+        )
+        return (
+            wedge.makeFillet(
+                radius, [e for e in wedge.Edges if e.BoundBox.ZMin > top - 0.01]
+            )
+            if top > 15
+            else wedge
+        )
+
+    rim = sector(-28, 60, rim_top, 0.85)
+    # Round the inner lip on a complete tool before clipping to the sector.
+    tool = cyl(0, 0, 12, 8.5, rim_top).cut(cyl(0, 0, throat, 8, 22))
+    tool = tool.makeFillet(
+        0.30,
+        [
+            e
+            for e in tool.Edges
+            if e.BoundBox.ZMin > rim_top - 0.01
+            and abs(e.Length - 2 * math.pi * throat) < 0.001
+        ],
+    )
+    rim = rim.common(tool).removeSplitter()
+    # Taper only the outside of the keeper. The original spherical contact
+    # surface, throat and rounded inside edge remain on the first tool.
+    crest_radius = 8.55
+    slope = 0.75
+    bevel = Part.makeCone(
+        crest_radius + slope * (rim_top - 8),
+        crest_radius - slope,
+        rim_top - 7,
+        V(0, 0, 8),
+        Z,
+    )
+    rim = rim.common(bevel).removeSplitter()
+    for (x, y), start in zip(holes[:2], (199, 125)):
+        guide = sector(start, start + 36, h - 0.05, 0.55)
+        boss = cyl(x, y, 2.8, 8.6, h + 0.05)
+        boss = boss.makeFillet(
+            0.3, [e for e in boss.Edges if e.BoundBox.ZMin > h - 0.01]
+        )
+        cover = cover.fuse(guide).fuse(boss)
+    cover = cover.fuse(rim).removeSplitter()
+    cavity = cyl(0, 0, clear_radius, 5, h).fuse(Part.makeSphere(clear_radius, origin))
+    cover = cover.cut(cavity).removeSplitter()
+    # A shallow floor relief below the ball.
+    tray = tray.cut(cyl(0, 0, 4, 1.18, 2))
+    base = base.cut(cyl(0, 0, 4, 1.18, 2))
+    tray = tray.fuse(base).removeSplitter()
+    bearing = []
+    pins = []
+    for a in (60, 180, 300):
+        # The two end saddles locate a slip-fit steel pin. The outer
+        # race has an independent, wider pocket and drops in vertically.
+        slot = box(ar - 2.35, -1.27, az - 2.32, ar + 2.33, 1.27, 9)
+        slot = slot.fuse(box(ar - 0.87, -3.19, az + 0.12, ar + 0.87, 3.19, 9))
+        slot = slot.fuse(shift(axle(0.87, 3.19), V(0, 0, 0.12))).removeSplitter()
+        tray = tray.cut(rot(slot, a))
+        cover = cover.cut(rot(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32), a))
+        pins.append(rot(axle(0.75, 3), a))
+        bearing.append(rot(axle(2, 1).cut(axle(0.75, 1.2)), a))
+    # The lens end is toward -Y, connector toward +Y. Keep narrow grooves
+    # only at the two PCB edges. Relief in between accepts both packages.
+    y0, y1 = -4.65, 8.75
+    channel = sensor(11.2, y0 - 0.22, -3.27, 17.25, y1 + 0.22, 3.27)
+    edge = sensor(13.7, y0 - 0.22, -3.9, 15.1, y1 + 0.22, 3.9)
+    window = sensor(6, -3.8, -2.7, 12, 3.8, 2.7)
+    # Vertical insertion: sweep the leftmost corners upward in the tray
+    # and the rightmost corners downward in the lid, retaining the inclined seats.
+    angle = math.radians(tilt)
+    for r0, r1, half in [(11.2, 17.25, 3.27), (13.7, 15.1, 3.9)]:
+        dx = r0 * math.cos(angle) - half * math.sin(angle)
+        dz = h - r0 * math.sin(angle) - half * math.cos(angle)
+        ux = r1 * math.cos(angle) + half * math.sin(angle)
+        uz = h - r1 * math.sin(angle) + half * math.cos(angle)
+        tray = tray.cut(box(dx, y0 - 0.22, dz, dx + 1.4, y1 + 0.22, split + 0.1))
+        cover = cover.cut(box(ux - 1.4, y0 - 0.22, split - 0.1, ux, y1 + 0.22, uz))
+    cable = box(11.0, 7.9, 2.0, 18.0, 11.4, 9.95)
+    for p in [channel, edge, window, cable]:
+        tray = tray.cut(p)
+        cover = cover.cut(p)
+    # Same FX-0235EB low-profile M2 screw at all three cover seats.
+    screws = []
+    seat = split + 1.20
+    tip = seat - 3.50
+    head_top = seat + 0.30
+    pilot_floor = 1.90
+    assert tip > pilot_floor and split - tip >= 2.0
+    for x, y in holes:
+        tray = tray.cut(cyl(x, y, 0.85, pilot_floor, 7))
+        cover = cover.cut(cyl(x, y, 1.15, 5, 22)).cut(cyl(x, y, 2.2, seat, 22))
+        # Open the screw seats outwards, keeping the full bearing surface.
+        if x < 0:
+            outer = cyl(x, y, 3.10, seat, 14).cut(cyl(0, 0, 11.65, 6, 15))
+        else:
+            outer = box(18.90, -10, seat, 26, 12, 14)
+        cover = cover.cut(outer)
+        head = cyl(x, y, 2, seat, head_top)
+        for ang in (0, 90):
+            recess = box(-1.05, -0.20, head_top - 0.16, 1.05, 0.20, head_top + 0.1)
+            head = head.cut(shift(rot(recess, ang), V(x, y, 0)))
+        screws.append(head.fuse(cyl(x, y, 1, tip, seat)))
+    tray = tray.removeSplitter()
+    cover = soften_edges(cover.removeSplitter())
+    cover.check(True)
+    ball = Part.makeSphere(R, origin)
+    board = sensor(14, y0, -3.7, 14.8, y1, 3.7)
+    lens = sensor(11.5, y0 + 0.35, -3.05, 14, 4.15, 3.05)
+    socket = sensor(11.95, 4.5, -2.95, 14, 8.65, 2.95)
+    chip = sensor(14.8, -3.8, -2.95, 16.95, 3.6, 2.95)
+    sensorpack = Part.makeCompound([board, lens, socket, chip])
+    races = Part.makeCompound(bearing)
+    shafts = Part.makeCompound(pins)
+    doc = A.newDocument("KomoroFixed19")
+    parts = {
+        "Tray": tray,
+        "Cover": cover,
+        "Ball": ball,
+        "Bearings": races,
+        "Axles": shafts,
+        "SensorPCB": board,
+        "Lens": lens,
+        "Connector": socket,
+        "Chip": chip,
+        "Screws": Part.makeCompound(screws),
+        "TopPlate": plate,
+        "KeyboardPCB": pcb,
+    }
+    coupon = tray.common(box(-14, -12, 0, 25, 11.95, 7)).removeSplitter()
+    assert coupon.isValid() and len(coupon.Solids) == 1
+
+    def export_mesh(p, path):
+        m = MeshPart.meshFromShape(
+            Shape=p, LinearDeflection=0.025, AngularDeflection=0.11, Relative=False
+        )
+        assert m.isSolid() and p.isValid() and len(p.Solids) == 1, str(path)
+        m.write(str(path))
+
+    export_mesh(coupon, out / "FitSample.stl")
+    for name, p in [("Tray", tray), ("Cover", cover)]:
+        export_mesh(
+            p.common(box(-16, 0.01, -1, 26, 25, 22)).removeSplitter(),
+            Path("/tmp/komoro19-section" + name + ".stl"),
+        )
+    checks = {}
+    for name, p in parts.items():
+        assert p.isValid() and all(s.Volume > 0 for s in p.Solids), name
+        if name in ("Tray", "Cover"):
+            assert len(p.Solids) == 1, (name, len(p.Solids))
+        obj = doc.addObject("Part::Feature", name)
+        obj.Shape = shift(p, C)
+        mesh = MeshPart.meshFromShape(
+            Shape=p, LinearDeflection=0.025, AngularDeflection=0.11, Relative=False
+        )
+        if name in ("Tray", "Cover"):
+            print(name, mesh.isSolid(), mesh.CountFacets, flush=True)
+            assert mesh.isSolid()
+            mesh.translate(C.x, C.y, 0)
+            mesh.write(str(out / (name + ".stl")))
+            mesh.translate(-C.x, -C.y, 0)
+        mesh.write("/tmp/komoro19-" + name + ".stl")
+
+    def check(name, p, q):
+        vol = p.common(q).Volume
+        checks[name] = round(vol, 7)
+        if abs(vol) > 1e-5:
+            print("INTERFERENCE", name, vol, flush=True)
+
+    for name, p in [("Tray", tray), ("Cover", cover)]:
+        for label, q in [
+            ("ball", ball),
+            ("module", sensorpack),
+            ("bearing", races),
+            ("axis", shafts),
+            ("plate", plate),
+            ("pcb", pcb),
+        ]:
+            check(name + "_" + label, p, q)
+    check("joint", tray, cover)
+    check("cover_screws", cover, parts["Screws"])
+    check("screw_ball", ball, parts["Screws"])
+    check("screw_module", sensorpack, parts["Screws"])
+    for i, (x, y) in enumerate(holes):
+        # Verify the full annular seat, pilot depth and approach from above.
+        annulus = cyl(x, y, 2, split, seat).cut(cyl(x, y, 1.15, split, seat))
+        checks[f"missing_seat_{i}"] = round(annulus.cut(cover).Volume, 7)
+        check(f"pilot_clear_{i}", tray, cyl(x, y, 0.85, tip, split))
+        entry = cyl(x, y, 2.1, seat, 24)
+        for label, solid in [("cover", cover), ("ball", ball), ("sensor", sensorpack)]:
+            check(f"head_access_{label}_{i}", solid, entry)
+    check("module_ball", ball, sensorpack)
+    check("module_bearings", sensorpack, races)
+    check("module_axles", sensorpack, shafts)
+    check("tray_ball_margin", tray, Part.makeSphere(R + 0.4, origin))
+    check("cover_ball_margin", cover, Part.makeSphere(R + 0.4, origin))
+    for a in (60, 180, 300):
+        check(
+            "bearing_drop_" + str(a),
+            tray,
+            rot(box(ar - 2, -1, az - 2, ar + 2, 1, 12), a),
+        )
+        check(
+            "pin_drop_" + str(a),
+            tray,
+            rot(box(ar - 0.75, -3, az + 0.12, ar + 0.75, 3, 12), a),
+        )
+    check("lid_over_ball", cover, cyl(0, 0, R + 0.4, 5, h))
+    check("inverted_free_travel", cover, shift(ball, V(0, 0, 0.60)))
+    assert cover.common(shift(ball, V(0, 0, 0.8))).Volume > 0
+    verify_capture(tray, cover)
+    for i in range(1, 21):
+        check("module_drop_" + str(i), tray, shift(sensorpack, V(0, 0, i * 0.25)))
+        check("lid_drop_" + str(i), cover, shift(sensorpack, V(0, 0, -i * 0.5)))
+    for i, b in enumerate(bearing):
+        assert ball.distToShape(b)[0] < 1e-5
+        check("contact_" + str(i), ball, b)
+    doc.recompute()
+    doc.saveAs(str(out / "Komoro-Fixed19.FCStd"))
+    (out / "checks.json").write_text(json.dumps(checks, indent=2) + "\n")
+    assert max(map(abs, checks.values())) < 1e-5
+    print("PASS", flush=True)
+
+
+build()

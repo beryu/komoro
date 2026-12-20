@@ -1,0 +1,7 @@
+{
+  "ball_radius_mm": 9.525,
+  "max_face_disk_radius_mm": 9.235363071029948,
+  "radial_margin_mm": 0.28963692897005267,
+  "material_points": 19,
+  "supporting_triangles": 38
+}
