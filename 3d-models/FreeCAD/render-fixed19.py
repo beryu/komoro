@@ -36,7 +36,8 @@ for n, m in dict(
     Tray=ivory,
     Cover=mat((0.055, 0.27, 0.34)),
     Bearings=silver,
-    Axles=silver,
+    BearingScrews=mat((0.28, 0.32, 0.37), 0.80, 0.27),
+    Holders=mat((0.055, 0.36, 0.39)),
     Screws=silver,
     Ball=mat((0.41, 0.45, 0.52), 0.82, 0.22),
     SensorPCB=mat((0.05, 0.44, 0.22)),
@@ -117,7 +118,14 @@ for n in ["Tray", "Cover"]:
     parts[n].hide_render = True
     b.ops.wm.stl_import(filepath="/tmp/komoro19-section" + n + ".stl")
     b.context.object.data.materials.append(parts[n].data.materials[0])
-for n in ["TopPlate", "KeyboardPCB", "Axles", "Bearings", "Connector"]:
+for n in [
+    "TopPlate",
+    "KeyboardPCB",
+    "BearingScrews",
+    "Holders",
+    "Bearings",
+    "Connector",
+]:
     parts[n].hide_render = True
 parts["Ball"].hide_render = False
 s.render.resolution_y = 650
@@ -135,3 +143,24 @@ cam.rotation_euler = (
 ).to_euler()
 s.render.filepath = str(out / "inverted.png")
 b.ops.render.render(write_still=True)
+
+# Align the actual carrier, bearing and screw on their common axis.
+for o in s.objects:
+    if o.type == "MESH" and o.name != "Plane":
+        o.hide_render = True
+components = {}
+for n, src in [("Holder", "Holders"), ("Race", "Bearings"), ("Screw", "BearingScrews")]:
+    b.ops.wm.stl_import(filepath="/tmp/komoro19-single" + n + ".stl")
+    obj = b.context.object
+    obj.data.materials.append(parts[src].data.materials[0])
+    components[n] = obj
+    bevel = obj.modifiers.new("Illustration", "BEVEL")
+    bevel.width = 0.027
+    bevel.segments = 2
+    obj.modifiers.new("Normals", "WEIGHTED_NORMAL")
+s.render.resolution_y = 830
+s.cycles.samples = 16
+shot("holder", (16, -12, 12), (0, 0, 2.8), 11)
+components["Screw"].location.y = -6.7
+components["Race"].location.z = 4.1
+shot("assembly", (21, -13, 14), (0, -3.0, 4.7), 17.5)

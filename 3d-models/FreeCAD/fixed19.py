@@ -51,6 +51,27 @@ def axle(r, w):
     return Part.makeCylinder(r, 2 * w, V(ar, -w, az), Y)
 
 
+def bearing_holder():
+    """U carrier. Screw travels from -Y through clearance, race and pilot."""
+
+    def bore(r, start, end):
+        return Part.makeCylinder(r, end - start, V(ar, start, az), Y)
+
+    # A small land at each end restrains the inner ring, leaving the
+    # outside of each cheek clear of the rotating outer race.
+    holder = rnd(ar - 1.25, -2.15, 1.65, ar + 1.25, 3.05, 6.65, 0.32)
+    holder = holder.cut(box(ar - 2, -1.29, 2.94, ar + 2, 1.29, 7))
+    holder = holder.fuse(bore(0.97, -1.30, -1.10)).fuse(bore(0.97, 1.10, 1.30))
+    holder = holder.cut(bore(0.81, -3, 0)).cut(bore(0.575, 0, 4)).removeSplitter()
+    head = bore(1.4, -3.15, -2.15)
+    head = head.makeFillet(0.28, [e for e in head.Edges if e.BoundBox.YMax < -3.14])
+    for dx, dz in [(0.75, 0.14), (0.14, 0.75)]:
+        head = head.cut(box(ar - dx, -3.2, az - dz, ar + dx, -2.83, az + dz))
+    screw = head.fuse(bore(0.70, -2.15, 2.85))
+    race = axle(2, 1).cut(axle(0.75, 1.2))
+    return holder, screw, race
+
+
 def shift(p, v):
     q = p.copy()
     q.translate(v)
@@ -245,17 +266,23 @@ def build():
     base = base.cut(cyl(0, 0, 4, 1.18, 2))
     tray = tray.fuse(base).removeSplitter()
     bearing = []
-    pins = []
+    holders = []
+    fasteners = []
+    holder, fastener, race = bearing_holder()
+    holder.check(True)
+    # Flat floor sets the bearing axis. A shallow extension on just one
+    # end accepts the screw head and keys each carrier to the pocket.
+    pocket = rnd(ar - 1.39, -2.3, 1.65, ar + 1.39, 3.20, 9, 0.32)
+    pocket = pocket.fuse(box(ar - 1.56, -3.37, 3.63, ar + 1.56, -2.1, 9))
+    slot = pocket.fuse(box(ar - 2.35, -1.27, az - 2.32, ar + 2.33, 1.27, 9))
+    relief = pocket.common(box(ar - 3, -4, 5, ar + 3, 4, 6.88))
+    relief = relief.fuse(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32))
     for a in (60, 180, 300):
-        # The two end saddles locate a slip-fit steel pin. The outer
-        # race has an independent, wider pocket and drops in vertically.
-        slot = box(ar - 2.35, -1.27, az - 2.32, ar + 2.33, 1.27, 9)
-        slot = slot.fuse(box(ar - 0.87, -3.19, az + 0.12, ar + 0.87, 3.19, 9))
-        slot = slot.fuse(shift(axle(0.87, 3.19), V(0, 0, 0.12))).removeSplitter()
-        tray = tray.cut(rot(slot, a))
-        cover = cover.cut(rot(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32), a))
-        pins.append(rot(axle(0.75, 3), a))
-        bearing.append(rot(axle(2, 1).cut(axle(0.75, 1.2)), a))
+        tray = tray.cut(rot(slot.copy(), a))
+        cover = cover.cut(rot(relief.copy(), a))
+        holders.append(rot(holder.copy(), a))
+        fasteners.append(rot(fastener.copy(), a))
+        bearing.append(rot(race.copy(), a))
     # The lens end is toward -Y, connector toward +Y. Keep narrow grooves
     # only at the two PCB edges. Relief in between accepts both packages.
     y0, y1 = -4.65, 8.75
@@ -307,14 +334,16 @@ def build():
     chip = sensor(14.8, -3.8, -2.95, 16.95, 3.6, 2.95)
     sensorpack = Part.makeCompound([board, lens, socket, chip])
     races = Part.makeCompound(bearing)
-    shafts = Part.makeCompound(pins)
+    shafts = Part.makeCompound(fasteners)
+    carriers = Part.makeCompound(holders)
     doc = A.newDocument("KomoroFixed19")
     parts = {
         "Tray": tray,
         "Cover": cover,
         "Ball": ball,
         "Bearings": races,
-        "Axles": shafts,
+        "BearingScrews": shafts,
+        "Holders": carriers,
         "SensorPCB": board,
         "Lens": lens,
         "Connector": socket,
@@ -333,6 +362,11 @@ def build():
         assert m.isSolid() and p.isValid() and len(p.Solids) == 1, str(path)
         m.write(str(path))
 
+    export_mesh(shift(holder, V(-ar, 0, -1.65)), out / "BearingHolder.stl")
+    for label, item in [("Holder", holder), ("Screw", fastener), ("Race", race)]:
+        export_mesh(
+            shift(item, V(-ar, 0, -1.65)), Path("/tmp/komoro19-single" + label + ".stl")
+        )
     export_mesh(coupon, out / "FitSample.stl")
     for name, p in [("Tray", tray), ("Cover", cover)]:
         export_mesh(
@@ -368,7 +402,8 @@ def build():
             ("ball", ball),
             ("module", sensorpack),
             ("bearing", races),
-            ("axis", shafts),
+            ("bearing_screws", shafts),
+            ("holders", carriers),
             ("plate", plate),
             ("pcb", pcb),
         ]:
@@ -387,7 +422,22 @@ def build():
             check(f"head_access_{label}_{i}", solid, entry)
     check("module_ball", ball, sensorpack)
     check("module_bearings", sensorpack, races)
-    check("module_axles", sensorpack, shafts)
+    check("module_bearing_screws", sensorpack, shafts)
+    check("module_holders", sensorpack, carriers)
+    check("screws_vs_races", shafts, races)
+    check("holders_vs_races", carriers, races)
+    check("ball_vs_holders", ball, carriers)
+    check("holder_ball_margin", Part.makeSphere(R + 0.20, origin), carriers)
+    check("bearing_screw_ball_margin", Part.makeSphere(R + 0.2, origin), shafts)
+    check("ball_vs_bearing_screws", ball, shafts)
+    check("cover_screws_vs_holders", parts["Screws"], carriers)
+    check("cover_screws_vs_bearing_screws", parts["Screws"], shafts)
+    # Ignore only the threaded portion of the M1.4 pilot intersection.
+    check("screw_entry", fastener.common(box(ar - 2, -4, 3, ar + 2, 1.09, 7)), holder)
+    check("screw_pilot", Part.makeCylinder(0.574, 2.2, V(ar, 1, az), Y), holder)
+    check("tool_access", Part.makeCylinder(1.5, 20, V(ar, -23.15, az), Y), holder)
+    check("bearing_into_holder", box(ar - 2, -1, az - 2, ar + 2, 1, 12), holder)
+    check("outer_race_rotation", axle(2.10, 1.14).cut(axle(1.0, 1.2)), holder)
     check("tray_ball_margin", tray, Part.makeSphere(R + 0.4, origin))
     check("cover_ball_margin", cover, Part.makeSphere(R + 0.4, origin))
     for a in (60, 180, 300):
@@ -397,9 +447,19 @@ def build():
             rot(box(ar - 2, -1, az - 2, ar + 2, 1, 12), a),
         )
         check(
-            "pin_drop_" + str(a),
+            "holder_drop_" + str(a),
             tray,
-            rot(box(ar - 0.75, -3, az + 0.12, ar + 0.75, 3, 12), a),
+            rot(box(ar - 1.25, -2.15, 1.65, ar + 1.25, 3.05, 15), a),
+        )
+        check(
+            "head_drop_" + str(a),
+            tray,
+            rot(box(ar - 1.40, -3.15, 3.85, ar + 1.4, -2.15, 15), a),
+        )
+        check(
+            "module_vs_holder_path_" + str(a),
+            sensorpack,
+            rot(box(ar - 1.4, -3.15, 1.65, ar + 1.4, 3.05, 16), a),
         )
     check("lid_over_ball", cover, cyl(0, 0, R + 0.4, 5, h))
     check("inverted_free_travel", cover, shift(ball, V(0, 0, 0.60)))
