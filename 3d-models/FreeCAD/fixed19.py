@@ -8,7 +8,7 @@ Z = V(0, 0, 1)
 Y = V(0, 1, 0)
 root = Path("3d-models/FreeCAD/generated").resolve()
 out = root / "fixed19"
-out.mkdir(exist_ok=True)
+
 C = V(61.5, 5, 0)
 h = 11.3
 origin = V(0, 0, h)
@@ -176,15 +176,8 @@ def soften_edges(shape):
     return shape
 
 
-def build():
-    src = A.openDocument(str(root / "torabo-tsuki-om-keyboard-case.FCStd"))
-
-    def local(obj):
-        return shift(obj.Shape, -C)
-
-    tray = local(src.right_BottomTray)
-    plate = local(src.right_TopPlate)
-    pcb = local(src.right_PCB_reference)
+def fixed_mount(tray):
+    """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
     tray = tray.cut(box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
@@ -349,7 +342,6 @@ def build():
     races = Part.makeCompound(bearing)
     shafts = Part.makeCompound(fasteners)
     carriers = Part.makeCompound(holders)
-    doc = A.newDocument("KomoroFixed19")
     parts = {
         "Tray": tray,
         "Cover": cover,
@@ -363,9 +355,30 @@ def build():
         "Chip": chip,
         "Screws": Part.makeCompound(screws),
         "Inserts": Part.makeCompound(inserts),
-        "TopPlate": plate,
-        "KeyboardPCB": pcb,
     }
+    return parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
+                   insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
+                   window, cable, sensorpack, bearing)
+
+
+def build():
+    src = A.openDocument(str(root / "torabo-tsuki-om-keyboard-case.FCStd"))
+
+    def local(obj):
+        return shift(obj.Shape, -C)
+
+    tray = local(src.right_BottomTray)
+    plate = local(src.right_TopPlate)
+    pcb = local(src.right_PCB_reference)
+    out.mkdir(exist_ok=True)
+    parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
+            insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
+            window, cable, sensorpack, bearing) = fixed_mount(tray)
+    parts.update(TopPlate=plate, KeyboardPCB=pcb)
+    tray, cover, ball, races, shafts, carriers = (
+        parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
+    )
+    doc = A.newDocument("KomoroFixed19")
     coupon = tray.common(box(-14, -12, 0, 25, 11.95, 7)).removeSplitter()
     assert coupon.isValid() and len(coupon.Solids) == 1
 
@@ -536,4 +549,5 @@ def build():
     print("PASS", flush=True)
 
 
-build()
+if __name__ == "__main__":
+    build()

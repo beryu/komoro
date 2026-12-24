@@ -1,6 +1,7 @@
 *.FCStd1
 *.FCBak
 *.step
+!3d-models/folding-unibody/short-cable/generated/trackball_cover.step
 *-backups
 img/raw
 .DS_Store

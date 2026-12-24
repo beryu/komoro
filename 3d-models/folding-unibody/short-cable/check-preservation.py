@@ -12,6 +12,14 @@ report={'baseline_commit':args.baseline_commit,'baseline_CAD_sha256':hashlib.sha
 def delta(x,y):return x.cut(y).Volume+y.cut(x).Volume
 for o in a.Objects:
  if o.Name.startswith('Reference_') and o.Name!='Reference_Power_wire_internal_reserved' and b.getObject(o.Name):
+  if o.Name=='Reference_Trackball_visual_only':
+   # The C slide reference was centred at (77,13.5). Preserve its sphere
+   # while relocating it to the split fixed mount relative to the right PCB.
+   target=b.getObject(o.Name).Shape
+   displacement=A.Vector(81.55,11,11.3)-o.Shape.CenterOfMass
+   assert delta(o.Shape.translated(displacement),target)<.001
+   report['ball_translation_mm']=list(displacement)
+   continue
   d=delta(o.Shape,b.getObject(o.Name).Shape);assert d<.001,(o.Name,d)
   report['unchanged_reference_difference_mm3'][o.Name]=d
 for n in ('left_plate','latch_slider','battery_cap'):

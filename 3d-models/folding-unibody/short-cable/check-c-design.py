@@ -41,10 +41,10 @@ for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6
 assert p['left_tray'].common(box(-28,0,-1.21,10,54,1.21)).Volume<.001
 assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.03)).Volume<.001
 # Only two original power lids; no long upper or rear underside shroud.
-assert set(p)=={'left_tray','left_plate','right_tray','right_plate','right_cable_cover','latch_cap','latch_slider','power_lid','power_rear_lid','battery_cap'}
+assert set(p)=={'left_tray','left_plate','right_tray','right_plate','right_cable_cover','latch_cap','latch_slider','power_lid','power_rear_lid','battery_cap','trackball_cover'}
 wires=[r['Power_wire_GND_nominal'],r['Power_wire_VBUS_nominal']]
 wire=Part.makeCompound(wires)
-fixed_names=['right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Trackball_reserved_envelope']
+fixed_names=['right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Trackball_visual_only']
 fixed=Part.makeCompound([r[n] for n in fixed_names]+[s for n,s in p.items() if not n.startswith('left_')])
 assert wire.common(fixed).Volume<.001,'wire hits stationary parts'
 report['fixed_clearances_mm']={n:wire.distToShape(r[n])[0] for n in fixed_names}

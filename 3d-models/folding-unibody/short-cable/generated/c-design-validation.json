@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "c3189e0af45a36d82bab775edabedd82a59582a9561ce837b4125c75ba03a0ff",
-  "checker_sha256": "1d1bfa982ad53699fe42fb07debc48c32b0b9452d32b513eb4b563ed0781513d",
+  "CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
+  "checker_sha256": "e51f638ef5ef21ab0334dfd8f20413ee0d7e65d03d9b77e761b95dfa1091916a",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -39,6 +39,10 @@
       "closed_STL": true
     },
     "power_rear_lid": {
+      "valid_closed_single_solid": true,
+      "closed_STL": true
+    },
+    "trackball_cover": {
       "valid_closed_single_solid": true,
       "closed_STL": true
     }
@@ -309,7 +313,7 @@
     "Switch_assumed": 0.049999999999998934,
     "Switch_knob_assumed": 4.24605099003371,
     "Power_disconnect_reserved": 42.05,
-    "Trackball_reserved_envelope": 47.86389817901159
+    "Trackball_visual_only": 60.01922046003575
   },
   "wire_surface_gap_mm": 0.08215896236967078,
   "minimum_moving_gap_mm": 0.47999999999998977,
