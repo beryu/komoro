@@ -1,4 +1,4 @@
-"""Audit the approved functional geometry against the pre-C CAD."""
+"""Audit the approved functional geometry against the previous C CAD."""
 from pathlib import Path
 import argparse,json,hashlib,runpy
 parser=argparse.ArgumentParser(description="Compare saved C CAD to an explicit upstream pre-C baseline")
@@ -11,18 +11,27 @@ a=A.openDocument(str(args.baseline_cad));b=A.openDocument(str(out/'folding-unibo
 report={'baseline_commit':args.baseline_commit,'baseline_CAD_sha256':hashlib.sha256(args.baseline_cad.read_bytes()).hexdigest(),'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'CAD_sha256':hashlib.sha256((out/'folding-unibody-rev-a.FCStd').read_bytes()).hexdigest(),'unchanged_reference_difference_mm3':{},'unchanged_part_difference_mm3':{},'protected_interfaces_difference_mm3':{}}
 def delta(x,y):return x.cut(y).Volume+y.cut(x).Volume
 for o in a.Objects:
- if o.Name.startswith('Reference_') and o.Name!='Reference_Power_wire_internal_reserved' and b.getObject(o.Name):
-  if o.Name=='Reference_Trackball_visual_only':
-   # The C slide reference was centred at (77,13.5). Preserve its sphere
-   # while relocating it to the split fixed mount relative to the right PCB.
-   target=b.getObject(o.Name).Shape
-   displacement=A.Vector(81.55,11,11.3)-o.Shape.CenterOfMass
-   assert delta(o.Shape.translated(displacement),target)<.001
-   report['ball_translation_mm']=list(displacement)
-   continue
-  d=delta(o.Shape,b.getObject(o.Name).Shape);assert d<.001,(o.Name,d)
+ if o.Name.startswith('Reference_'):
+  assert b.getObject(o.Name), o.Name
+  d=delta(o.Shape,b.getObject(o.Name).Shape);assert abs(d)<.001,(o.Name,d)
   report['unchanged_reference_difference_mm3'][o.Name]=d
-for n in ('left_plate','latch_slider','battery_cap'):
+# The four case pieces change only at the old/new bosses and screw pads.
+lib=runpy.run_path(str(out.parents[2]/'FreeCAD/generate-keyboard-case.py'),run_name='library')
+for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
+ data=lib['_board_data'](out.parents[3]/'pcb'/lib['PCB_FILENAMES'][side])
+ regions=[]
+ for center in lib['MOUNT_CENTERS'][side]:
+  x,y=data['transform'](center)
+  regions.append(Part.makeBox(8,12,8,A.Vector(x+dx-4,y+dy-6,-.1)))
+ mask=Part.makeCompound(regions)
+ for suffix in ('tray','plate'):
+  n=side+'_'+suffix
+  before=a.getObject('Print_'+n).Shape
+  after=b.getObject('Print_'+n).Shape
+  d=delta(before.cut(mask),after.cut(mask))
+  assert abs(d)<.001,(n,d)
+  report['protected_interfaces_difference_mm3'][n+'_outside_mounts']=d
+for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap','trackball_cover','right_cable_cover'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)
  report['unchanged_part_difference_mm3'][n]=d
 for n in ('left_tray','right_tray'):
