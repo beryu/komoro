@@ -65,6 +65,18 @@ def chamfer_top(shape, z, amount, predicate=lambda e: True):
     return result
 
 
+# Index 2 is the right front mount next to the latch. Move it away
+# from the housing without encroaching on the routed PCB corner.
+MOUNT_OFFSETS = {'left': {}, 'right': {2: (.4, -.5)}}
+
+
+def centres(lib, side, data):
+    for i, point in enumerate(lib['MOUNT_CENTERS'][side]):
+        x, y = data['transform'](point)
+        dx, dy = MOUNT_OFFSETS[side].get(i, (0, 0))
+        yield x + dx, y + math.copysign(lib['SPLIT_MOUNT_SHIFT'], y) + dy
+
+
 def apply(parts, refs, base):
     box, union = base['box'], base['union']
     lib = runpy.run_path(str(ROOT/'3d-models/FreeCAD/generate-keyboard-case.py'),run_name='split_library')
@@ -74,8 +86,15 @@ def apply(parts, refs, base):
     for side,offset in [('left',V(-148.55,0,0)),('right',V(20.05,6,0))]:
         original_doc = App.newDocument('LegacyBottom')
         flat_doc = App.newDocument('FlatBottom')
-        before,_ = lib['_make_side'](original_doc,ROOT,side)
-        after,_ = lib['_make_side'](flat_doc,ROOT,side,legacy_bottom_features=False)
+        before,old_plate = lib['_make_side'](original_doc,ROOT,side)
+        after,new_plate = lib['_make_side'](
+            flat_doc,ROOT,side,legacy_bottom_features=False,reinforced=True,
+            mount_offsets=MOUNT_OFFSETS[side])
+        # Transfer only changes to the screw pads, retaining the C cutouts.
+        plate = parts[side+'_plate']
+        add = new_plate.Shape.cut(old_plate.Shape).translated(offset)
+        remove = old_plate.Shape.cut(new_plate.Shape).translated(offset)
+        parts[side+'_plate'] = plate.fuse(add).cut(remove).removeSplitter()
         fill = after.Shape.cut(before.Shape).translated(offset)
         shave = before.Shape.cut(after.Shape).translated(offset)
         if side == 'right':
@@ -86,6 +105,15 @@ def apply(parts, refs, base):
         parts[name] = prior.fuse(fill).cut(shave)
         if side == 'left':
             parts[name] = parts[name].cut(box(-28,0,-1.21,10,54,1.21))
+        # The hinge rails extend into space that was empty in BOTH
+        # source trays. Drill after merging so no rail blocks a pilot.
+        data = lib['_board_data'](ROOT/'pcb'/lib['PCB_FILENAMES'][side])
+        seat = base['PCB_TOP'] - lib['MELT_DEPTH']
+        depth = lib['M2_INSERT_PILOT_DEPTH']
+        for x, y in centres(lib, side, data):
+            pilot = Part.makeCylinder(lib['M2_INSERT_PILOT_DIAMETER']/2,
+                                      depth + .1, offset + V(x,y,seat-depth))
+            parts[name] = parts[name].cut(pilot)
         parts[name] = parts[name].removeSplitter()
         receipt['bottom_changes'][side] = {'added_mm3':parts[name].cut(prior).Volume,
                                          'removed_mm3':prior.cut(parts[name]).Volume}

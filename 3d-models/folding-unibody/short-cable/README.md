@@ -6,14 +6,23 @@
 
 購入部品・製造先・1台分の数量は[購入リンク付き部品表](PARTS.md)を参照。現行分割版からの流用とC専用品、未選定品・実機確認事項を分けて記載している。
 
+## 上板固定用の熱圧入インサート
+
+**旧C案からは左右トレーと左右上板の4点をセットで交換する。** 旧上板はねじ位置が合わない。PCB、電池カバー、ヒンジ機構、固定式トラックボールカバーはそのまま使用できる。前後への張り出しにより、収納時の奥行きは約85.35 mmから約90.2 mmになる。
+
+- 左右各4か所のボスを分割型と同じ直径6.4 mmに拡大。ねじ中心を手前側は手前へ、奥側は奥へ1.9 mm移動した。右手前のヒンジ寄り1か所はラッチ収納部から離すため、旧位置から右へ0.4 mm、手前へ計2.4 mm移動した。
+- 穴入口には直径5.0 mm、深さ0.30 mmの樹脂の逃げを設けた。下穴はくぼみの底から直径3.2 mm、深さ4.0 mm。ヒンジ補強レールを結合した後で下穴を仕上げる。インサート外径3.6 mmに対する公称肉厚は片側1.4 mm。
+- 基板を載せる前にSL-M2-3.0を垂直に熱圧入し、上端をくぼみの底に揃える。樹脂が冷めてから、ねじを使わずに基板と上板が浮かずに収まることを確認する。上板の厚さ1.5 mm、M2×3.5 mm低頭ねじの入りは公称1.7 mm。上板用8個と固定式カバー用3個でインサートは合計11個。
+- [圧入後の隙間検査](generated/mount-validation.json)では外周が半径方向に0.40 mm、くぼみの中で樹脂が上へ0.25 mm膨らむと仮定。ねじ頭を含むボス周辺を包む円柱と反対側の外形の距離を、回転軸に直交する断面で検査する。1°ごとに区間中央での投影に半区間の最大移動量を加え、角度の間も含めて評価する。検査上の最小隙間は基板まで0.305 mm、ラッチ収納部まで約0.59 mm、左の閉じ止めの傾斜部まで約0.76 mm、くぼみ内の樹脂から上板まで0.05 mm。開閉中のボス周辺と反対側の部品の距離は保守的な下限で1.25 mm以上。実際の熱変形量は材料・印刷・圧入条件に依存する。くぼみの外へのあふれ、反り、ねじの保持力やラッチの操作感は試作時に確認する。
+
 ## 19.05 mm 固定式トラックボール
 
 ![固定式の開状態](generated/open-render.png)
 
-従来の長穴と裏面のねじ頭用のくぼみを埋め、右トレーにセンサー溝とホルダー受けを一体化した。球中心は右基板の原点から (61.5, 5.0) mm、底面から11.3 mm。C案の右基板の移動量 (20.05, 6.0) mm を加えた組立座標は (81.55, 11.0, 11.3) mm。旧C案の球の表示位置から右へ4.55 mm、手前へ2.50 mm移った。上板やヒンジに変更はない。
+従来の長穴と裏面のねじ頭用のくぼみを埋め、右トレーにセンサー溝とホルダー受けを一体化した。球中心は右基板の原点から (61.5, 5.0) mm、底面から11.3 mm。C案の右基板の移動量 (20.05, 6.0) mm を加えた組立座標は (81.55, 11.0, 11.3) mm。旧C案の球の表示位置から右へ4.55 mm、手前へ2.50 mm移った。ヒンジの軸位置は同じ。
 
 - 旧C案から交換する印刷物は[右トレー](generated/right_tray.stl)、[カバー](generated/trackball_cover.stl)各1個、[共通ホルダー](../../FreeCAD/generated/fixed19/BearingHolder.stl)3個。カバーはスライサーで底を造形面に合わせる。分割型の右トレーは使用しない。
-- 電子部品を入れる前に、カバー用のSL-M2-3.0を3か所に熱圧入する。上端は合わせ面から0.30 mm下のくぼみの底に揃える。冷却後に浮きがないことを確認する。カバーはM2×3.5 mm低頭3本、ベアリングはM1.4×5 mmを各1本で固定する。[共通のセンサー・ホルダー取付手順](../../FreeCAD/generated/fixed19/README.md)を参照。C案の上板用ボス8か所の形状とねじ位置は従来どおり。
+- 電子部品を入れる前に、カバー用のSL-M2-3.0を3か所に熱圧入する。上端は合わせ面から0.30 mm下のくぼみの底に揃える。冷却後に浮きがないことを確認する。カバーはM2×3.5 mm低頭3本、ベアリングはM1.4×5 mmを各1本で固定する。[共通のセンサー・ホルダー取付手順](../../FreeCAD/generated/fixed19/README.md)を参照。
 - [保存CADの検査](generated/fixed19-validation.json)で、試し刷り範囲の支持座とカバー、球、内部部品を分割型と比較した。圧入前の下穴とインサート外径の締め代は意図した重なり。カバーは高さ19 mm、球頂点は20.825 mm。[分割型と同じスイッチ・キーキャップの装着時実測値](../README.md)を使用。基板上面Z=6.1 mmからキーキャップ最高部まで10.5 mmで、キー天面を16×16 mmの平面として扱う。ヒンジ軸はZ=18.5 mmなので、閉じたときのキー天面は無負荷でZ=2×18.5−(6.1＋10.5)=20.4 mm。球との重なりは0.425 mm、カバーとの高さの差は1.4 mm。球に触れる左の1キーだけが0.5 mm沈めば閉じる計算になる（0.1 mm単位）。最後の5°は0.1°刻みで確認した。実際のキー形状・スイッチ荷重・公差・センサーFFCの曲げは未確認。電源を切り、仮組みで抵抗を確かめながら閉じる。
 
 ![固定式の閉状態](generated/folded-render.png)
@@ -36,8 +45,8 @@
 | 配線室の天井 | Z=3〜4.5 mm、厚さ1.5 mm |
 | 回転軸 | Z=18.5 mm、既存と同じ |
 | 右端末側のリボン最高部 | Z=14.3 mm |
-| 全体の開状態 | 約301.2×85.35×22.7 mm（CAD包絡） |
-| 全体の閉状態 | 約166.6×85.35×38.2 mm（CAD包絡） |
+| 全体の開状態 | 約301.2×90.2×22.7 mm（CAD包絡） |
+| 全体の閉状態 | 約166.6×90.2×38.2 mm（CAD包絡） |
 
 右PCBの移動で奥行きが増える。外形は今回の保存CADの包絡値。
 
@@ -69,7 +78,7 @@ Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_co
 
 1. 親ディレクトリの `generate.py` で元のCADを生成する。
 2. 通常のPython（NumPy/SciPy）で `solve-cable.py`、`check-cable.py` を順に実行する。37姿勢の経路と公称長・自己接触の検証を保存する。
-3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-layout.py`、`check-fixed19.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。
+3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-layout.py`、`check-fixed19.py`、`check-mounts.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。
 4. 環境変数 `FOLD_MODEL_DIR` にこのディレクトリの絶対パスを指定し、Blenderで親の `export-blender.py` を実行する。
 5. Blenderで `check-blender.py` を実行する。親の `render-open-folded.py` は同じ環境変数と `FOLD_REVIEW_FILE=komoro-folding-101mm.blend` を指定する。配線確認画像は `render-cable.py` で生成し、通常のPython（Pillow）で `compose-routing.py` を実行して比較画像を更新する。
 
@@ -95,6 +104,6 @@ GND/VBUSはそれぞれ被覆外径1 mmの公称実体。溝半径は0.66 mmで�
 
 ### upstream機構の比較記録
 
-`check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` は比較元を明示して再実行できる。今回の比較元はmaster `a526e46c976348cc82a9f2439c18f4f923d71c47` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。球の位置変更を別に検証し、元のPCB・キーなどの参照27個、電池カバー・左上板・ラッチスライダ、軸付近の機構面とふた取付面の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線との余裕は開口まで2.772 mm、全高切欠きまでの正確値は同JSONに記録する（実USBプラグの保証ではない）。
+`check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` は比較元を明示して再実行できる。今回の比較元はmaster `eac35578e8f90a20adf8a5ebc03a834dc8c80099` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。左右トレー・上板のボス周辺を除く形状、軸付近の機構面とふた取付面、その他の印刷部品7点、PCB・キーなどの参照38点の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線との余裕は開口まで2.772 mm、全高切欠きまでの正確値は同JSONに記録する（実USBプラグの保証ではない）。
 
 このMacではFreeCAD Pythonに `PYTHONPATH=/Applications/FreeCAD.app/Contents/Resources/lib` を指定する。Blenderの実行ファイルは `/Applications/Blender.app/Contents/MacOS/Blender`。再生成は作業用チェックアウトで行い、親の既存成果物の更新は本案の変更に混ぜない。

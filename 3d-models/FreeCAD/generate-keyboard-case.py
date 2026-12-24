@@ -651,7 +651,7 @@ def _close_stl_roundoff(path: Path):
         raise ValueError(f"STL mesh is not closed: {path}")
 
 
-def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False):
+def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None):
     pcb_path = repo_root / "pcb" / PCB_FILENAMES[side]
     data = _board_data(pcb_path)
     pcb_wire = _wire_from_records(data["records"])
@@ -675,11 +675,14 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
     mounting_holes = [{"cad_x": data["transform"](center)[0],
                        "cad_y": data["transform"](center)[1]}
                       for center in MOUNT_CENTERS[side]]
-    # Folding variants import this function with the original screw pattern.
+    # The original hinge frame still uses the legacy screw pattern.
     boss_radius = (SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER) / 2
     if reinforced:
         for hole in mounting_holes:
             hole["cad_y"] += math.copysign(SPLIT_MOUNT_SHIFT, hole["cad_y"])
+    for index, (dx, dy) in (mount_offsets or {}).items():
+        mounting_holes[index]["cad_x"] += dx
+        mounting_holes[index]["cad_y"] += dy
     case_outer_face = outer_face
     case_cavity_face = cavity_face
     top_z = BOTTOM_THICKNESS + PCB_THICKNESS + TOP_PLATE_GAP

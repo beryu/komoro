@@ -1,8 +1,8 @@
 {
-  "baseline_commit": "a526e46c976348cc82a9f2439c18f4f923d71c47",
-  "baseline_CAD_sha256": "c3189e0af45a36d82bab775edabedd82a59582a9561ce837b4125c75ba03a0ff",
-  "checker_sha256": "69bffcad1d17c27e1db6e538c809d46a31200d7dde7b189667d49aecd189d8f0",
-  "CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
+  "baseline_commit": "eac35578e8f90a20adf8a5ebc03a834dc8c80099",
+  "baseline_CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
+  "checker_sha256": "09f7a72c30faf2a7b6e97965831127a19c5ba9b592548727755bdeac04fea0a8",
+  "CAD_sha256": "f2d7a80ce1481ab7916ec57ea95d6783fe4418c2338485a4155da41e747e5510",
   "unchanged_reference_difference_mm3": {
     "Reference_Keys_left": 0.0,
     "Reference_left_PCB_reference": 0.0,
@@ -27,17 +27,36 @@
     "Reference_Latch_spring_envelope": 0.0,
     "Reference_AAA_holder_bounding_box_unmeasured": 0.0,
     "Reference_AAA_holder_visual_only": 0.0,
+    "Reference_Power_wire_internal_reserved": 0.0,
     "Reference_Power_wire_GND_nominal": 0.0,
     "Reference_Power_wire_VBUS_nominal": 0.0,
     "Reference_left_socket_assumed": 0.0,
-    "Reference_right_socket_assumed": 0.0
+    "Reference_right_socket_assumed": 0.0,
+    "Reference_Trackball_visual_only": 0.0,
+    "Reference_Fixed19_Bearings": 0.0,
+    "Reference_Fixed19_BearingScrews": 0.0,
+    "Reference_Fixed19_Holders": 0.0,
+    "Reference_Fixed19_SensorPCB": 0.0,
+    "Reference_Fixed19_Lens": 0.0,
+    "Reference_Fixed19_Connector": 0.0,
+    "Reference_Fixed19_Chip": 0.0,
+    "Reference_Fixed19_Screws": 0.0,
+    "Reference_Fixed19_Inserts": 0.0
   },
   "unchanged_part_difference_mm3": {
-    "left_plate": 0.0,
     "latch_slider": 0.0,
-    "battery_cap": 0.0
+    "battery_cap": 0.0,
+    "power_lid": 0.0,
+    "power_rear_lid": 0.0,
+    "latch_cap": 0.0,
+    "trackball_cover": 0.0,
+    "right_cable_cover": 0.0
   },
   "protected_interfaces_difference_mm3": {
+    "left_tray_outside_mounts": 0.0,
+    "left_plate_outside_mounts": 0.0,
+    "right_tray_outside_mounts": 0.0,
+    "right_plate_outside_mounts": 0.0,
     "left_tray-3": 0.0,
     "left_tray70": 0.0,
     "right_tray-3": 0.0,
@@ -46,11 +65,6 @@
     "power_lid": 0.0,
     "power_rear_lid": 0.0
   },
-  "ball_translation_mm": [
-    4.550000000000011,
-    -2.5,
-    0.0
-  ],
   "USB_reservations": {
     "opening": {
       "right_tray": {

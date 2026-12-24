@@ -151,7 +151,9 @@ for n,s in parts.items():
     ns0=runpy.run_path(str(BASE.parent/'FreeCAD/generate-keyboard-case.py'),run_name='split_library') if n==next(iter(parts)) else ns0
     ns0['_close_stl_roundoff'](OUT/(n+'.stl'))
     assert Mesh.Mesh(str(OUT/(n+'.stl'))).isSolid(),n
-    Part.export([o],str(OUT/(n+'.step')))
+    step_path = OUT/(n+'.step')
+    Part.export([o],str(step_path))
+    step_path.write_text('\n'.join(line.rstrip() for line in step_path.read_text().splitlines())+'\n')
     print('EXPORTED', n, flush=True)
     bb=s.BoundBox;check['parts'][n]={'volume_mm3':s.Volume,'size_mm':[bb.XLength,bb.YLength,bb.ZLength],'valid_solid':True,'closed_STL':True}
     preview[n]=meshdata(s)
