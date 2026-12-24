@@ -115,12 +115,21 @@ regenerated from those boards.
   cable passage. The top plate also has a 12 mm wide, full-height notch starting
   at local X=11.5 mm, 0.8 mm before the STEP receptacle mouth, so the raised
   roof does not protrude in front of the port or block the plug housing.
-- Four M2 insert bosses per half follow the former mounting-hole centres. The
-  current boards have routed `Edge.Cuts` screw reliefs in place of the old
-  `MountingHole_5mm` footprints. The bosses are 4.6 mm in diameter, with 3.2 mm
-  insert pilots, 4.0 mm deep from the lowered tray top. The bosses extend to
-  the tray bottom so their routed-edge portions have no underside gaps; each
-  top plate has 2.4 mm screw holes.
+- Each split half has four 6.4 mm bosses for SL-M2-3.0 inserts. Each
+  screw centre moves 1.9 mm outward along Y from the PCB relief centre,
+  toward the front or rear edge. Use matching trays and top plates. The PCB
+  stays unchanged. Folding variants retain their original pattern.
+  The bosses extend to the bed. Each has a 5.0 mm diameter melt pocket
+  0.30 mm deep. Set the insert flush with the pocket floor. The 3.2 mm
+  pilot extends another 4.0 mm below that floor. A 3.6 mm insert leaves
+  1.4 mm radial wall thickness. The 1.5 mm plate has 2.4 mm through holes.
+  M2×3.5 screws reach 1.7 mm into the insert.
+- The generator checks a 3.6 mm radius envelope (0.40 mm radial growth)
+  and 0.25 mm of raised plastic within the pocket. The minimum remaining
+  gaps are 0.305 mm to the routed PCB, 1.93 mm to the approximate Choc
+  socket body and 0.05 mm above the raised plastic. These are assumed
+  deformations. Check for flash beyond the pocket, solder protrusions
+  and warping before tightening. [Rear boss and PCB](generated/fixed19/mount.png)
 - The right PCB's trackball cutout has a 34 mm back edge and continues one
   17 mm switch column to the right. The tray floor spans both areas, extends
   4.7 mm south of the former front edge, and has a 2 mm radius at both exposed

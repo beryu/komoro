@@ -39,6 +39,7 @@ for n, m in dict(
     BearingScrews=mat((0.28, 0.32, 0.37), 0.80, 0.27),
     Holders=mat((0.055, 0.36, 0.39)),
     Screws=silver,
+    Inserts=mat((0.86, 0.46, 0.11), 0.72, 0.29),
     Ball=mat((0.41, 0.45, 0.52), 0.82, 0.22),
     SensorPCB=mat((0.05, 0.44, 0.22)),
     Lens=mat((0.025, 0.055, 0.09), 0.35, 0.16),
@@ -108,6 +109,9 @@ b.ops.export_scene.gltf(
 for obj in parts.values():
     obj.scale = (1,) * 3
 shot("right", (0, -65, 145), (2, 32, 4), 156)
+parts["TopPlate"].hide_render = True
+shot("mount", (-27, 84, 30), (-20, 69, 5), 20)
+parts["TopPlate"].hide_render = False
 shot("main", (-14, -64, 74), (4, 0, 7), 58)
 shot("top", (3, -0.1, 70), (3, 0, 6), 49)
 for n in ["Screws", "Cover", "Ball"]:
@@ -121,6 +125,7 @@ for n in ["Tray", "Cover"]:
 for n in [
     "TopPlate",
     "KeyboardPCB",
+    "Inserts",
     "BearingScrews",
     "Holders",
     "Bearings",

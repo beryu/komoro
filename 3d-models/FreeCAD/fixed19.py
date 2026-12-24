@@ -190,15 +190,17 @@ def build():
     tray = tray.cut(box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
     holes = [(-10.25, -7.25), (-10.25, 7.25), (21.2, 0)]
 
-    def outline(z, t):
+    boss_radius = 3.2
+
+    def outline(z, t, ear_radius):
         p = cyl(0, 0, 11.85, z, t).fuse(rnd(8.4, -8.4, z, 24.5, 10.7, t, 2.7))
         for x, y in holes[:2]:
-            p = p.fuse(cyl(x, y, 2.85, z, t))
+            p = p.fuse(cyl(x, y, ear_radius, z, t))
         return p.removeSplitter()
 
     # Circular apron projects slightly beyond the old straight edge.
-    base = outline(0, split)
-    cover = outline(split, 8.85)
+    base = outline(0, split, boss_radius)
+    cover = outline(split, 8.85, 2.85)
     tower = rnd(9.3, -7.5, 8.8, 24.5, 10.7, 11.75, 2.5)
     tower = tower.makeFillet(1.1, [e for e in tower.Edges if e.BoundBox.ZMin > 11.7])
     cover = cover.fuse(tower).removeSplitter()
@@ -308,10 +310,21 @@ def build():
     seat = split + 1.20
     tip = seat - 3.50
     head_top = seat + 0.30
-    pilot_floor = 1.90
-    assert tip > pilot_floor and split - tip >= 2.0
+    # SL-M2-3.0. Keep the raised seating rim outside the melt relief.
+    pilot_r, insert_r, relief_r = 1.6, 1.8, 2.5
+    insert_top = split - 0.30
+    pilot_floor = insert_top - 4.0
+    assert insert_top - 3 < tip <= insert_top - 2 + 1e-8
+    inserts = []
     for x, y in holes:
-        tray = tray.cut(cyl(x, y, 0.85, pilot_floor, 7))
+        tray = tray.cut(cyl(x, y, pilot_r, pilot_floor, 7))
+        tray = tray.cut(cyl(x, y, relief_r, insert_top, 7))
+        # Nominal knurl envelope intentionally intersects the unpressed pilot.
+        inserts.append(
+            cyl(x, y, insert_r, insert_top - 3, insert_top).cut(
+                cyl(x, y, 1, pilot_floor, split)
+            )
+        )
         cover = cover.cut(cyl(x, y, 1.15, 5, 22)).cut(cyl(x, y, 2.2, seat, 22))
         # Open the screw seats outwards, keeping the full bearing surface.
         if x < 0:
@@ -349,6 +362,7 @@ def build():
         "Connector": socket,
         "Chip": chip,
         "Screws": Part.makeCompound(screws),
+        "Inserts": Part.makeCompound(inserts),
         "TopPlate": plate,
         "KeyboardPCB": pcb,
     }
@@ -412,14 +426,58 @@ def build():
     check("cover_screws", cover, parts["Screws"])
     check("screw_ball", ball, parts["Screws"])
     check("screw_module", sensorpack, parts["Screws"])
+    check("insert_screws", parts["Inserts"], parts["Screws"])
+    # Bounding scenarios, not a material simulation. Include the full
+    # bearing pockets, optical channel and cable passage in the keep-outs.
+    radial, upward = 0.40, 0.25
+    gaps = {}
+    keepouts = dict(
+        ball=ball,
+        holders=carriers,
+        bearing_screws=shafts,
+        bearings=races,
+        module=sensorpack,
+        plate=plate,
+        pcb=pcb,
+        cable=cable,
+        sensor_groove=Part.makeCompound([channel, edge, window]),
+        bearing_pockets=Part.makeCompound(
+            [rot(slot.copy(), a) for a in (60, 180, 300)]
+        ),
+    )
     for i, (x, y) in enumerate(holes):
         # Verify the full annular seat, pilot depth and approach from above.
         annulus = cyl(x, y, 2, split, seat).cut(cyl(x, y, 1.15, split, seat))
         checks[f"missing_seat_{i}"] = round(annulus.cut(cover).Volume, 7)
-        check(f"pilot_clear_{i}", tray, cyl(x, y, 0.85, tip, split))
+        pilot = cyl(x, y, pilot_r, pilot_floor, split)
+        check(f"pilot_clear_{i}", tray, pilot)
+        wall = cyl(x, y, boss_radius, pilot_floor, insert_top).cut(pilot)
+        checks[f"missing_wall_{i}"] = round(wall.cut(tray).Volume, 7)
+        melt = cyl(x, y, relief_r, insert_top, insert_top + upward)
+        check(f"relief_clear_{i}", tray, melt)
+        expanded = cyl(x, y, boss_radius + radial, pilot_floor, split)
+        check(f"expanded_cover_{i}", expanded, cover)
+        gaps[i] = dict(cover=round(melt.distToShape(cover)[0], 5))
+        for label, solid in keepouts.items():
+            check(f"expanded_{label}_{i}", expanded, solid)
+            gaps[i][label] = round(expanded.distToShape(solid)[0], 5)
+        assert min(gaps[i].values()) > 0, gaps[i]
         entry = cyl(x, y, 2.1, seat, 24)
         for label, solid in [("cover", cover), ("ball", ball), ("sensor", sensorpack)]:
             check(f"head_access_{label}_{i}", solid, entry)
+    (out / "insert-clearance.json").write_text(
+        json.dumps(
+            dict(
+                centers_xy_mm=holes,
+                envelope_radius_mm=boss_radius + radial,
+                radial_growth_mm=radial,
+                upward_growth_mm=upward,
+                clearance_mm=gaps,
+            ),
+            indent=2,
+        )
+        + "\n"
+    )
     check("module_ball", ball, sensorpack)
     check("module_bearings", sensorpack, races)
     check("module_bearing_screws", sensorpack, shafts)
