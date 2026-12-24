@@ -24,8 +24,8 @@ for n in ('Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed',
 pw=refs['Power_wire_internal_reserved'].common(Part.makeCompound([right,refs['right_PCB_reference'],refs['right_XIAO_reference']])).Volume
 assert pw<.001,('power route obstructed',pw)
 report['power_route_overlap_mm3']=pw
-fixed_components=Part.makeCompound([s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_reserved_envelope')])
-key_pieces=[s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider']+[s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_reserved_envelope')]
+fixed_components=Part.makeCompound([s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_visual_only')])
+key_pieces=[s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider']+[s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_visual_only')]
 def bb_overlap(a,b):
  return all(getattr(a,c+'Max')>=getattr(b,c+'Min') and getattr(b,c+'Max')>=getattr(a,c+'Min') for c in 'XYZ')
 def blocked(k,angle):
@@ -38,6 +38,8 @@ for angle in (0,180):
  assert shafts.common(cable['solid'](angle)).Volume<.001,'screw crosses ribbon'
 report['bottom_screw_wire_overlap_mm3']=0.
 leftkeys=list(refs['Keys_left'].Solids)
+# All mount hardware is below the keeper. Include it explicitly in key checks.
+key_pieces.extend(s for n,s in refs.items() if n.startswith('Fixed19_'))
 closedkeys=[];maximum=0
 for angle in range(0,181,5):
  ribbon=cable['solid'](angle)
@@ -57,7 +59,10 @@ for angle in range(0,181,5):
     if not blocked(k.translated(App.Vector(0,0,-shift)),angle):break
    else:raise AssertionError(('key travel exceeds 2 mm',angle))
   presses.append(shift)
-  if angle==180:closedkeys.append(k.translated(App.Vector(0,0,-shift)))
+  if angle==180:
+   closedkeys.append(k.translated(App.Vector(0,0,-shift)))
+   if shift:report.setdefault('closed_pressed_keys',[]).append(
+    dict(center_mm=list(k.CenterOfMass),press_mm=shift))
  maximum=max(maximum,max(presses))
  report['sweep'].append({'angle_deg':angle,'ribbon_overlap_mm3':overlap,'moving_case_overlap_mm3':rigid,'key_press_max_mm':max(presses)})
  print('SWEEP',angle,overlap,max(presses),flush=True)

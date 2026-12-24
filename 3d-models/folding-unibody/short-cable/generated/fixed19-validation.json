@@ -1,0 +1,254 @@
+{
+  "center_mm": [
+    81.55,
+    11.0,
+    11.3
+  ],
+  "split_difference_mm3": {
+    "Tray": 0.0,
+    "Cover": 0.0,
+    "Ball": 0.0,
+    "Bearings": 0.0,
+    "BearingScrews": 0.0,
+    "Holders": 0.0,
+    "SensorPCB": 0.0,
+    "Lens": 0.0,
+    "Connector": 0.0,
+    "Chip": 0.0,
+    "Screws": 0.0,
+    "Inserts": 0.0
+  },
+  "closure": [
+    {
+      "angle_deg": 175.0,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.1,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.2,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.3,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.4,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.5,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.6,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.7,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.8,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 175.9,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.0,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.1,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.2,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.3,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.4,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.5,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.6,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.7,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.8,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 176.9,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.0,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.1,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.2,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.3,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.4,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.5,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.6,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.7,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.8,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 177.9,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.0,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.1,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.2,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.3,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.4,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.5,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.6,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.7,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.8,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 178.9,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.0,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.1,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.2,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.3,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.4,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.5,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.6,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.7,
+      "pressed_xy_mm_and_depth": []
+    },
+    {
+      "angle_deg": 179.8,
+      "pressed_xy_mm_and_depth": [
+        [
+          -87.05,
+          14.5,
+          0.2
+        ]
+      ]
+    },
+    {
+      "angle_deg": 179.9,
+      "pressed_xy_mm_and_depth": [
+        [
+          -87.05,
+          14.5,
+          0.3
+        ]
+      ]
+    },
+    {
+      "angle_deg": 180.0,
+      "pressed_xy_mm_and_depth": [
+        [
+          -87.05,
+          14.5,
+          0.5
+        ]
+      ]
+    }
+  ],
+  "installed_key_mm": {
+    "pcb_surface_z": 6.1,
+    "switch_and_keycap_height": 10.500000000000002,
+    "unpressed_closed_z": 20.400000000000002,
+    "ball_top_z": 20.825000000000003,
+    "ball_overlap": 0.4250000000000007,
+    "cover_vertical_clearance": 1.3995762134592056
+  },
+  "max_press_mm": 0.5
+}

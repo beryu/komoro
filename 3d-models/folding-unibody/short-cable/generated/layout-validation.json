@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "c3189e0af45a36d82bab775edabedd82a59582a9561ce837b4125c75ba03a0ff",
+  "CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
   "sweep": [
     {
       "angle_deg": 0,
@@ -221,7 +221,7 @@
       "angle_deg": 180,
       "ribbon_overlap_mm3": 0.0,
       "moving_case_overlap_mm3": 0.0,
-      "key_press_max_mm": 1.0
+      "key_press_max_mm": 0.5
     }
   ],
   "part_overlaps": {},
@@ -235,5 +235,15 @@
   },
   "power_route_overlap_mm3": 0.0,
   "bottom_screw_wire_overlap_mm3": 0.0,
-  "maximum_key_press_mm": 1.0
+  "closed_pressed_keys": [
+    {
+      "center_mm": [
+        -87.05000000000001,
+        14.5,
+        13.85
+      ],
+      "press_mm": 0.5
+    }
+  ],
+  "maximum_key_press_mm": 0.5
 }

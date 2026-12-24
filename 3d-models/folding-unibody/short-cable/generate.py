@@ -109,16 +109,25 @@ c_receipt=c_design['apply'](parts,refs,ns)
 # Actual female body envelope, separate from the existing header references.
 for side,cx,cy in (('left',-33.85,44.5),('right',34.25,44.5)):
     refs[side+'_socket_assumed']=box(cx-1.525,cy-5.905,8.12,3.05,11.81,5.08)
-# Keep the base visualization references that have no native Reference_ object.
-refs['Trackball_visual_only']=Part.makeSphere(9.525,V(77,13.5,11.3))
-for n,o in [('Trackball_visual_only','Reference_Trackball_visual_only')]:
-    if n not in refs and old.getObject(o):refs[n]=shape(o)
+# Keep the original folding tray, hinge and wiring. Only the local
+# trackball features are shared with the split design.
+mount_file=BASE.parent/'FreeCAD/fixed19.py'
+fixed=runpy.run_path(str(mount_file))
+anchor=V(20.05,6,0)+fixed['C']
+mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor))
+parts['right_tray']=mount.pop('Tray').translated(anchor)
+parts['trackball_cover']=mount.pop('Cover').translated(anchor)
+refs.pop('Trackball_reserved_envelope',None)
+refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)
+for name,solid in mount.items():
+    refs['Fixed19_'+name]=solid.translated(anchor)
+print('FIXED19',anchor,flush=True)
 
 doc=App.newDocument('Folding101Layout')
 check={'revision':'101.6 mm cable layout study / unprinted','axis_z_mm':18.5,'key_counts':oldcheck['key_counts'],'parts':{},
- 'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (Path(__file__),HERE/'c-design.py',BASE/'generated/folding-unibody-rev-a.FCStd',BASE.parent/'FreeCAD/generate-keyboard-case.py')},
+ 'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (mount_file,Path(__file__),HERE/'c-design.py',BASE/'generated/folding-unibody-rev-a.FCStd',BASE.parent/'FreeCAD/generate-keyboard-case.py')},
  'battery_service':{'cell_center_x_mm':10.,'cell_center_z_mm':12.,'cover_top_z_mm':19.},
- 'right_PCB_translation_y_mm':6.,
+ 'right_PCB_translation_y_mm':6., 'ball_center_mm':[anchor.x,anchor.y,fixed['h']],
  'c_design':c_receipt,
  'unverified':['mated connector height','real solder joints and USB plug','wire insulation and bend durability','ribbon strain and fatigue','printed fit']}
 preview={}
@@ -133,11 +142,17 @@ for n,s in parts.items():
     s=s.removeSplitter();parts[n]=s
     assert s.isValid() and len(s.Solids)==1,(n,'invalid/disconnected',len(s.Solids))
     o=feature('Print_'+n,s)
-    m=Mesh.Mesh(s.tessellate(.08));m.write(str(OUT/(n+'.stl')))
+    if n in ('right_tray','trackball_cover'):
+        import MeshPart
+        m=MeshPart.meshFromShape(Shape=s,LinearDeflection=.025,AngularDeflection=.11,Relative=False)
+    else:
+        m=Mesh.Mesh(s.tessellate(.08))
+    m.write(str(OUT/(n+'.stl')))
     ns0=runpy.run_path(str(BASE.parent/'FreeCAD/generate-keyboard-case.py'),run_name='split_library') if n==next(iter(parts)) else ns0
     ns0['_close_stl_roundoff'](OUT/(n+'.stl'))
     assert Mesh.Mesh(str(OUT/(n+'.stl'))).isSolid(),n
     Part.export([o],str(OUT/(n+'.step')))
+    print('EXPORTED', n, flush=True)
     bb=s.BoundBox;check['parts'][n]={'volume_mm3':s.Volume,'size_mm':[bb.XLength,bb.YLength,bb.ZLength],'valid_solid':True,'closed_STL':True}
     preview[n]=meshdata(s)
 for n,s in refs.items():

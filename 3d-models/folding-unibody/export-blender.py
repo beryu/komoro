@@ -208,7 +208,7 @@ def build_scene(name, closed=False, service=False, battery_service=False):
     model = []
     for part in PRINTS:
         c = covers if 'cable_cover' in part else lid if part in ('power_lid','power_rear_lid') else battery_lid if part == 'battery_cap' else parts
-        mat = MAT['plate'] if part.endswith('plate') or part in ('power_lid','power_rear_lid', 'battery_cap', 'latch_cap') else MAT['black'] if part == 'latch_slider' else MAT['shell']
+        mat = MAT['plate'] if part.endswith('plate') or part in ('power_lid','power_rear_lid', 'battery_cap', 'latch_cap', 'trackball_cover') else MAT['black'] if part == 'latch_slider' else MAT['shell']
         obj = object_for(c, name + ' / ' + part, MESH[part], mat, closed and part.startswith('left_'))
         obj['CAD_part'] = part
         if not (service and 'cable_cover' in part) and not (battery_service and part == 'battery_cap'):
@@ -236,6 +236,10 @@ def build_scene(name, closed=False, service=False, battery_service=False):
                 y = sum(obj.data.vertices[i].co.y for i in poly.vertices) / len(poly.vertices)
                 poly.material_index = 1 if y < min_y + .00675 else 0
         model.append(obj)
+    for source in (n for n in MESH if n.startswith('Fixed19_')):
+        finish = {'Holders':'shell', 'SensorPCB':'pcb', 'Chip':'black',
+                  'Connector':'black', 'Lens':'black'}.get(source[8:], 'metal')
+        model.append(object_for(visible, name+' / '+source, MESH[source], MAT[finish]))
     for source in ('AAA_holder_assumed', 'AAA_contact_keepout_assumed', 'Power_wire_internal_reserved', 'Boost_module_assumed', 'PTC_assumed', 'Diode_assumed', 'Switch_assumed', 'Switch_knob_assumed', 'Power_disconnect_reserved', 'Split_cable_storage_reserved', 'Trackball_reserved_envelope', 'Latch_spring_envelope'):
         if source not in MESH:
             continue
