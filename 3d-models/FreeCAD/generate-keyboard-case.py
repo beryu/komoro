@@ -189,7 +189,13 @@ MOUNT_CENTERS = {
     "left": ((95.5, 41.5), (10.5, 45.5), (134.0, 115.5), (10.5, 115.5)),
     "right": ((79.3, 116.5), (164.3, 190.5), (40.8, 190.5), (164.3, 120.5)),
 }
-SCREW_BOSS_DIAMETER = 4.6
+SCREW_BOSS_DIAMETER = 4.6  # original geometry shared with folding designs
+SPLIT_BOSS_DIAMETER = 6.4
+SPLIT_MOUNT_SHIFT = 1.9
+MELT_DIAMETER = 5.0
+MELT_DEPTH = 0.30
+RADIAL_GROWTH = 0.40
+UPWARD_GROWTH = 0.25
 CASE_SCREW_LENGTH = 3.5
 M2_INSERT_PILOT_DIAMETER = 3.2
 M2_INSERT_PILOT_DEPTH = 4.0
@@ -559,7 +565,7 @@ def _add_feature(doc, group, name, label, shape, color):
     return obj
 
 
-def _add_dimension_properties(obj):
+def _add_dimension_properties(obj, reinforced):
     properties = {
         "BottomThickness": BOTTOM_THICKNESS,
         "TopThickness": TOP_THICKNESS,
@@ -604,7 +610,10 @@ def _add_dimension_properties(obj):
         "TrackballScrewHeadDiameter": TRACKBALL_SCREW_HEAD_DIAMETER,
         "TrackballHeadRecessDepth": TRACKBALL_SCREW_HEAD_RECESS_DEPTH,
         "FfcWallOpeningWidth": FFC_WALL_OPENING_WIDTH,
-        "ScrewBossDiameter": SCREW_BOSS_DIAMETER,
+        "ScrewBossDiameter": SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER,
+        "MountShift": SPLIT_MOUNT_SHIFT if reinforced else 0,
+        "MeltPocketDiameter": MELT_DIAMETER if reinforced else 0,
+        "MeltPocketDepth": MELT_DEPTH if reinforced else 0,
         "CaseScrewLength": CASE_SCREW_LENGTH,
         "M2InsertPilotDiameter": M2_INSERT_PILOT_DIAMETER,
         "M2InsertPilotDepth": M2_INSERT_PILOT_DEPTH,
@@ -642,7 +651,7 @@ def _close_stl_roundoff(path: Path):
         raise ValueError(f"STL mesh is not closed: {path}")
 
 
-def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
+def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False):
     pcb_path = repo_root / "pcb" / PCB_FILENAMES[side]
     data = _board_data(pcb_path)
     pcb_wire = _wire_from_records(data["records"])
@@ -666,6 +675,11 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
     mounting_holes = [{"cad_x": data["transform"](center)[0],
                        "cad_y": data["transform"](center)[1]}
                       for center in MOUNT_CENTERS[side]]
+    # Folding variants import this function with the original screw pattern.
+    boss_radius = (SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER) / 2
+    if reinforced:
+        for hole in mounting_holes:
+            hole["cad_y"] += math.copysign(SPLIT_MOUNT_SHIFT, hole["cad_y"])
     case_outer_face = outer_face
     case_cavity_face = cavity_face
     top_z = BOTTOM_THICKNESS + PCB_THICKNESS + TOP_PLATE_GAP
@@ -930,7 +944,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
         # The routed relief leaves part of each boss outside the floor outline.
         # Start at the print bed so that no portion overhangs the bottom face.
         boss = Part.makeCylinder(
-            SCREW_BOSS_DIAMETER / 2,
+            boss_radius,
             top_z,
             App.Vector(
                 mounting_hole["cad_x"],
@@ -938,18 +952,21 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
                 0,
             ),
         )
-        # Drill from the current boss top so the 4 mm pilot remains 4 mm deep
-        # when the tray wall height changes.
+        insert_z = top_z - MELT_DEPTH if reinforced else top_z
         pilot_hole = Part.makeCylinder(
             M2_INSERT_PILOT_DIAMETER / 2,
             M2_INSERT_PILOT_DEPTH + 0.1,
             App.Vector(
                 mounting_hole["cad_x"],
                 mounting_hole["cad_y"],
-                top_z - M2_INSERT_PILOT_DEPTH,
+                insert_z - M2_INSERT_PILOT_DEPTH,
             ),
         )
         bottom_shape = bottom_shape.fuse(boss).cut(pilot_hole)
+        if reinforced:
+            bottom_shape = bottom_shape.cut(Part.makeCylinder(
+                MELT_DIAMETER / 2, MELT_DEPTH + 0.1,
+                App.Vector(mounting_hole["cad_x"], mounting_hole["cad_y"], insert_z)))
 
     # Open the magnet pockets from the PCB side, leaving 0.5 mm of floor.
     magnet_centers = (
@@ -975,7 +992,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
         bottom_shape,
         (0.18, 0.32, 0.72),
     )
-    _add_dimension_properties(bottom_obj)
+    _add_dimension_properties(bottom_obj, reinforced)
 
     top_group = doc.addObject("App::DocumentObjectGroup", f"{side}_Top")
     top_group.Label = "Top plate"
@@ -1096,7 +1113,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
     for mounting_hole in mounting_holes:
         # Fuse a complete pad over each routed screw relief, then drill it.
         screw_pad = Part.makeCylinder(
-            SCREW_BOSS_DIAMETER / 2,
+            boss_radius,
             TOP_THICKNESS,
             App.Vector(
                 mounting_hole["cad_x"],
@@ -1123,8 +1140,53 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True):
         top_shape,
         (0.82, 0.82, 0.86),
     )
-    _add_dimension_properties(top_obj)
+    _add_dimension_properties(top_obj, reinforced)
+    if reinforced:
+        _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
+                      data, top_z, boss_radius)
     return bottom_obj, top_obj
+
+
+def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius):
+    # Check the actual routed PCB, plus underside socket bounding boxes.
+    # B.SilkS steps inward at local y=6.0. The far lobe extends to
+    # y=8.25 only on the right of x=-3.75 (not at the -7.3 corner).
+    socket_sections = [(SOCKET_LOCAL_X_MIN - 0.01, SOCKET_LOCAL_Y_NEAR, 6.0),
+                       (-3.75, 6.0, SOCKET_LOCAL_Y_FAR)]
+    sockets = Part.makeCompound([
+        Part.makeBox(SOCKET_LOCAL_X_MAX - xmin, far - near, TOP_PLATE_GAP,
+                     App.Vector(fp["cad_x"] + xmin, fp["cad_y"] - far, BOTTOM_THICKNESS))
+        for fp in data["footprints"] if "CHOC_V2_SOCKET_HANDSOLDERING_17mm" in fp["name"]
+        for xmin, near, far in socket_sections
+    ])
+    for part in (tray, plate):
+        assert part.isValid() and len(part.Solids) == 1
+    assert tray.common(pcb).Volume < 1e-6
+    insert_z = top_z - MELT_DEPTH
+    floor = insert_z - M2_INSERT_PILOT_DEPTH
+    engagement = CASE_SCREW_LENGTH - TOP_THICKNESS - MELT_DEPTH
+    assert floor > 0 and 0 < engagement < 3
+    for hole in holes:
+        x, y = hole["cad_x"], hole["cad_y"]
+
+        def cylinder(r, z, end):
+            return Part.makeCylinder(r, end - z, App.Vector(x, y, z))
+
+        pilot = cylinder(M2_INSERT_PILOT_DIAMETER / 2, floor, top_z)
+        wall = cylinder(radius, floor, insert_z).cut(pilot)
+        relief = cylinder(MELT_DIAMETER / 2, insert_z, top_z)
+        assert wall.cut(tray).Volume < 1e-6
+        assert pilot.common(tray).Volume + relief.common(tray).Volume < 1e-6
+        pad = cylinder(radius, top_z, top_z + TOP_THICKNESS)
+        bore = cylinder(M2_TOP_CLEARANCE_DIAMETER / 2, top_z, top_z + TOP_THICKNESS)
+        assert pad.cut(bore).cut(plate).Volume + bore.common(plate).Volume < 1e-6
+        expanded = cylinder(radius + RADIAL_GROWTH, floor, top_z)
+        melt = cylinder(MELT_DIAMETER / 2, insert_z, insert_z + UPWARD_GROWTH)
+        gaps = [expanded.distToShape(obj)[0] for obj in (pcb, sockets)]
+        gaps.append(melt.distToShape(plate)[0])
+        print("Mount", side, x, y, "PCB/socket/plate gaps", gaps, flush=True)
+        assert min(gaps) > 0 and gaps[0] >= PCB_CLEARANCE
+        assert expanded.common(plate).Volume < 1e-6
 
 
 def _find_repo_root():
@@ -1178,7 +1240,7 @@ def main():
     doc.Label = "torabo-tsuki-om keyboard case"
     generated = {}
     for side in SIDES:
-        generated[side] = _make_side(doc, repo_root, side)
+        generated[side] = _make_side(doc, repo_root, side, reinforced=True)
 
     doc.recompute()
     fcstd_path = output_dir / "torabo-tsuki-om-keyboard-case.FCStd"

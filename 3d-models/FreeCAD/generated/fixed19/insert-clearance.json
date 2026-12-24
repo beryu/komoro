@@ -1,0 +1,60 @@
+{
+  "centers_xy_mm": [
+    [
+      -10.25,
+      -7.25
+    ],
+    [
+      -10.25,
+      7.25
+    ],
+    [
+      21.2,
+      0
+    ]
+  ],
+  "envelope_radius_mm": 3.6,
+  "radial_growth_mm": 0.4,
+  "upward_growth_mm": 0.25,
+  "clearance_mm": {
+    "0": {
+      "cover": 0.05,
+      "ball": 0.80517,
+      "holders": 0.6,
+      "bearing_screws": 0.8,
+      "bearings": 2.65,
+      "module": 16.38895,
+      "plate": 6.31859,
+      "pcb": 8.36859,
+      "cable": 22.49761,
+      "sensor_groove": 11.60527,
+      "bearing_pockets": 0.45
+    },
+    "1": {
+      "cover": 0.05,
+      "ball": 0.80517,
+      "holders": 1.5,
+      "bearing_screws": 0.5,
+      "bearings": 2.65,
+      "module": 16.41163,
+      "plate": 1.7,
+      "pcb": 3.75,
+      "cable": 17.65994,
+      "sensor_groove": 11.60527,
+      "bearing_pockets": 0.28
+    },
+    "2": {
+      "cover": 0.05,
+      "ball": 8.81301,
+      "holders": 11.70974,
+      "bearing_screws": 11.60974,
+      "bearings": 13.75974,
+      "module": 1.29766,
+      "plate": 2.45,
+      "pcb": 4.5,
+      "cable": 4.9235,
+      "sensor_groove": 0.99766,
+      "bearing_pockets": 11.38974
+    }
+  }
+}
