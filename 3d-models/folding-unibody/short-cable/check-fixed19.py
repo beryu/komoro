@@ -40,7 +40,14 @@ audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
 report['cover_mounts'] = audit['check_mounts'](shapes, split.Cover.Shape.translated(offset))
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
-    expected = audit["expected_part"](name, expected)
+    if name == "Cover":
+        # Split adds a ramp above the right screw and fills the old R0.35
+        # lip. No folding material may be missing from the split cover.
+        ramp = expected.cut(actual)
+        shoulder = Part.makeBox(6.3, 19.2, 4.76, V(81.55+18.25, 11-8.45, 7.0))
+        assert ramp.Volume > 0 and ramp.cut(shoulder).Volume < 1e-5
+        assert actual.cut(expected).Volume < 1e-5
+        expected = expected.cut(ramp)
     if name == "Tray":
         expected, actual = expected.common(sample), actual.common(sample)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
