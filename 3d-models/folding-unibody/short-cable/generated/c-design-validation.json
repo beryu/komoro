@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "9518aff583518499f7b2a2d258d1cfa10924a396c812a4c0184facf763e056a1",
-  "checker_sha256": "d2b956761415fc479480d0e80e2060003b2f76c616770692234a51dbadc6593a",
+  "CAD_sha256": "7110d9a0dd74285cf7de60a8a392c1c0cd613cd1bd55de10638c8300b2409d67",
+  "checker_sha256": "59266b53c426a93f899cea19af2a4e148669fec05532ab64b42034f2232ed533",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -76,32 +76,32 @@
     {
       "angle_deg": 15,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.47999999999998977
+      "wire_gap_mm": 0.5425205353341727
     },
     {
       "angle_deg": 20,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.5035721312136954
+      "wire_gap_mm": 0.7800000000000296
     },
     {
       "angle_deg": 25,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.7800000000000011
+      "wire_gap_mm": 0.7800000000000296
     },
     {
       "angle_deg": 30,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.7800000000000011
+      "wire_gap_mm": 0.7800000000000296
     },
     {
       "angle_deg": 35,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.7800000000000011
+      "wire_gap_mm": 0.7800000000000296
     },
     {
       "angle_deg": 40,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.7800000000000011
+      "wire_gap_mm": 0.7800000000000296
     },
     {
       "angle_deg": 45,
@@ -116,37 +116,37 @@
     {
       "angle_deg": 55,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 0.7800000000000011
+      "wire_gap_mm": 0.8501478878289046
     },
     {
       "angle_deg": 60,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 1.047366081626834
+      "wire_gap_mm": 1.3486847901557018
     },
     {
       "angle_deg": 65,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 1.7244195580953845
+      "wire_gap_mm": 2.0409029028930012
     },
     {
       "angle_deg": 70,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 2.513200346727619
+      "wire_gap_mm": 2.7860329704643862
     },
     {
       "angle_deg": 75,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 3.3267087122228984
+      "wire_gap_mm": 3.538740317607909
     },
     {
       "angle_deg": 80,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 4.1336196248534245
+      "wire_gap_mm": 4.2778773996142405
     },
     {
       "angle_deg": 85,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 4.9155812162848065
+      "wire_gap_mm": 4.988603997372537
     },
     {
       "angle_deg": 90,
@@ -156,137 +156,137 @@
     {
       "angle_deg": 95,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.328427699934663
+      "wire_gap_mm": 5.972774828899461
     },
     {
       "angle_deg": 100,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.972774828899464
     },
     {
       "angle_deg": 105,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.6349097788663665
+      "wire_gap_mm": 5.972774828899461
     },
     {
       "angle_deg": 110,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 115,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.972774828899461
     },
     {
       "angle_deg": 120,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 125,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.972774828899461
     },
     {
       "angle_deg": 130,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 135,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 140,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 145,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.972774828899463
     },
     {
       "angle_deg": 150,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866365
+      "wire_gap_mm": 5.972774828899461
     },
     {
       "angle_deg": 155,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.9727748288994595
     },
     {
       "angle_deg": 160,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866363
+      "wire_gap_mm": 5.97277482889946
     },
     {
       "angle_deg": 165,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.634909778866366
+      "wire_gap_mm": 5.973039474348107
     },
     {
       "angle_deg": 170,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.637851425576816
+      "wire_gap_mm": 5.98175288039856
     },
     {
       "angle_deg": 175,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.646090429152969
+      "wire_gap_mm": 5.990694932424553
     },
     {
       "angle_deg": 175.5,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.6469080656447925
+      "wire_gap_mm": 5.991578263984493
     },
     {
       "angle_deg": 176.0,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.647724151420481
+      "wire_gap_mm": 5.992459158040684
     },
     {
       "angle_deg": 176.5,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.648538582247589
+      "wire_gap_mm": 5.993337498521034
     },
     {
       "angle_deg": 177.0,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.6493512535556665
+      "wire_gap_mm": 5.994213169123293
     },
     {
       "angle_deg": 177.5,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.650162060456171
+      "wire_gap_mm": 5.995086053338057
     },
     {
       "angle_deg": 178.0,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.650970897762544
+      "wire_gap_mm": 5.995956034471998
     },
     {
       "angle_deg": 178.5,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.651777660010542
+      "wire_gap_mm": 5.996822995671268
     },
     {
       "angle_deg": 179.0,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.652582241478703
+      "wire_gap_mm": 5.997686819945087
     },
     {
       "angle_deg": 179.5,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.653384536209081
+      "wire_gap_mm": 5.998547390189549
     },
     {
       "angle_deg": 180,
       "overlap_mm3": 0.0,
-      "wire_gap_mm": 6.654184438028093
+      "wire_gap_mm": 5.999404589211578
     }
   ],
   "left_legacy_bottom": {
@@ -302,40 +302,47 @@
     "closed_legacy_width_mm": 3.45
   },
   "fixed_clearances_mm": {
-    "right_PCB_reference": 0.4500000000000002,
-    "right_XIAO_reference": 0.44999999999999574,
-    "Keys_right": 2.30069408567303,
-    "AAA_cell_reference": 4.860037313302957,
-    "AAA_holder_assumed": 0.915980225850624,
-    "AAA_contact_keepout_assumed": 4.370831551183018,
-    "Hinge_hardware_front": 62.17670682778531,
-    "Hinge_hardware_rear": 8.52102935611481,
-    "Closure_magnets_right": 11.711588758224703,
-    "Boost_module_assumed": 33.55,
+    "right_socket_assumed": 1.8449999999999989,
+    "right_SplitHeader_reference": 3.9799999999999827,
+    "right_PCB_reference": 0.5,
+    "right_XIAO_reference": 0.4066965626340748,
+    "Keys_right": 2.257716446627533,
+    "AAA_cell_reference": 5.099999999999994,
+    "AAA_holder_assumed": 1.8499999999999943,
+    "AAA_contact_keepout_assumed": 3.6499999999999915,
+    "Hinge_hardware_front": 53.081591240473145,
+    "Hinge_hardware_rear": 7.847739824384529,
+    "Closure_magnets_right": 6.870549504616329,
+    "Boost_module_assumed": 31.678693630746174,
     "PTC_assumed": 9.549999999999997,
-    "Diode_assumed": 2.0894014752448076,
-    "Switch_assumed": 0.049999999999998934,
-    "Switch_knob_assumed": 4.24605099003371,
-    "Power_disconnect_reserved": 42.05,
-    "Trackball_visual_only": 60.01922046003575
+    "Diode_assumed": 2.6964866187557894,
+    "Switch_assumed": 0.5499999999999989,
+    "Switch_knob_assumed": 4.717758139277824,
+    "Power_disconnect_reserved": 37.49744632381763,
+    "Trackball_visual_only": 46.87397037007208
   },
-  "wire_surface_gap_mm": 0.08215896236967078,
+  "wire_surface_gap_mm": 0.45000000000000107,
   "minimum_moving_gap_mm": 0.47999999999998977,
   "vertical_service": {
     "wire_OD_mm": 1,
-    "groove_height_mm": 3.2,
-    "roof_mm": 0.9,
-    "rear_wall_mm": 1.05,
-    "joint_envelope_xyz_mm": [
+    "groove_width_mm": 1.6,
+    "groove_height_mm": 3.25,
+    "roof_min_mm": 0.85,
+    "joint_height_mm": {
+      "GND": 1.75,
+      "VBUS": 2.95
+    },
+    "joint_footprint_mm": [
       3.15,
-      1.7,
-      2.95
+      1.7
     ],
-    "wire_clearance_mm": 0.19677239381548853,
-    "joint_clearance_mm": 0.10000000000000142,
-    "method": "Both leads and assumed joint envelopes fit in downward-open prisms throughout vertical removal."
+    "VBUS_to_GND_joint_mm": 0.20000000000000107,
+    "wire_clearance_mm": 0.29999999999997584,
+    "tray_clearance_mm": 0.44999999999998863,
+    "joint_clearance_mm": 0.20000000000000284,
+    "method": "Open from above in the tray and below in the plate, with a continuous roof over the entire groove."
   },
-  "assembly": "Route leads first, solder and insulate at XIAO, lay the rear bend in the tray and lower the plate vertically.",
+  "assembly": "Solder off-case. Lay GND below VBUS behind the cell, around the front of XIAO and lower the right plate vertically.",
   "limitations": [
     "nominal 1 mm OD only",
     "no insulation compression or manufacturing tolerance",

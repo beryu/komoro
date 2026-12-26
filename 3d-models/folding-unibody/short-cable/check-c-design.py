@@ -25,15 +25,13 @@ for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6
  shave=old.Shape.cut(flat.Shape).translated(offset)
  if side=='right':
   clip=box(20.05,-20,-2,180,125,60);fill=fill.common(clip);shave=shave.common(clip)
- # New wire trench is the sole intentional exception to the flat floor.
- trench=Part.makeCompound([c['tube'](c['path'](coords),c['CHANNEL_RADIUS']) for coords in c['ROUTES']])
- missing=fill.cut(trench).cut(p[side+'_tray']).Volume
+ missing=fill.cut(p[side+'_tray']).Volume
  remaining=shave.common(p[side+'_tray']).Volume
  assert missing<.001 and remaining<.001,(side,'legacy bottom',missing,remaining)
  report[side+'_legacy_bottom']={'missing_flat_fill_mm3':missing,'remaining_rib_mm3':remaining}
  for i,(px,py) in enumerate(lib['LEFT_MAGNET_POCKET_CENTERS']):
   x,y=(px-148.55,py) if side=='left' else (lib['MAGNET_MIRROR_X']-px+20.05,py+6)
-  probe=Part.makeCylinder(lib['MAGNET_POCKET_DIAMETER']/2,lib['MAGNET_POCKET_DEPTH'],App.Vector(x,y,lib['BOTTOM_THICKNESS']-lib['MAGNET_POCKET_DEPTH'])).cut(trench)
+  probe=Part.makeCylinder(lib['MAGNET_POCKET_DIAMETER']/2,lib['MAGNET_POCKET_DEPTH'],App.Vector(x,y,lib['BOTTOM_THICKNESS']-lib['MAGNET_POCKET_DEPTH']))
   gap=probe.cut(p[side+'_tray']).Volume
   assert gap<.001,(side,'floor pocket',i,gap)
   report['floor_pockets'][side+str(i)]=gap
@@ -50,7 +48,7 @@ assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.22)).Volu
 assert set(p)=={'left_tray','left_plate','right_tray','right_plate','right_cable_cover','latch_cap','latch_slider','power_lid','power_rear_lid','battery_cap','trackball_cover'}
 wires=[r['Power_wire_GND_nominal'],r['Power_wire_VBUS_nominal']]
 wire=Part.makeCompound(wires)
-fixed_names=['right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Trackball_visual_only']
+fixed_names=['right_socket_assumed','right_SplitHeader_reference','right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Trackball_visual_only']
 fixed=Part.makeCompound([r[n] for n in fixed_names]+[s for n,s in p.items() if not n.startswith('left_')])
 assert wire.common(fixed).Volume<.001,'wire hits stationary parts'
 report['fixed_clearances_mm']={n:wire.distToShape(r[n])[0] for n in fixed_names}
@@ -70,38 +68,47 @@ for name,points,z in [('power_lid',[(-13.2,17),(-2.5,17)],14.8),('power_rear_lid
  for x,y in points:
   bore=Part.makeCylinder(1.09,1.8,App.Vector(x,y,z))
   assert bore.common(p[name]).Volume<.001,(name,'screw bore lost')
-# Moving the plate up is equivalent to translating both terminated
-# leads down. These overlapping rectangular prisms are open at Z6.1;
-# once a point is inside, its entire downward path remains clear.
+# The underside pocket is a constant vertical extrusion. Verify that the
+# entire lead pair and joint envelopes fit through it and that a continuous
+# roof, including all three inside bends, remains in the printed model.
 plate, tray = p['right_plate'], p['right_tray']
+clear = c['groove'](box,base['union'])
 assert plate.BoundBox.ZMin >= 6.1 - 1e-6
-run = box(41.4,69.3,6.1,3.45,9.3,3.2)
-bend = box(42.45,77.8,6.1,3.85,2.75,3.2)
-clear = run.fuse(bend)
 assert clear.common(plate).Volume < 1e-6
-# The power bay at X<0 is outside the entire plate footprint.
-leads = wire.common(box(plate.BoundBox.XMin-1,0,6.1,160,100,30))
-assert leads.Volume > 10 and leads.cut(clear).Volume < 1e-6
-# Assumed local solder + insulation envelopes, centred on pad rows
-# 13/14. Include the outer tips of the PCB lands and the short wire ends.
-joints = Part.makeCompound([box(41.5,y-.85,6.1,3.15,1.70,2.95)
-                            for y in (70.48,73.02)])
-assert joints.cut(clear).Volume < 1e-6
-assert joints.common(tray).Volume < 1e-6
+leads = wire.common(box(1.15,0,6.1,160,100,30))
+assert leads.Volume > 100 and leads.cut(clear).Volume < 1e-6
+roof = clear.common(box(1.15,50,8.5,45,25,.85)).translated(App.Vector(0,0,.85))
+assert roof.Volume > 90 and roof.cut(plate).Volume < 1e-6, roof.cut(plate).BoundBox
+# Check the upper access using the complete XY footprint of the vertical
+# runs and the bay. Include the free ends, independently of plate lift.
+# The low approach to the bay is narrower beside the rear lid screw.
+# Project the actual groove through the full height of the tray.
+footprint = next(f for f in clear.Faces if f.BoundBox.ZMax < 6.001)
+access = footprint.extrude(App.Vector(0,0,20)).translated(App.Vector(0,0,.1))
+access = access.fuse(box(-10.3,66.8,6.1,5.5,2.9,20))
+access = access.fuse(box(-5,67.95,6.1,6.15,1.75,20))
+assert wire.cut(access).Volume < 1e-6, wire.cut(access).BoundBox
+assert access.common(tray).Volume < 1e-6, access.common(tray).BoundBox
+# The VBUS jacket passes above the outer portion of the GND termination.
+gnd = box(41.5,69.63,6.1,3.15,1.70,1.75)
+vbus = box(41.5,72.17,6.1,3.15,1.70,2.95)
+joints = Part.makeCompound([gnd,vbus])
+assert joints.cut(clear).Volume < 1e-6 and joints.common(tray).Volume < 1e-6
+assert wires[1].distToShape(gnd)[0] >= .199
 assert plate.common(box(45.95,62.5,6.1,14.2,14,8)).Volume < 1e-6
-# Solid skin over the old through-hole, the bend and the rear seam.
-for skin in (box(41,69,9.3,4.35,9.15,.9),box(42.45,77.8,9.3,3.85,2.75,.9),
-             box(44.85,69.3,6.1,.50,8.5,4.1),
-             box(46.30,77.9,6.1,.65,2.65,4.1)):
- assert skin.cut(plate).Volume < 1e-6, ('open wire pocket',skin.BoundBox)
-back = box(42.45,80.55,0,3.85,1.05,10.2)
-assert back.cut(tray).cut(plate).Volume < 1e-6
+assert plate.common(box(41,80.06,6,6,2,7)).Volume < 1e-6
+assert tray.common(box(41,80.06,0,6,2,6)).Volume < 1e-6
 report['vertical_service'] = dict(
- wire_OD_mm=1, groove_height_mm=3.2, roof_mm=.90, rear_wall_mm=1.05,
- joint_envelope_xyz_mm=[3.15,1.70,2.95], wire_clearance_mm=leads.distToShape(plate)[0],
+ wire_OD_mm=1, groove_width_mm=1.6, groove_height_mm=3.25, roof_min_mm=.85,
+ joint_height_mm=dict(GND=1.75,VBUS=2.95), joint_footprint_mm=[3.15,1.70],
+ VBUS_to_GND_joint_mm=wires[1].distToShape(gnd)[0],
+ wire_clearance_mm=wire.distToShape(plate)[0],tray_clearance_mm=wire.distToShape(tray)[0],
  joint_clearance_mm=joints.distToShape(plate)[0],
- method='Both leads and assumed joint envelopes fit in downward-open prisms throughout vertical removal.')
-report['assembly']='Route leads first, solder and insulate at XIAO, lay the rear bend in the tray and lower the plate vertically.'
+ method='Open from above in the tray and below in the plate, with a continuous roof over the entire groove.')
+assert report['vertical_service']['wire_clearance_mm'] >= .25
+assert report['vertical_service']['tray_clearance_mm'] >= .30
+assert report['vertical_service']['joint_clearance_mm'] >= .19
+report['assembly']='Solder off-case. Lay GND below VBUS behind the cell, around the front of XIAO and lower the right plate vertically.'
 report['limitations']=['nominal 1 mm OD only','no insulation compression or manufacturing tolerance','minimum bend is geometric, not wire supplier rating','no solder fillets, real USB plug, print strength or fatigue validation']
 (OUT/'c-design-validation.json').write_text(json.dumps(report,indent=2)+'\n')
 print('C_DESIGN_VALID',minimum,report['wire_surface_gap_mm'],flush=True)
