@@ -22,13 +22,25 @@ refs = {o.Name[10:]: o.Shape for o in doc.Objects if o.Name.startswith("Referenc
 radius = lib["SPLIT_BOSS_DIAMETER"] / 2
 growth = radius + lib["RADIAL_GROWTH"]
 top = base["PCB_TOP"]
-seat = top - lib["MELT_DEPTH"]
+seat = top - design["INSERT_RECESS"]
+head_seat = top + lib["TOP_THICKNESS"] - design["HEAD_RECESS"]
+engagement = seat - (head_seat - lib["CASE_SCREW_LENGTH"])
+web = head_seat - top - design["PLATE_RELIEF"]
+assert abs(engagement - 1.7) < 1e-6 and web >= 1.1 - 1e-6
+assert abs(top - seat - .50) < 1e-6 and abs(design["PLATE_RELIEF"] - .20) < 1e-6
 floor = seat - lib["M2_INSERT_PILOT_DEPTH"]
 report = dict(
     CAD_sha256=hashlib.sha256(cad.read_bytes()).hexdigest(),
     radius_mm=radius,
     expanded_radius_mm=growth,
     upward_growth_mm=lib["UPWARD_GROWTH"],
+    insert_recess_mm=design["INSERT_RECESS"],
+    plate_relief_mm=design["PLATE_RELIEF"],
+    head_recess_mm=design["HEAD_RECESS"],
+    head_pocket_diameter_mm=2 * design["HEAD_POCKET_RADIUS"],
+    nominal_engagement_mm=round(engagement, 3),
+    plate_web_mm=round(web, 3),
+    pilot_floor_mm=round(floor, 3),
     mounts={},
 )
 # Bounds include the full nominal screw head and pad as well as the expanded boss.
@@ -54,6 +66,10 @@ for side, shift in [("left", V(-148.55, 0, 0)), ("right", V(20.05, 6, 0))]:
         data,
         top,
         radius,
+        insert_recess=design["INSERT_RECESS"],
+        plate_relief=design["PLATE_RELIEF"],
+        head_recess=design["HEAD_RECESS"],
+        head_radius=design["HEAD_POCKET_RADIUS"],
     )
     # Exclude the shared integral foot under the left ramp, retain the
     # complete rising stop and the full contact surface.
@@ -67,8 +83,8 @@ for side, shift in [("left", V(-148.55, 0, 0)), ("right", V(20.05, 6, 0))]:
         melt = Part.makeCylinder(
             lib["MELT_DIAMETER"] / 2, lib["UPWARD_GROWTH"], V(x, y, seat)
         )
-        head = Part.makeCylinder(2, 0.3, V(x, y, top + lib["TOP_THICKNESS"]))
-        driver = Part.makeCylinder(2.2, 20, V(x, y, top + lib["TOP_THICKNESS"]))
+        head = Part.makeCylinder(2, 0.3, V(x, y, head_seat))
+        driver = Part.makeCylinder(2.2, 20, V(x, y, head_seat))
         # Hinge leaf roots are integral to the tray. Protect the pin, raised
         # stops, latch housing, power wiring and adjacent switch envelopes.
         targets = {
@@ -87,7 +103,14 @@ for side, shift in [("left", V(-148.55, 0, 0)), ("right", V(20.05, 6, 0))]:
                 ball_cover=parts["trackball_cover"],
                 xiao=refs["right_XIAO_reference"],
             )
-        gaps = dict(melt_to_plate=melt.distToShape(plate)[0])
+        # The rim is closer than the ceiling. Check both the nearest
+        # point and the available height inside the recess separately.
+        probe = Part.makeCylinder(1.9, lib["UPWARD_GROWTH"], V(x, y, seat))
+        axial_gap = probe.distToShape(plate)[0]
+        assert abs(axial_gap - .45) < 1e-5
+        assert head.common(plate).Volume < 1e-6
+        gaps = dict(melt_to_plate=melt.distToShape(plate)[0],
+                    melt_axial=round(axial_gap, 4))
         for label, solid in targets.items():
             gaps[label] = min(q.distToShape(solid)[0] for q in (boss, head))
             assert driver.distToShape(solid)[0] > 0, (side, i, label, "driver")

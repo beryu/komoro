@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "22ca9d30578bfe9603937bd153e4c27796e3f681664e4535e926ec5cfb64a195",
-  "checker_sha256": "ab2cb6d7cf4abf4187888559586922624476f0fe21456a2bd2191f816d88497c",
+  "CAD_sha256": "2b18baa7ebae02d9a0aaf160a7e92f9736a2006c3dc2d40c1db93ada2d7307aa",
+  "checker_sha256": "418cbaefa5d6e003b347b0cddc3a05447243ce48b56585d4a9c19f805fe29bfc",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -296,6 +296,10 @@
   "right_legacy_bottom": {
     "missing_flat_fill_mm3": 0.0,
     "remaining_rib_mm3": 0.0
+  },
+  "sensor_FFC": {
+    "open_width_mm": 6.6,
+    "closed_legacy_width_mm": 3.45
   },
   "fixed_clearances_mm": {
     "right_PCB_reference": 0.4500000000000002,

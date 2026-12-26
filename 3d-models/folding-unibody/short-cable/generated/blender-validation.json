@@ -3,19 +3,19 @@
   "units": "metres, displayed as millimetres",
   "source_sha256": {
     "../export-blender.py": "87ab52eee3118e91f63800bfc0320801106b4d317f81242626b294eb6afe6ef9",
-    "generated/preview-mesh.json": "553a3c5d6cef0ba7bea9b7652363227e241be2061b11ec8b82ed20198f94cebd",
-    "generated/validation.json": "ff09c25451f9f77d0327f829b80e020bcffb3ba4e8a9b56b28c1a8d03bbc9323",
-    "generated/left_tray.stl": "c68efcc374535ec9bc33da5b499ce55c11d0898447ae5c5e0a418c55f88061da",
-    "generated/left_plate.stl": "1701f1b5308ca2e4e02b2e0f50810315ff474927761c28fec1623f27774e0e0f",
-    "generated/right_tray.stl": "ee7409cccb7504ef23c6947e166aec581d680c390fa193b4cc36dfb3f3ba854b",
-    "generated/right_plate.stl": "3fa233b5b67fe00b7dd9487e9d6a1647b2cd7c86cb0c769d17df3cc6af1ec1f1",
+    "generated/preview-mesh.json": "9dc62c56da36d53d07bedce315b3915a3d08b47c2f6004935e5f074c5c6963e9",
+    "generated/validation.json": "b2d3bf90c8e7f4e0adca6e00262d47fd4f8fc3ab315cb65057a3bbbc1fa5ae54",
+    "generated/left_tray.stl": "f951fc83ceccd123c37521959fc5e32900dcd8771d39c0fd892a4a8f539494a0",
+    "generated/left_plate.stl": "dfd567a2c5d96c4c926a195fa26ef8591143d8194562c12704a806dd861336b2",
+    "generated/right_tray.stl": "798d2d992f05cf533e6c4a924cc8fb24f57433460de3ebf3347db3515ac6c296",
+    "generated/right_plate.stl": "40271a6caef584ebb9cfb4f1f67341058cedf509f2a2138134d09f2d7a7ef0dc",
     "generated/power_lid.stl": "285251f0efb277da5d87fbd669c4314d9277e8efba2f73daaf7c1266a2463db3",
     "generated/battery_cap.stl": "de85148d421f1200af4d4772d4080f64fedd33c902c03f35764123dcb0caa1cd",
     "generated/latch_cap.stl": "7871a78d57d8771e1550316e43e09e54092057af3ed720c3dea2a34ba8f7edd6",
     "generated/latch_slider.stl": "9ca878150235f13f9c8102f248fe7579965060a8dba0be30245fe9a06539d3a4",
     "generated/right_cable_cover.stl": "5e02d5b60f432f10b1f6cb80a6446eafa7e67281477f801276d6e6fadb5ffcc8",
     "generated/power_rear_lid.stl": "05956a96f705c2b0087e2c08480d47400ca39bfbcead0a0f19557389aa2f3bd0",
-    "generated/trackball_cover.stl": "f02902a2dbe7d0fb0b02ad500d36dbd546d9842ee10b8ba04c34530f2341c7df"
+    "generated/trackball_cover.stl": "9f5e4268134f54758a5047bc93881045c6b5cb6da0df24def8c7f13be04fa117"
   },
   "scenes": {
     "01_Open": {

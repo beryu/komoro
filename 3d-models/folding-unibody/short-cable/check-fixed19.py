@@ -17,7 +17,7 @@ cover = doc.Print_trackball_cover.Shape
 tray = doc.Print_right_tray.Shape
 center = ball.CenterOfMass
 assert (center - offset - V(61.5, 5, 11.3)).Length < 1e-6
-report = dict(center_mm=list(center), split_difference_mm3={}, closure=[])
+report = dict(center_mm=list(center), adjusted_split_difference_mm3={}, closure=[])
 # The measured assembly height includes both switch and installed cap.
 pcb_z = doc.Reference_left_PCB_reference.Shape.BoundBox.ZMax
 keys = doc.Reference_Keys_left.Shape
@@ -36,13 +36,16 @@ sample = Part.makeBox(39, 23.95, 7, V(81.55-14, 11-12, 0))
 shapes = dict(Tray=tray, Cover=cover, Ball=ball)
 shapes.update({o.Name[18:]:o.Shape for o in doc.Objects if o.Name.startswith("Reference_Fixed19_")})
 assert len(shapes)==12, list(shapes)
+audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
+report['cover_mounts'] = audit['check_mounts'](shapes, split.Cover.Shape.translated(offset))
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
+    expected = audit["expected_part"](name, expected)
     if name == "Tray":
         expected, actual = expected.common(sample), actual.common(sample)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
     assert abs(delta) < 1e-4, (name, delta)
-    report["split_difference_mm3"][name] = delta
+    report["adjusted_split_difference_mm3"][name] = delta
 for name, obj in shapes.items():
     if name not in ("Tray","Inserts"):
         assert abs(obj.common(tray).Volume)<1e-5, name

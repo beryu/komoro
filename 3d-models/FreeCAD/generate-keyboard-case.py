@@ -651,7 +651,8 @@ def _close_stl_roundoff(path: Path):
         raise ValueError(f"STL mesh is not closed: {path}")
 
 
-def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None):
+def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None,
+               legacy_ffc_opening=True):
     pcb_path = repo_root / "pcb" / PCB_FILENAMES[side]
     data = _board_data(pcb_path)
     pcb_wire = _wire_from_records(data["records"])
@@ -941,7 +942,8 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         bottom_shape = bottom_shape.cut(trackball_head_recess)
         # Apply the notch after adding the floor, at z >= its top surface, so
         # the wall is open and the bottom retains its full 1.5 mm thickness.
-        bottom_shape = bottom_shape.cut(ffc_wall_opening)
+        if legacy_ffc_opening:
+            bottom_shape = bottom_shape.cut(ffc_wall_opening)
 
     for mounting_hole in mounting_holes:
         # The routed relief leaves part of each boss outside the floor outline.
@@ -1150,7 +1152,8 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
     return bottom_obj, top_obj
 
 
-def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius):
+def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
+                  insert_recess=MELT_DEPTH, plate_relief=0, head_recess=0, head_radius=2.2):
     # Check the actual routed PCB, plus underside socket bounding boxes.
     # B.SilkS steps inward at local y=6.0. The far lobe extends to
     # y=8.25 only on the right of x=-3.75 (not at the -7.3 corner).
@@ -1165,9 +1168,9 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius):
     for part in (tray, plate):
         assert part.isValid() and len(part.Solids) == 1
     assert tray.common(pcb).Volume < 1e-6
-    insert_z = top_z - MELT_DEPTH
+    insert_z = top_z - insert_recess
     floor = insert_z - M2_INSERT_PILOT_DEPTH
-    engagement = CASE_SCREW_LENGTH - TOP_THICKNESS - MELT_DEPTH
+    engagement = CASE_SCREW_LENGTH - TOP_THICKNESS + head_recess - insert_recess
     assert floor > 0 and 0 < engagement < 3
     for hole in holes:
         x, y = hole["cad_x"], hole["cad_y"]
@@ -1182,7 +1185,17 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius):
         assert pilot.common(tray).Volume + relief.common(tray).Volume < 1e-6
         pad = cylinder(radius, top_z, top_z + TOP_THICKNESS)
         bore = cylinder(M2_TOP_CLEARANCE_DIAMETER / 2, top_z, top_z + TOP_THICKNESS)
+        if plate_relief:
+            underside = cylinder(MELT_DIAMETER / 2, top_z, top_z + plate_relief)
+            assert underside.common(plate).Volume < 1e-6
+            pad = pad.cut(underside)
+        if head_recess:
+            counterbore = cylinder(head_radius, top_z + TOP_THICKNESS - head_recess,
+                                   top_z + TOP_THICKNESS)
+            assert counterbore.common(plate).Volume < 1e-6
+            pad = pad.cut(counterbore)
         assert pad.cut(bore).cut(plate).Volume + bore.common(plate).Volume < 1e-6
+        assert cylinder(radius, insert_z, top_z).cut(relief).cut(tray).Volume < 1e-6
         expanded = cylinder(radius + RADIAL_GROWTH, floor, top_z)
         melt = cylinder(MELT_DIAMETER / 2, insert_z, insert_z + UPWARD_GROWTH)
         gaps = [expanded.distToShape(obj)[0] for obj in (pcb, sockets)]

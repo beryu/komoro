@@ -10,7 +10,13 @@ out=Path(__file__).resolve().parent/'generated'
 a=A.openDocument(str(args.baseline_cad));b=A.openDocument(str(out/'folding-unibody-rev-a.FCStd'))
 report={'baseline_commit':args.baseline_commit,'baseline_CAD_sha256':hashlib.sha256(args.baseline_cad.read_bytes()).hexdigest(),'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'CAD_sha256':hashlib.sha256((out/'folding-unibody-rev-a.FCStd').read_bytes()).hexdigest(),'unchanged_reference_difference_mm3':{},'unchanged_part_difference_mm3':{},'protected_interfaces_difference_mm3':{}}
 def delta(x,y):return x.cut(y).Volume+y.cut(x).Volume
+expected_part=runpy.run_path(str(out.parent/'check-insert-geometry.py'))['expected_part']
 for o in a.Objects:
+ if o.Name=='Reference_Fixed19_Inserts':
+  d=delta(expected_part('Inserts',o.Shape),b.getObject(o.Name).Shape)
+  assert d<.001,(o.Name,d)
+  report['protected_interfaces_difference_mm3']['shifted_inserts']=d
+  continue
  if o.Name.startswith('Reference_'):
   assert b.getObject(o.Name), o.Name
   d=delta(o.Shape,b.getObject(o.Name).Shape);assert abs(d)<.001,(o.Name,d)
@@ -33,12 +39,24 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
    for x in (-11,12):
     boss=Part.makeCylinder(2.5,3,A.Vector(x,19.8,0))
     before=before.fuse(boss.cut(Part.makeCylinder(.85,2.4,A.Vector(x,19.8,0))))
+   # Reconstruct the PCB-following wall only inside the former 3.45 mm slit.
+   wire=lib['_wire_from_records'](data['records'])
+   clearance=lib['PCB_CLEARANCE']
+   outer=Part.Face(lib['_offset_wire'](wire,clearance+lib['WALL_THICKNESS']))
+   inner=Part.Face(lib['_offset_wire'](wire,clearance))
+   wall=outer.cut(inner).extrude(A.Vector(0,0,4.6)).translated(A.Vector(dx,dy,1.5))
+   restored=wall.common(Part.makeBox(3.45,2.1,4.6,A.Vector(106.2,22.65,1.5)))
+   assert restored.Volume>28
+   before=expected_part('Tray',before.fuse(restored))
   d=delta(before.cut(mask),after.cut(mask))
   assert abs(d)<.001,(n,d)
   report['protected_interfaces_difference_mm3'][n+'_outside_mounts']=d
-for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap','trackball_cover'):
+for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)
  report['unchanged_part_difference_mm3'][n]=d
+d=delta(expected_part('Cover',a.Print_trackball_cover.Shape),b.Print_trackball_cover.Shape)
+assert d<.001,('trackball cover',d)
+report['protected_interfaces_difference_mm3']['trackball_cover_except_reliefs']=d
 cover=a.getObject('Print_right_cable_cover').Shape
 for x in (-11,12):
  for y in (19.8,64):
