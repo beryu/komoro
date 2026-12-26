@@ -11,6 +11,10 @@ a=A.openDocument(str(args.baseline_cad));b=A.openDocument(str(out/'folding-unibo
 report={'baseline_commit':args.baseline_commit,'baseline_CAD_sha256':hashlib.sha256(args.baseline_cad.read_bytes()).hexdigest(),'checker_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'CAD_sha256':hashlib.sha256((out/'folding-unibody-rev-a.FCStd').read_bytes()).hexdigest(),'unchanged_reference_difference_mm3':{},'unchanged_part_difference_mm3':{},'protected_interfaces_difference_mm3':{}}
 def delta(x,y):return x.cut(y).Volume+y.cut(x).Volume
 expected_part=runpy.run_path(str(out.parent/'check-insert-geometry.py'))['expected_part']
+fixed=runpy.run_path(str(out.parents[2]/'FreeCAD/fixed19.py'))
+anchor=fixed['C']+A.Vector(20.05,6,0)
+def with_walls(shape, builder):
+ return fixed[builder](shape.translated(-anchor)).translated(anchor)
 for o in a.Objects:
  if o.Name=='Reference_Fixed19_Inserts':
   d=delta(expected_part('Inserts',o.Shape),b.getObject(o.Name).Shape)
@@ -59,7 +63,7 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
    wall=outer.cut(inner).extrude(A.Vector(0,0,4.6)).translated(A.Vector(dx,dy,1.5))
    restored=wall.common(Part.makeBox(3.45,2.1,4.6,A.Vector(106.2,22.65,1.5)))
    assert restored.Volume>28
-   before=expected_part('Tray',before.fuse(restored))
+   before=with_walls(expected_part('Tray',before.fuse(restored)), 'reinforce_split')
   d=delta(before.cut(mask),after.cut(mask))
   assert abs(d)<.001,(n,d,before.cut(mask).cut(after).BoundBox,after.cut(mask).cut(before).BoundBox)
   report['protected_interfaces_difference_mm3'][n+'_outside_mounts_and_return']=d
@@ -68,13 +72,13 @@ for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap')
  report['unchanged_part_difference_mm3'][n]=d
 # The sloped cover adds material only above the right seat and along its
 # old R0.35 lip. Preserve the complete former body after the insert cuts.
-prior_cover=expected_part('Cover',a.Print_trackball_cover.Shape)
+prior_cover=with_walls(expected_part('Cover',a.Print_trackball_cover.Shape), 'reinforce_split_cover')
 current_cover=b.Print_trackball_cover.Shape
 added=current_cover.cut(prior_cover)
 shoulder=Part.makeBox(6.3,19.2,4.76,A.Vector(81.55+18.25,11-8.45,7.0))
 d=prior_cover.cut(current_cover).Volume+added.cut(shoulder).Volume
 assert added.Volume>0 and d<.001,('trackball cover',d)
-report['protected_interfaces_difference_mm3']['trackball_cover_except_reliefs_and_slope']=d
+report['protected_interfaces_difference_mm3']['trackball_cover_except_reliefs_slope_and_walls']=d
 report['shoulder_added_mm3']=added.Volume
 cover=a.getObject('Print_right_cable_cover').Shape
 for x in (-11,12):
