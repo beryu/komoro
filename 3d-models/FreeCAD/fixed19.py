@@ -124,7 +124,7 @@ def verify_capture(tray, cover):
     )
 
 
-def soften_edges(shape):
+def soften_edges(shape, sloped=False):
     # Local points on the middle of exposed edges, independent of edge numbering.
     # Round the crest and the ends separately from the load-bearing throat.
     groups = [
@@ -158,8 +158,10 @@ def soften_edges(shape):
             ],
         ),
         # Shoulder over the sensor, then the exposed screw tabs and left rim.
-        (0.60, [(18.9, 1.6, 11.75)]),
-        (0.35, [(24.5, 1.15, 7.35)]),
+        *([] if sloped else [
+            (0.60, [(18.9, 1.6, 11.75)]),
+            (0.35, [(24.5, 1.15, 7.35)]),
+        ]),
         (0.13, [(-12.5768, 8.8958, 7.35), (-12.5768, -8.8958, 7.35)]),
         (0.14, [(-11.85, 0, 8.85)]),
         (0.16, [(-8.7825, -5.611, 11.35), (-8.7825, 5.611, 11.35)]),
@@ -176,7 +178,7 @@ def soften_edges(shape):
     return shape
 
 
-def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0):
+def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
@@ -298,6 +300,18 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0):
     for p in [channel, edge, window, cable]:
         tray = tray.cut(p)
         cover = cover.cut(p)
+    if sloped:
+        # Plane across the full right shoulder, down to a rounded outer lip.
+        # Clip before drilling so the screw retains a horizontal bearing face.
+        profile = [V(x, -12, z) for x, z in [
+            (-20, -1), (24.5, -1), (24.5, 7.95), (18.9, 11.75),
+            (16, 11.75), (16, 22), (-20, 22), (-20, -1)]]
+        limit = Part.Face(Part.makePolygon(profile)).extrude(V(0, 26, 0))
+        for point, radius in [(profile[3], 1.6), (profile[2], .6)]:
+            edge, = [e for e in limit.Edges if e.BoundBox.YLength > 25
+                     and e.distToShape(Part.Vertex(point))[0] < 1e-6]
+            limit = limit.makeFillet(radius, [edge])
+        cover = cover.common(limit).removeSplitter()
     # Same FX-0235EB low-profile M2 screw at all three cover seats.
     screws = []
     seat = split + 1.20
@@ -321,19 +335,20 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0):
             )
         )
         cover = cover.cut(cyl(x, y, 1.15, 5, 22)).cut(cyl(x, y, 2.2, seat, 22))
-        # Open the screw seats outwards, keeping the full bearing surface.
+        # Leave the right counterbore enclosed on the sloping split cover.
+        # Keep the folding cover open for its original low profile.
         if x < 0:
             outer = cyl(x, y, 3.10, seat, 14).cut(cyl(0, 0, 11.65, 6, 15))
-        else:
-            outer = box(18.90, -10, seat, 26, 12, 14)
-        cover = cover.cut(outer)
+            cover = cover.cut(outer)
+        elif not sloped:
+            cover = cover.cut(box(18.90, -10, seat, 26, 12, 14))
         head = cyl(x, y, 2, seat, head_top)
         for ang in (0, 90):
             recess = box(-1.05, -0.20, head_top - 0.16, 1.05, 0.20, head_top + 0.1)
             head = head.cut(shift(rot(recess, ang), V(x, y, 0)))
         screws.append(head.fuse(cyl(x, y, 1, tip, seat)))
     tray = tray.removeSplitter()
-    cover = soften_edges(cover.removeSplitter())
+    cover = soften_edges(cover.removeSplitter(), sloped)
     if cover_relief:
         # Keep the outer seating land and the full head bearing diameter.
         for x, y in holes:
@@ -375,12 +390,17 @@ def build():
         return shift(obj.Shape, -C)
 
     tray = local(src.right_BottomTray)
+    # The sliding tray needs its 3.45 mm FFC slot. Restore the stepped
+    # wall here, before cutting the fixed sensor's wider, aligned exit.
+    tray = tray.fuse(box(24.65, 11.95, 1.5, 28.1, 13.75, 6.1))
+    tray = tray.fuse(box(27.25, 11.65, 1.5, 28.1, 11.95, 6.1)).removeSplitter()
     plate = local(src.right_TopPlate)
     pcb = local(src.right_PCB_reference)
     out.mkdir(exist_ok=True)
     parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
             insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
-            window, cable, sensorpack, bearing) = fixed_mount(tray)
+            window, cable, sensorpack, bearing) = fixed_mount(
+                tray, insert_recess=0.50, cover_relief=0.20, sloped=True)
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
     tray, cover, ball, races, shafts, carriers = (
         parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
@@ -442,6 +462,8 @@ def build():
             ("pcb", pcb),
         ]:
             check(name + "_" + label, p, q)
+    check("sensor_exit", tray, box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
+    checks["missing_legacy_wall"] = box(24.65, 11.95, 1.5, 28.1, 13.75, 6.1).cut(tray).Volume
     check("joint", tray, cover)
     check("cover_screws", cover, parts["Screws"])
     check("screw_ball", ball, parts["Screws"])
@@ -465,9 +487,15 @@ def build():
             [rot(slot.copy(), a) for a in (60, 180, 300)]
         ),
     )
+    assert abs(insert_top - tip - 1.8) < 1e-6
+    assert abs(pilot_floor - 1.65) < 1e-6
     for i, (x, y) in enumerate(holes):
         # Verify the full annular seat, pilot depth and approach from above.
-        annulus = cyl(x, y, 2, split, seat).cut(cyl(x, y, 1.15, split, seat))
+        annulus = cyl(x, y, 2, split + .20, seat).cut(cyl(x, y, 1.15, split, seat))
+        check(f"underside_relief_{i}", cover, cyl(x, y, relief_r, split, split + .20))
+        checks[f"pilot_floor_{i}"] = cyl(x, y, pilot_r, 0, pilot_floor).cut(tray).Volume
+        rim = cyl(x, y, boss_radius, insert_top, split).cut(cyl(x, y, relief_r, insert_top, split))
+        checks[f"missing_rim_{i}"] = rim.cut(tray).Volume
         checks[f"missing_seat_{i}"] = round(annulus.cut(cover).Volume, 7)
         pilot = cyl(x, y, pilot_r, pilot_floor, split)
         check(f"pilot_clear_{i}", tray, pilot)
@@ -478,6 +506,9 @@ def build():
         expanded = cyl(x, y, boss_radius + radial, pilot_floor, split)
         check(f"expanded_cover_{i}", expanded, cover)
         gaps[i] = dict(cover=round(melt.distToShape(cover)[0], 5))
+        probe = cyl(x, y, 1.9, insert_top, insert_top + upward)
+        gaps[i]["axial"] = round(probe.distToShape(cover)[0], 5)
+        assert gaps[i]["axial"] == .45
         for label, solid in keepouts.items():
             check(f"expanded_{label}_{i}", expanded, solid)
             gaps[i][label] = round(expanded.distToShape(solid)[0], 5)

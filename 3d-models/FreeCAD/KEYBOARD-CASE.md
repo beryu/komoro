@@ -120,14 +120,16 @@ regenerated from those boards.
   toward the front or rear edge. Use matching trays and top plates. The PCB
   stays unchanged. Folding variants retain their original pattern.
   The bosses extend to the bed. Each has a 5.0 mm diameter melt pocket
-  0.30 mm deep. Set the insert flush with the pocket floor. The 3.2 mm
+  0.50 mm deep. Set the insert flush with the pocket floor. The 3.2 mm
   pilot extends another 4.0 mm below that floor. A 3.6 mm insert leaves
   1.4 mm radial wall thickness. The 1.5 mm plate has 2.4 mm through holes.
-  M2×3.5 screws reach 1.7 mm into the insert.
+  The plate underside has a 5.0 mm diameter relief 0.20 mm deep. A
+  4.4 mm diameter counterbore 0.20 mm deep leaves 1.10 mm under the head.
+  M2×3.5 screws reach 1.7 mm into the insert. The pilot floor is 1.60 mm thick.
 - The generator checks a 3.6 mm radius envelope (0.40 mm radial growth)
   and 0.25 mm of raised plastic within the pocket. The minimum remaining
   gaps are 0.305 mm to the routed PCB, 1.93 mm to the approximate Choc
-  socket body and 0.05 mm above the raised plastic. These are assumed
+  socket body and 0.25 mm to the pocket edge (0.45 mm axially). These are assumed
   deformations. Check for flash beyond the pocket, solder protrusions
   and warping before tightening. [Rear boss and PCB](generated/fixed19/mount.png)
 - The right PCB's trackball cutout has a 34 mm back edge and continues one
@@ -140,7 +142,9 @@ regenerated from those boards.
   The separate trackball-case STL is about 29.8 x 20.8 mm in plan view.
   At the lower-right corner of the third switch column from the right, a
   3.45 mm FFC slit passes through the wall at the PCB's stepped edge. The
-  floor remains its full 1.5 mm thick beneath the slit.
+  floor remains its full 1.5 mm thick beneath the slit. Only the sliding
+  tray needs this slit. The [fixed tray](generated/fixed19/README.md)
+  closes it and uses a single 6.6 mm exit behind the sensor.
 
 The four generated STL files and the editable FreeCAD document are in
 `generated/`. The STEP files are also exported for CAD exchange. The STL

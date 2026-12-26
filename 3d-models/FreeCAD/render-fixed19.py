@@ -113,6 +113,7 @@ parts["TopPlate"].hide_render = True
 shot("mount", (-27, 84, 30), (-20, 69, 5), 20)
 parts["TopPlate"].hide_render = False
 shot("main", (-14, -64, 74), (4, 0, 7), 58)
+shot("slope", (65, -58, 44), (9, 0, 8), 45)
 shot("top", (3, -0.1, 70), (3, 0, 6), 49)
 for n in ["Screws", "Cover", "Ball"]:
     parts[n].hide_render = True

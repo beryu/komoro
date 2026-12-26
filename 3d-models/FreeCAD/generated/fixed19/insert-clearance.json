@@ -18,7 +18,8 @@
   "upward_growth_mm": 0.25,
   "clearance_mm": {
     "0": {
-      "cover": 0.05,
+      "cover": 0.25,
+      "axial": 0.45,
       "ball": 0.80517,
       "holders": 0.6,
       "bearing_screws": 0.8,
@@ -31,7 +32,8 @@
       "bearing_pockets": 0.45
     },
     "1": {
-      "cover": 0.05,
+      "cover": 0.25,
+      "axial": 0.45,
       "ball": 0.80517,
       "holders": 1.5,
       "bearing_screws": 0.5,
@@ -44,7 +46,8 @@
       "bearing_pockets": 0.28
     },
     "2": {
-      "cover": 0.05,
+      "cover": 0.25,
+      "axial": 0.45,
       "ball": 8.81301,
       "holders": 11.70974,
       "bearing_screws": 11.60974,

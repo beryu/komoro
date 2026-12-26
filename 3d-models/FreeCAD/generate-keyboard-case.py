@@ -193,7 +193,11 @@ SCREW_BOSS_DIAMETER = 4.6  # original geometry shared with folding designs
 SPLIT_BOSS_DIAMETER = 6.4
 SPLIT_MOUNT_SHIFT = 1.9
 MELT_DIAMETER = 5.0
-MELT_DEPTH = 0.30
+MELT_DEPTH = 0.30  # intermediate tray used by the folding generator
+SPLIT_INSERT_RECESS = 0.50
+SPLIT_PLATE_RELIEF = 0.20
+SPLIT_HEAD_RECESS = 0.20
+SPLIT_HEAD_RADIUS = 2.20
 RADIAL_GROWTH = 0.40
 UPWARD_GROWTH = 0.25
 CASE_SCREW_LENGTH = 3.5
@@ -565,7 +569,7 @@ def _add_feature(doc, group, name, label, shape, color):
     return obj
 
 
-def _add_dimension_properties(obj, reinforced):
+def _add_dimension_properties(obj, reinforced, insert_recess):
     properties = {
         "BottomThickness": BOTTOM_THICKNESS,
         "TopThickness": TOP_THICKNESS,
@@ -613,7 +617,7 @@ def _add_dimension_properties(obj, reinforced):
         "ScrewBossDiameter": SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER,
         "MountShift": SPLIT_MOUNT_SHIFT if reinforced else 0,
         "MeltPocketDiameter": MELT_DIAMETER if reinforced else 0,
-        "MeltPocketDepth": MELT_DEPTH if reinforced else 0,
+        "MeltPocketDepth": insert_recess if reinforced else 0,
         "CaseScrewLength": CASE_SCREW_LENGTH,
         "M2InsertPilotDiameter": M2_INSERT_PILOT_DIAMETER,
         "M2InsertPilotDepth": M2_INSERT_PILOT_DEPTH,
@@ -652,7 +656,10 @@ def _close_stl_roundoff(path: Path):
 
 
 def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None,
-               legacy_ffc_opening=True):
+               legacy_ffc_opening=True, split_recesses=False):
+    insert_recess = SPLIT_INSERT_RECESS if split_recesses else MELT_DEPTH
+    plate_relief = SPLIT_PLATE_RELIEF if split_recesses else 0
+    head_recess = SPLIT_HEAD_RECESS if split_recesses else 0
     pcb_path = repo_root / "pcb" / PCB_FILENAMES[side]
     data = _board_data(pcb_path)
     pcb_wire = _wire_from_records(data["records"])
@@ -957,7 +964,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
                 0,
             ),
         )
-        insert_z = top_z - MELT_DEPTH if reinforced else top_z
+        insert_z = top_z - insert_recess if reinforced else top_z
         pilot_hole = Part.makeCylinder(
             M2_INSERT_PILOT_DIAMETER / 2,
             M2_INSERT_PILOT_DEPTH + 0.1,
@@ -970,7 +977,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         bottom_shape = bottom_shape.fuse(boss).cut(pilot_hole)
         if reinforced:
             bottom_shape = bottom_shape.cut(Part.makeCylinder(
-                MELT_DIAMETER / 2, MELT_DEPTH + 0.1,
+                MELT_DIAMETER / 2, insert_recess + 0.1,
                 App.Vector(mounting_hole["cad_x"], mounting_hole["cad_y"], insert_z)))
 
     # Open the magnet pockets from the PCB side, leaving 0.5 mm of floor.
@@ -997,7 +1004,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         bottom_shape,
         (0.18, 0.32, 0.72),
     )
-    _add_dimension_properties(bottom_obj, reinforced)
+    _add_dimension_properties(bottom_obj, reinforced, insert_recess)
 
     top_group = doc.addObject("App::DocumentObjectGroup", f"{side}_Top")
     top_group.Label = "Top plate"
@@ -1136,6 +1143,13 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
             ),
         )
         top_shape = top_shape.fuse(screw_pad).cut(screw_clearance)
+        if split_recesses:
+            x, y = mounting_hole["cad_x"], mounting_hole["cad_y"]
+            top_shape = top_shape.cut(Part.makeCylinder(
+                MELT_DIAMETER / 2, plate_relief + .1, App.Vector(x, y, top_z - .1)))
+            top_shape = top_shape.cut(Part.makeCylinder(
+                SPLIT_HEAD_RADIUS, head_recess + .1,
+                App.Vector(x, y, top_z + TOP_THICKNESS - head_recess)))
 
     top_obj = _add_feature(
         doc,
@@ -1145,10 +1159,11 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         top_shape,
         (0.82, 0.82, 0.86),
     )
-    _add_dimension_properties(top_obj, reinforced)
+    _add_dimension_properties(top_obj, reinforced, insert_recess)
     if reinforced:
         _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
-                      data, top_z, boss_radius)
+                      data, top_z, boss_radius, insert_recess=insert_recess,
+                      plate_relief=plate_relief, head_recess=head_recess, head_radius=SPLIT_HEAD_RADIUS)
     return bottom_obj, top_obj
 
 
@@ -1171,7 +1186,8 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
     insert_z = top_z - insert_recess
     floor = insert_z - M2_INSERT_PILOT_DEPTH
     engagement = CASE_SCREW_LENGTH - TOP_THICKNESS + head_recess - insert_recess
-    assert floor > 0 and 0 < engagement < 3
+    assert floor >= 1.6 - 1e-6 and 1.7 - 1e-6 <= engagement < 3
+    assert TOP_THICKNESS - head_recess - plate_relief >= 1.1 - 1e-6
     for hole in holes:
         x, y = hole["cad_x"], hole["cad_y"]
 
@@ -1182,6 +1198,7 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
         wall = cylinder(radius, floor, insert_z).cut(pilot)
         relief = cylinder(MELT_DIAMETER / 2, insert_z, top_z)
         assert wall.cut(tray).Volume < 1e-6
+        assert cylinder(M2_INSERT_PILOT_DIAMETER / 2, 0, floor).cut(tray).Volume < 1e-6
         assert pilot.common(tray).Volume + relief.common(tray).Volume < 1e-6
         pad = cylinder(radius, top_z, top_z + TOP_THICKNESS)
         bore = cylinder(M2_TOP_CLEARANCE_DIAMETER / 2, top_z, top_z + TOP_THICKNESS)
@@ -1256,7 +1273,7 @@ def main():
     doc.Label = "torabo-tsuki-om keyboard case"
     generated = {}
     for side in SIDES:
-        generated[side] = _make_side(doc, repo_root, side, reinforced=True)
+        generated[side] = _make_side(doc, repo_root, side, reinforced=True, split_recesses=True)
 
     doc.recompute()
     fcstd_path = output_dir / "torabo-tsuki-om-keyboard-case.FCStd"
