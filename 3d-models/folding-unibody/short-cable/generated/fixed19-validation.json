@@ -262,6 +262,41 @@
       "Reference_left_socket_assumed": 12.05
     }
   },
+  "bearing_walls": {
+    "60": {
+      "sweep_lower_bounds_mm": {
+        "Print_left_tray": 3.65,
+        "Print_left_plate": 17.25,
+        "Reference_Keys_left": 11.55,
+        "Reference_left_PCB_reference": 22.05,
+        "Reference_left_SplitHeader_reference": 16.55,
+        "Reference_Closure_magnets_left": 9.25,
+        "Reference_left_socket_assumed": 14.95
+      }
+    },
+    "180": {
+      "sweep_lower_bounds_mm": {
+        "Print_left_tray": 3.65,
+        "Print_left_plate": 17.25,
+        "Reference_Keys_left": 11.55,
+        "Reference_left_PCB_reference": 22.05,
+        "Reference_left_SplitHeader_reference": 16.55,
+        "Reference_Closure_magnets_left": 9.25,
+        "Reference_left_socket_assumed": 14.95
+      }
+    },
+    "300": {
+      "sweep_lower_bounds_mm": {
+        "Print_left_tray": 3.65,
+        "Print_left_plate": 17.25,
+        "Reference_Keys_left": 11.55,
+        "Reference_left_PCB_reference": 22.05,
+        "Reference_left_SplitHeader_reference": 16.55,
+        "Reference_Closure_magnets_left": 9.25,
+        "Reference_left_socket_assumed": 14.95
+      }
+    }
+  },
   "cover_mounts": [
     {
       "xy_mm": [
@@ -269,7 +304,7 @@
         3.75
       ],
       "nominal_engagement_mm": 1.8,
-      "supported_area_mm2": 6.999,
+      "supported_area_mm2": 7.128,
       "pilot_floor_mm": 1.65,
       "radial_wall_mm": 1.4,
       "cover_seat_mm": 1.0,
@@ -281,7 +316,7 @@
         18.25
       ],
       "nominal_engagement_mm": 1.8,
-      "supported_area_mm2": 6.999,
+      "supported_area_mm2": 7.285,
       "pilot_floor_mm": 1.65,
       "radial_wall_mm": 1.4,
       "cover_seat_mm": 1.0,

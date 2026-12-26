@@ -117,8 +117,8 @@ fixed=runpy.run_path(str(mount_file))
 anchor=V(20.05,6,0)+fixed['C']
 mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor),
                              insert_recess=0.50, cover_relief=0.20, sloped=True)
-parts['right_tray']=mount.pop('Tray').translated(anchor)
-parts['trackball_cover']=mount.pop('Cover').translated(anchor)
+parts['right_tray']=fixed['reinforce_split'](mount.pop('Tray')).translated(anchor)
+parts['trackball_cover']=fixed['reinforce_split_cover'](mount.pop('Cover')).translated(anchor)
 refs.pop('Trackball_reserved_envelope',None)
 refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)
 for name,solid in mount.items():
