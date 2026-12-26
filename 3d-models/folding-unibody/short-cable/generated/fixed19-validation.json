@@ -250,6 +250,18 @@
     "ball_overlap": 0.4250000000000007,
     "cover_vertical_clearance": 1.3995762134592056
   },
+  "shoulder": {
+    "top_z_mm": 11.75,
+    "sweep_lower_bounds_mm": {
+      "Print_left_tray": 0.75,
+      "Print_left_plate": 14.35,
+      "Reference_Keys_left": 8.65,
+      "Reference_left_PCB_reference": 19.15,
+      "Reference_left_SplitHeader_reference": 13.65,
+      "Reference_Closure_magnets_left": 6.35,
+      "Reference_left_socket_assumed": 12.05
+    }
+  },
   "cover_mounts": [
     {
       "xy_mm": [

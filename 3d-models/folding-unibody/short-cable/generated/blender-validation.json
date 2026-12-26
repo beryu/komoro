@@ -3,8 +3,8 @@
   "units": "metres, displayed as millimetres",
   "source_sha256": {
     "../export-blender.py": "87ab52eee3118e91f63800bfc0320801106b4d317f81242626b294eb6afe6ef9",
-    "generated/preview-mesh.json": "9dc62c56da36d53d07bedce315b3915a3d08b47c2f6004935e5f074c5c6963e9",
-    "generated/validation.json": "b2d3bf90c8e7f4e0adca6e00262d47fd4f8fc3ab315cb65057a3bbbc1fa5ae54",
+    "generated/preview-mesh.json": "b52ef96af197b7b9889905598977f37508299184d48ff25374e6b61f65e4cff1",
+    "generated/validation.json": "7c4a0990cf5f7dd72618a7b4b73a7d9ad9c642ec103016a8bca8f3490b80caf6",
     "generated/left_tray.stl": "f951fc83ceccd123c37521959fc5e32900dcd8771d39c0fd892a4a8f539494a0",
     "generated/left_plate.stl": "dfd567a2c5d96c4c926a195fa26ef8591143d8194562c12704a806dd861336b2",
     "generated/right_tray.stl": "798d2d992f05cf533e6c4a924cc8fb24f57433460de3ebf3347db3515ac6c296",
@@ -15,7 +15,7 @@
     "generated/latch_slider.stl": "9ca878150235f13f9c8102f248fe7579965060a8dba0be30245fe9a06539d3a4",
     "generated/right_cable_cover.stl": "5e02d5b60f432f10b1f6cb80a6446eafa7e67281477f801276d6e6fadb5ffcc8",
     "generated/power_rear_lid.stl": "05956a96f705c2b0087e2c08480d47400ca39bfbcead0a0f19557389aa2f3bd0",
-    "generated/trackball_cover.stl": "9f5e4268134f54758a5047bc93881045c6b5cb6da0df24def8c7f13be04fa117"
+    "generated/trackball_cover.stl": "297de14ad7f30a916c9fe62d1b8e9dd0cb73b6d746d8388eb3be4dfebbe1272c"
   },
   "scenes": {
     "01_Open": {

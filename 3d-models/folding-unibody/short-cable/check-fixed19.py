@@ -7,7 +7,8 @@ import Part
 
 here = Path(__file__).resolve().parent
 out = here / "generated"
-folded = runpy.run_path(str(here.parent / "generate.py"), run_name="library")["folded"]
+base = runpy.run_path(str(here.parent / "generate.py"), run_name="library")
+folded = base["folded"]
 doc = App.openDocument(str(out / "folding-unibody-rev-a.FCStd"))
 split = App.openDocument(str(here.parents[1] / "FreeCAD/generated/fixed19/Komoro-Fixed19.FCStd"))
 V = App.Vector
@@ -30,6 +31,31 @@ report["installed_key_mm"] = dict(
     ball_overlap=ball.BoundBox.ZMax-closed_z,
     cover_vertical_clearance=closed_z-cover.BoundBox.ZMax,
 )
+# Bound the raised shoulder through the entire rotation, including angles
+# between samples. Until 90 degrees the moving parts cannot reach its X.
+# From 90 to 180, Z = axis - x*sin(theta) + (axis-z)*abs(cos(theta)).
+# For objects entirely left and below the axis, sin + abs(cos) >= 1.
+axis = base["AXIS_Z"]
+shoulder = cover.common(Part.makeBox(7, 21, 20, V(center.x+18, center.y-10, 0)))
+assert shoulder.Volume > 0 and abs(shoulder.BoundBox.ZMax - 11.75) < 1e-5
+ramp = shoulder.BoundBox
+bounds = {}
+for obj in doc.Objects:
+    if not obj.Name.startswith(("Print_left_", "Reference_left_", "Reference_Keys_left",
+                                "Reference_Closure_magnets_left")):
+        continue
+    bb = obj.Shape.BoundBox
+    dx = ramp.XMin - max(bb.XMax, 0) - max(bb.ZMax-axis, 0)
+    if bb.XMax <= 0 and bb.ZMax <= axis:
+        low = axis + min(-bb.XMax, axis-bb.ZMax)
+    else:
+        # Include the integral hinge ears that straddle the rotation axis.
+        low = axis - max(bb.XMax, 0) - max(bb.ZMax-axis, 0)
+    gap = min(dx, low-ramp.ZMax)
+    assert gap > 0, (obj.Name, gap)
+    bounds[obj.Name] = round(gap, 5)
+assert bounds["Reference_Keys_left"] >= 8.65
+report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bounds)
 # Compare the complete common FitSample volume, including the old slot and
 # the bearing pockets. The surrounding C tray has a different underside.
 sample = Part.makeBox(39, 23.95, 7, V(81.55-14, 11-12, 0))
@@ -40,14 +66,6 @@ audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
 report['cover_mounts'] = audit['check_mounts'](shapes, split.Cover.Shape.translated(offset))
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
-    if name == "Cover":
-        # Split adds a ramp above the right screw and fills the old R0.35
-        # lip. No folding material may be missing from the split cover.
-        ramp = expected.cut(actual)
-        shoulder = Part.makeBox(6.3, 19.2, 4.76, V(81.55+18.25, 11-8.45, 7.0))
-        assert ramp.Volume > 0 and ramp.cut(shoulder).Volume < 1e-5
-        assert actual.cut(expected).Volume < 1e-5
-        expected = expected.cut(ramp)
     if name == "Tray":
         expected, actual = expected.common(sample), actual.common(sample)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume

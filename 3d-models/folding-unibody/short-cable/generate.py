@@ -116,7 +116,7 @@ mount_file=BASE.parent/'FreeCAD/fixed19.py'
 fixed=runpy.run_path(str(mount_file))
 anchor=V(20.05,6,0)+fixed['C']
 mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor),
-                             insert_recess=0.50, cover_relief=0.20)
+                             insert_recess=0.50, cover_relief=0.20, sloped=True)
 parts['right_tray']=mount.pop('Tray').translated(anchor)
 parts['trackball_cover']=mount.pop('Cover').translated(anchor)
 refs.pop('Trackball_reserved_envelope',None)

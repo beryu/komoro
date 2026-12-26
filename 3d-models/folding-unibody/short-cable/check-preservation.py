@@ -54,9 +54,16 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
 for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)
  report['unchanged_part_difference_mm3'][n]=d
-d=delta(expected_part('Cover',a.Print_trackball_cover.Shape),b.Print_trackball_cover.Shape)
-assert d<.001,('trackball cover',d)
-report['protected_interfaces_difference_mm3']['trackball_cover_except_reliefs']=d
+# The sloped cover adds material only above the right seat and along its
+# old R0.35 lip. Preserve the complete former body after the insert cuts.
+prior_cover=expected_part('Cover',a.Print_trackball_cover.Shape)
+current_cover=b.Print_trackball_cover.Shape
+added=current_cover.cut(prior_cover)
+shoulder=Part.makeBox(6.3,19.2,4.76,A.Vector(81.55+18.25,11-8.45,7.0))
+d=prior_cover.cut(current_cover).Volume+added.cut(shoulder).Volume
+assert added.Volume>0 and d<.001,('trackball cover',d)
+report['protected_interfaces_difference_mm3']['trackball_cover_except_reliefs_and_slope']=d
+report['shoulder_added_mm3']=added.Volume
 cover=a.getObject('Print_right_cable_cover').Shape
 for x in (-11,12):
  for y in (19.8,64):
