@@ -99,6 +99,9 @@ XIAO_USB_CENTER_HEIGHT = 3.0
 # bottom-tray wall therefore only needs to be opened from this height upward;
 # the taller top-cover cutter remains centred on the connector shell.
 XIAO_USB_BOTTOM_ABOVE_DATUM = 0.9
+# The split PCB sits against the plate. A 6 mm plug body centred 3 mm
+# above it reaches the seam. Leave three 0.2 mm layers below that edge.
+SPLIT_USB_TRAY_RECESS = 0.6
 
 # The supplied XIAO nRF52840 Plus v2 STEP has a USB shell 8.94 mm wide,
 # reaching 4.21 mm above its datum (the bottom pads extend to -0.20 mm).
@@ -569,7 +572,7 @@ def _add_feature(doc, group, name, label, shape, color):
     return obj
 
 
-def _add_dimension_properties(obj, reinforced, insert_recess):
+def _add_dimension_properties(obj, reinforced, insert_recess, cable_track):
     properties = {
         "BottomThickness": BOTTOM_THICKNESS,
         "TopThickness": TOP_THICKNESS,
@@ -577,12 +580,12 @@ def _add_dimension_properties(obj, reinforced, insert_recess):
         "PcbClearance": PCB_CLEARANCE,
         "WallThickness": WALL_THICKNESS,
         "TopPlateGap": TOP_PLATE_GAP,
-        "CableRibWidth": CABLE_RIB_WIDTH,
-        "CableRibHeight": CABLE_RIB_HEIGHT,
-        "CableGrooveWidth": CABLE_GROOVE_WIDTH,
-        "CableGrooveDepth": CABLE_GROOVE_DEPTH,
-        "CableGrooveEdgeChamfer": CABLE_GROOVE_EDGE_CHAMFER,
-        "CableGrooveTurnRadius": CABLE_GROOVE_TURN_RADIUS,
+        "CableRibWidth": CABLE_RIB_WIDTH if cable_track else 0,
+        "CableRibHeight": CABLE_RIB_HEIGHT if cable_track else 0,
+        "CableGrooveWidth": CABLE_GROOVE_WIDTH if cable_track else 0,
+        "CableGrooveDepth": CABLE_GROOVE_DEPTH if cable_track else 0,
+        "CableGrooveEdgeChamfer": CABLE_GROOVE_EDGE_CHAMFER if cable_track else 0,
+        "CableGrooveTurnRadius": CABLE_GROOVE_TURN_RADIUS if cable_track else 0,
         "SwitchWindowX": SWITCH_WINDOW_X,
         "SwitchWindowY": SWITCH_WINDOW_Y,
         "XiaoAssemblyHeight": XIAO_ASSEMBLY_HEIGHT,
@@ -656,7 +659,11 @@ def _close_stl_roundoff(path: Path):
 
 
 def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None,
-               legacy_ffc_opening=True, split_recesses=False):
+               legacy_ffc_opening=True, split_recesses=False, usb_tray_recess=None,
+               cable_track=True):
+    # The split trays retain their magnet pockets independently of the
+    # underside track. The folding generator still needs its legacy baseline.
+    cable_track = legacy_bottom_features and cable_track
     insert_recess = SPLIT_INSERT_RECESS if split_recesses else MELT_DEPTH
     plate_relief = SPLIT_PLATE_RELIEF if split_recesses else 0
     head_recess = SPLIT_HEAD_RECESS if split_recesses else 0
@@ -741,26 +748,27 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
     )
     wall_ring.translate(App.Vector(0, 0, BOTTOM_THICKNESS))
 
-    rib_track = _cable_track_face(data, split_header, case_outer_face,
-                                  CABLE_RIB_WIDTH)
-    groove_track = _cable_track_face(data, split_header, case_outer_face,
-                                     CABLE_GROOVE_WIDTH)
-    cable_rib = rib_track.common(case_cavity_face).extrude(
-        App.Vector(0, 0, CABLE_RIB_HEIGHT))
-    cable_rib.translate(App.Vector(0, 0, BOTTOM_THICKNESS))
-    cable_groove = groove_track.extrude(
-        App.Vector(0, 0, CABLE_GROOVE_DEPTH + 0.01))
-    cable_groove.translate(App.Vector(0, 0, -0.01))
-    groove_corners = [
-        edge for edge in cable_groove.Edges
-        if edge.BoundBox.ZLength > CABLE_GROOVE_DEPTH
-        and edge.BoundBox.XLength < 0.005
-        and edge.BoundBox.YLength < 0.005
-    ]
-    cable_groove = cable_groove.makeFillet(
-        CABLE_GROOVE_TURN_RADIUS, groove_corners)
-    if not cable_groove.isValid() or len(cable_groove.Solids) != 1:
-        raise ValueError("rounded cable groove is not a valid solid")
+    if cable_track:
+        rib_track = _cable_track_face(data, split_header, case_outer_face,
+                                      CABLE_RIB_WIDTH)
+        groove_track = _cable_track_face(data, split_header, case_outer_face,
+                                         CABLE_GROOVE_WIDTH)
+        cable_rib = rib_track.common(case_cavity_face).extrude(
+            App.Vector(0, 0, CABLE_RIB_HEIGHT))
+        cable_rib.translate(App.Vector(0, 0, BOTTOM_THICKNESS))
+        cable_groove = groove_track.extrude(
+            App.Vector(0, 0, CABLE_GROOVE_DEPTH + 0.01))
+        cable_groove.translate(App.Vector(0, 0, -0.01))
+        groove_corners = [
+            edge for edge in cable_groove.Edges
+            if edge.BoundBox.ZLength > CABLE_GROOVE_DEPTH
+            and edge.BoundBox.XLength < 0.005
+            and edge.BoundBox.YLength < 0.005
+        ]
+        cable_groove = cable_groove.makeFillet(
+            CABLE_GROOVE_TURN_RADIUS, groove_corners)
+        if not cable_groove.isValid() or len(cable_groove.Solids) != 1:
+            raise ValueError("rounded cable groove is not a valid solid")
 
     if xiao:
         xiao_usb_center = _local_point(xiao, (
@@ -771,7 +779,11 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
             xiao_usb_center[0], xiao_usb_center[1], xiao["cad_angle"],
             BOTTOM_THICKNESS + PCB_THICKNESS + XIAO_USB_CENTER_HEIGHT
             - XIAO_USB_OPENING_HEIGHT / 2, XIAO_USB_OPENING_HEIGHT)
-        xiao_usb_bottom_z = BOTTOM_THICKNESS + PCB_THICKNESS + XIAO_USB_BOTTOM_ABOVE_DATUM
+        # Preserve the original wall cut for the folding generators.
+        if usb_tray_recess is None:
+            xiao_usb_bottom_z = BOTTOM_THICKNESS + PCB_THICKNESS + XIAO_USB_BOTTOM_ABOVE_DATUM
+        else:
+            xiao_usb_bottom_z = top_z - usb_tray_recess
         wall_ring = wall_ring.cut(_rotated_box(
             XIAO_USB_OPENING_LENGTH, XIAO_USB_OPENING_WIDTH,
             xiao_usb_center[0], xiao_usb_center[1], xiao["cad_angle"],
@@ -941,7 +953,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         )
 
     bottom_shape = bottom_shape.fuse(wall_ring)
-    if legacy_bottom_features:
+    if cable_track:
         bottom_shape = bottom_shape.fuse(cable_rib).cut(cable_groove)
     if trackball_mount_floor is not None:
         bottom_shape = bottom_shape.fuse(trackball_mount_floor)
@@ -993,7 +1005,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         )
         bottom_shape = bottom_shape.cut(pocket)
 
-    if legacy_bottom_features:
+    if cable_track:
         bottom_shape = _chamfer_cable_groove_edges(bottom_shape, groove_track)
 
     bottom_obj = _add_feature(
@@ -1004,7 +1016,11 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         bottom_shape,
         (0.18, 0.32, 0.72),
     )
-    _add_dimension_properties(bottom_obj, reinforced, insert_recess)
+    _add_dimension_properties(bottom_obj, reinforced, insert_recess, cable_track)
+    if xiao and usb_tray_recess is not None:
+        bottom_obj.XiaoUsbBottomAboveDatum = xiao_usb_bottom_z - BOTTOM_THICKNESS - PCB_THICKNESS
+        bottom_obj.addProperty("App::PropertyLength", "UsbTrayRecess", "Dimensions")
+        bottom_obj.UsbTrayRecess = top_z - xiao_usb_bottom_z
 
     top_group = doc.addObject("App::DocumentObjectGroup", f"{side}_Top")
     top_group.Label = "Top plate"
@@ -1159,7 +1175,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         top_shape,
         (0.82, 0.82, 0.86),
     )
-    _add_dimension_properties(top_obj, reinforced, insert_recess)
+    _add_dimension_properties(top_obj, reinforced, insert_recess, cable_track)
     if reinforced:
         _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
                       data, top_z, boss_radius, insert_recess=insert_recess,
@@ -1273,7 +1289,9 @@ def main():
     doc.Label = "torabo-tsuki-om keyboard case"
     generated = {}
     for side in SIDES:
-        generated[side] = _make_side(doc, repo_root, side, reinforced=True, split_recesses=True)
+        generated[side] = _make_side(
+            doc, repo_root, side, reinforced=True, split_recesses=True,
+            usb_tray_recess=SPLIT_USB_TRAY_RECESS, cable_track=False)
 
     doc.recompute()
     fcstd_path = output_dir / "torabo-tsuki-om-keyboard-case.FCStd"

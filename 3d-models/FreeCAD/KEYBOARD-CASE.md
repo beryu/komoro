@@ -72,17 +72,10 @@ regenerated from those boards.
   the FreeCAD PCB reference shows this installed position. A nominal 5 mm foam
   strip placed on the floor would compress to 3 mm, subject to the actual foam
   and screw preload.
-- A 7 mm wide, 1 mm deep underside groove runs across each tray. A 9 mm wide,
-  1 mm high rib directly above it leaves 1 mm of side material on each side
-  and restores 1.5 mm of total material at the groove. The rib follows the
-  calculated midpoint of adjacent Choc socket rows, including their stagger;
-  both grooves align when the trays are mirrored bottom-to-bottom. The path
-  avoids the magnet pockets. The plan-view corners have a 2.0 mm radius, and
-  the groove mouth has a straight 0.4 mm chamfer, making its cross-section
-  trapezoidal at the opening instead of leaving sharp cable-contact edges.
-  Cable width, repeated
-  folding at the far end,
-  and the assembled cable route still need checking with the actual cable.
+- Both split trays have a flat 1.5 mm floor across the former cable
+  groove. The inner reinforcement rib is removed as well. Route the FFSD
+  cable through the top openings and keep it clear of the two bases
+  when carrying the halves together.
 - Each bottom tray has four top-open pockets for 12 x 1 mm magnets. As in the
   supplied reference STL, the pockets are 12.1 mm in diameter and 1.0 mm deep,
   leaving 0.5 mm of material underneath. The upper pair follows the stepped
@@ -111,8 +104,12 @@ regenerated from those boards.
   The metal shell extends 1.51 mm beyond the XIAO PCB and reaches 4.41 mm
   above the underside solder-pad plane. The pocket clears the complete STEP
   assembly with the bare XIAO held against the inverted top plate, and its
-  roof remains 1.5 mm thick. The separate 12 mm wall opening provides the
-  cable passage. The top plate also has a 12 mm wide, full-height notch starting
+  roof remains 1.5 mm thick. Both the standard and fixed 19 mm split trays have
+  a 12 mm wide USB-C recess extending 0.6 mm below the PCB surface.
+  Its floor is 5.5 mm above the print bed. A centred 6 mm thick plug
+  housing leaves 0.6 mm below it at the nominal 3 mm connector height.
+  Check the actual cable before assembly. Folding trays retain the
+  original 2.1 mm recess. The top plate also has a 12 mm wide, full-height notch starting
   at local X=11.5 mm, 0.8 mm before the STEP receptacle mouth, so the raised
   roof does not protrude in front of the port or block the plug housing.
 - Each split half has four 6.4 mm bosses for SL-M2-3.0 inserts. Each
