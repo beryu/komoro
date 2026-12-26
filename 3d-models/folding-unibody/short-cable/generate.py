@@ -62,12 +62,13 @@ parts['right_plate']=parts['right_plate'].cut(box(17.8,3.8,5.9,2.2,9.9,8.4))
 parts['right_plate']=parts['right_plate'].cut(box(17.8,69.8,5.9,.5,4.4,2.))
 # A direct opening on the moving side, above the PCB's inner edge.
 parts['left_plate']=parts['left_plate'].cut(box(-24,40.2,10.9,6.2,8.6,5.))
-# Bottom plate with the existing screw points. No moving cable trapped here.
+# Raise the seats on the inside of the cover so both print beds stay flat.
 parts['right_cable_cover']=box(-16,13.8,-1.2,35.5,56.2,1.)
-for x,y in ((-11,64),(12,64)):
+for x,y in ((-11,19.8),(12,19.8),(-11,64),(12,64)):
     boss=Part.makeCylinder(2.5,3.5,V(x,y,0)).cut(Part.makeCylinder(.85,2.5,V(x,y,-.1)))
     parts['right_tray']=parts['right_tray'].fuse(boss)
-    parts['right_cable_cover']=parts['right_cable_cover'].cut(Part.makeCylinder(1.1,1.2,V(x,y,-1.3)))
+    seat=Part.makeCylinder(2.5,.2,V(x,y,-.2))
+    parts['right_cable_cover']=parts['right_cable_cover'].fuse(seat).cut(Part.makeCylinder(1.1,1.4,V(x,y,-1.3)))
 # The obsolete moving-side underfloor loop is now a solid tray floor.
 parts['left_tray']=union([parts['left_tray'],box(-28,0,-1.2,10,54,4.7)])
 parts.pop('left_cable_cover')
