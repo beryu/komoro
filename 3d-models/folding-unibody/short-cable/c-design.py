@@ -18,8 +18,7 @@ PLATE_RELIEF = .20
 # Lower the low-profile head by the same amount as the insert.
 HEAD_RECESS = .20
 HEAD_POCKET_RADIUS = 2.2
-# 0.01 mm above the study radius avoids a tangent sliver at the old roof
-# boundary X43.35. This preserves the nominal wires and makes a closed STL.
+# Retain the existing lower wire grooves and centre lines.
 CHANNEL_RADIUS = .66
 ROUTES = [
     [(-9.55,67.55,11.7),(-9.55,67.55,3.55),(37,67.55,3.55),
@@ -153,10 +152,29 @@ def apply(parts, refs, base):
     paths = [path(c) for c in ROUTES]
     wires = [tube(p,WIRE_OD/2) for p in paths]
     trench = Part.makeCompound([tube(p,CHANNEL_RADIUS) for p in paths])
-    # Original split floor, USB and screw clearances remain untouched.
-    parts['right_tray'] = parts['right_tray'].cut(trench).removeSplitter()
-    lip = union([box(44.55,68.3,6.1,.75,11.25,3.7), box(43.12,69.2,9.22,1.94,6.7,.97)]).cut(trench)
-    parts['right_plate'] = parts['right_plate'].fuse(lip).cut(trench).removeSplitter()
+    # The old service window and enclosed two-wire bore trap soldered
+    # leads. Rebuild the side of the XIAO roof, then pocket from below.
+    # The LED opening ends at X40.965, the switch window starts at X45.95.
+    plate = parts['right_plate'].cut(box(43.35,77.9,6.1,2.4,3.7,4.5))
+    roof = box(41,69,8.7,4.35,9.15,1.5)
+    side = box(43.55,69,6.1,1.8,9.15,4.1)
+    # Close the old rear opening, including the bend below the PCB.
+    # Both halves meet at Z6.1 and retain the former rear limit Y81.6.
+    def rear(z, h):
+        block = box(41.55,77.7,z,5.6,3.9,h)
+        corners = [e for e in block.Edges if e.BoundBox.ZLength > h-.01
+                   and e.BoundBox.YMin > 81.59]
+        return block.makeFillet(.75, corners)
+    # Flare the underside groove at the bend. Neither pocket has an
+    # undercut, so the entire roof lifts clear without threading a lead.
+    run = box(41.40,69.3,6.0,3.45,9.3,3.3)
+    bend = box(42.45,77.8,6.0,3.85,2.75,3.3)
+    plate = union([plate,roof,side,rear(6.1,4.1)])
+    parts['right_plate'] = plate.cut(run).cut(bend).removeSplitter()
+    # Below the seam, leave the return open from above for laying wires.
+    back = rear(0,6.1).common(box(41,80,0,7,2,6.1))
+    tray = parts['right_tray'].fuse(back).cut(trench)
+    parts['right_tray'] = tray.cut(box(42.45,78.25,4.25,3.85,2.3,2)).removeSplitter()
     refs['Power_wire_internal_reserved'] = Part.makeCompound(wires)
     refs['Power_wire_GND_nominal'] = wires[0]
     refs['Power_wire_VBUS_nominal'] = wires[1]
