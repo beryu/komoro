@@ -28,12 +28,25 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
   n=side+'_'+suffix
   before=a.getObject('Print_'+n).Shape
   after=b.getObject('Print_'+n).Shape
+  # Compare to the two-screw baseline with only the specified material added.
+  if n=='right_tray':
+   for x in (-11,12):
+    boss=Part.makeCylinder(2.5,3,A.Vector(x,19.8,0))
+    before=before.fuse(boss.cut(Part.makeCylinder(.85,2.4,A.Vector(x,19.8,0))))
   d=delta(before.cut(mask),after.cut(mask))
   assert abs(d)<.001,(n,d)
   report['protected_interfaces_difference_mm3'][n+'_outside_mounts']=d
-for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap','trackball_cover','right_cable_cover'):
+for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap','trackball_cover'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)
  report['unchanged_part_difference_mm3'][n]=d
+cover=a.getObject('Print_right_cable_cover').Shape
+for x in (-11,12):
+ for y in (19.8,64):
+  cover=cover.fuse(Part.makeCylinder(2.5,.2,A.Vector(x,y,-.2)))
+  cover=cover.cut(Part.makeCylinder(1.1,1.2,A.Vector(x,y,-1.2)))
+d=delta(cover,b.getObject('Print_right_cable_cover').Shape)
+assert d<.001,('unexpected cover changes',d)
+report['protected_interfaces_difference_mm3']['cover_except_front_holes_and_seats']=d
 for n in ('left_tray','right_tray'):
  for y in (-3,70):
   mask=Part.makeBox(34,9,9.7,A.Vector(-17,y,10))

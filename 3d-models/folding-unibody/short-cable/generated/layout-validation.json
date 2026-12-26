@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "f2d7a80ce1481ab7916ec57ea95d6783fe4418c2338485a4155da41e747e5510",
+  "CAD_sha256": "22ca9d30578bfe9603937bd153e4c27796e3f681664e4535e926ec5cfb64a195",
   "sweep": [
     {
       "angle_deg": 0,
@@ -234,6 +234,24 @@
     "Power_disconnect_reserved": 0.0
   },
   "power_route_overlap_mm3": 0.0,
+  "bottom_screw_centers_mm": [
+    [
+      -11,
+      19.8
+    ],
+    [
+      12,
+      19.8
+    ],
+    [
+      -11,
+      64
+    ],
+    [
+      12,
+      64
+    ]
+  ],
   "bottom_screw_wire_overlap_mm3": 0.0,
   "closed_pressed_keys": [
     {

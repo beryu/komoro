@@ -31,11 +31,21 @@ def bb_overlap(a,b):
 def blocked(k,angle):
  moved=folded(k,angle);possible=[s for s in key_pieces if bb_overlap(moved.BoundBox,s.BoundBox)]
  return bool(possible) and moved.common(Part.makeCompound(possible)).Volume>.001
-# Bottom-cover fastener shafts must not cross either wiring envelope.
-shafts=Part.makeCompound([Part.makeCylinder(1.05,4.,App.Vector(x,y,-1.2)) for x,y in ((-11,64),(12,64))])
+# Confirm the four seats and pilot depths on the saved CAD.
+centers=[(x,y) for y in (19.8,64) for x in (-11,12)]
+tray,cover=parts['right_tray'],parts['right_cable_cover']
+assert tray.BoundBox.ZMin>=-1e-5 and cover.BoundBox.ZMin>=-1.20001
+for x,y in centers:
+ def cylinder(r,z,h):
+  return Part.makeCylinder(r,h,App.Vector(x,y,z))
+ assert cylinder(1.1,-1.2,1.2).common(cover).Volume<.001,('blocked cover hole',x,y)
+ assert cylinder(.85,0,2.4).common(tray).Volume<.001,('blocked pilot',x,y)
+ assert cylinder(2.5,0,2.4).cut(cylinder(.85,0,2.4)).cut(tray).Volume<.001,('missing boss',x,y)
+ assert cylinder(2.5,-1.2,1.2).cut(cylinder(1.1,-1.2,1.2)).cut(cover).Volume<.001,('missing seat',x,y)
+ assert cylinder(2,-1.5,.3).common(right).Volume<.001,('head interference',x,y)
+shafts=Part.makeCompound([Part.makeCylinder(1.05,4.,App.Vector(x,y,-1.2)) for x,y in centers])
 assert shafts.common(refs['Power_wire_internal_reserved']).Volume<.001,'screw crosses power wire'
-for angle in (0,180):
- assert shafts.common(cable['solid'](angle)).Volume<.001,'screw crosses ribbon'
+report['bottom_screw_centers_mm']=centers
 report['bottom_screw_wire_overlap_mm3']=0.
 leftkeys=list(refs['Keys_left'].Solids)
 # All mount hardware is below the keeper. Include it explicitly in key checks.
@@ -43,6 +53,7 @@ key_pieces.extend(s for n,s in refs.items() if n.startswith('Fixed19_'))
 closedkeys=[];maximum=0
 for angle in range(0,181,5):
  ribbon=cable['solid'](angle)
+ assert shafts.common(ribbon).Volume<.001,('screw crosses ribbon',angle)
  blockers=Part.makeCompound([folded(left,angle),right,folded(refs['left_PCB_reference'],angle),fixed_components])
  # Socket bodies contain the mating endpoints. Ribbon ends exactly at
  # their exit faces; references intentionally include no strain relief.

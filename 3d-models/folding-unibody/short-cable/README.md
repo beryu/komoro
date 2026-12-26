@@ -6,9 +6,17 @@
 
 購入部品・製造先・1台分の数量は[購入リンク付き部品表](PARTS.md)を参照。現行分割版からの流用とC専用品、未選定品・実機確認事項を分けて記載している。
 
+## ケーブル底ぶたの4点固定
+
+2本留めの版からは[右トレー](generated/right_tray.stl)と[底ぶた](generated/right_cable_cover.stl)の2点をセットで交換し、M2×3 mm低頭ねじを2本追加する。
+
+1. 底ぶたは平らな外面を造形面に向けて印刷する。厚さ1 mmの板の内側に高さ0.2 mmの座面が4か所ある。
+2. 配線を挟まないよう座面を右トレーのボスに合わせる。ねじ位置は手前がY=19.8 mm、奥がY=64 mm、左右はX=−11、12 mm。
+3. 裏面からM2×3 mm低頭ねじを手前と奥に各2本、計4本取り付ける。φ2.2 mm穴を通し、φ5 mmボスの樹脂下穴（φ1.7 mm、深さ2.4 mm）へ公称1.8 mmねじ込む。インサートは不要。頭の高さが0.3 mmの場合は底ぶたから同じだけ出るので、ゴム足の高さに注意する。
+
 ## 上板固定用の熱圧入インサート
 
-**旧C案からは左右トレーと左右上板の4点をセットで交換する。** 旧上板はねじ位置が合わない。PCB、電池カバー、ヒンジ機構、固定式トラックボールカバーはそのまま使用できる。前後への張り出しにより、収納時の奥行きは約85.35 mmから約90.2 mmになる。
+**上板固定位置の変更前のC案からは左右トレーと左右上板の4点もセットで交換する。** 旧上板はねじ位置が合わない。PCB、電池カバー、ヒンジ機構、固定式トラックボールカバーはそのまま使用できる。前後への張り出しにより、収納時の奥行きは約85.35 mmから約90.2 mmになる。
 
 - 左右各4か所のボスを分割型と同じ直径6.4 mmに拡大。ねじ中心を手前側は手前へ、奥側は奥へ1.9 mm移動した。右手前のヒンジ寄り1か所はラッチ収納部から離すため、旧位置から右へ0.4 mm、手前へ計2.4 mm移動した。
 - 穴入口には直径5.0 mm、深さ0.30 mmの樹脂の逃げを設けた。下穴はくぼみの底から直径3.2 mm、深さ4.0 mm。ヒンジ補強レールを結合した後で下穴を仕上げる。インサート外径3.6 mmに対する公称肉厚は片側1.4 mm。
@@ -82,7 +90,7 @@ Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_co
 4. 環境変数 `FOLD_MODEL_DIR` にこのディレクトリの絶対パスを指定し、Blenderで親の `export-blender.py` を実行する。
 5. Blenderで `check-blender.py` を実行する。親の `render-open-folded.py` は同じ環境変数と `FOLD_REVIEW_FILE=komoro-folding-101mm.blend` を指定する。配線確認画像は `render-cable.py` で生成し、通常のPython（Pillow）で `compose-routing.py` を実行して比較画像を更新する。
 
-底ぶたはM2×3、電源ふたはM2×4を想定する。底ぶたの2本は給電線から離したY=64 mmに置き、専用のねじボスを設けた。奥へ張り出していた給電線用の底ぶた・2個のボスは廃止した。ねじ軸の包絡と線の重なりも確認する。上記の全体寸法は印刷形状の包絡で、ねじ頭や追加する足は含まない。
+上記の全体寸法は印刷形状の包絡で、ねじ頭や追加する足は含まない。
 
 印刷するのは `generated/` 内の11種類を各1個と、上記の共通ホルダー3個。ケーブル・基板・電池・スイッチ類は参照形状で印刷しない。親ディレクトリの旧部品と混ぜて組み立てない。
 
@@ -104,6 +112,6 @@ GND/VBUSはそれぞれ被覆外径1 mmの公称実体。溝半径は0.66 mmで�
 
 ### upstream機構の比較記録
 
-`check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` は比較元を明示して再実行できる。今回の比較元はmaster `eac35578e8f90a20adf8a5ebc03a834dc8c80099` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。左右トレー・上板のボス周辺を除く形状、軸付近の機構面とふた取付面、その他の印刷部品7点、PCB・キーなどの参照38点の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線との余裕は開口まで2.772 mm、全高切欠きまでの正確値は同JSONに記録する（実USBプラグの保証ではない）。
+`check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` は比較元を明示して再実行できる。今回の比較元はmaster `eac35578e8f90a20adf8a5ebc03a834dc8c80099` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。左右トレー・上板のボス周辺を除く形状、軸付近の機構面とふた取付面、底ぶたの手前2穴・座面4か所とトレーの手前ボス追加を反映した比較形状、その他の印刷部品6点、PCB・キーなどの参照38点の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線との余裕は開口まで2.772 mm、全高切欠きまでの正確値は同JSONに記録する（実USBプラグの保証ではない）。
 
 このMacではFreeCAD Pythonに `PYTHONPATH=/Applications/FreeCAD.app/Contents/Resources/lib` を指定する。Blenderの実行ファイルは `/Applications/Blender.app/Contents/MacOS/Blender`。再生成は作業用チェックアウトで行い、親の既存成果物の更新は本案の変更に混ぜない。

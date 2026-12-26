@@ -39,7 +39,7 @@ for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6
   report['floor_pockets'][side+str(i)]=gap
  App.closeDocument(d0.Name);App.closeDocument(d1.Name)
 assert p['left_tray'].common(box(-28,0,-1.21,10,54,1.21)).Volume<.001
-assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.03)).Volume<.001
+assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.22)).Volume<.001
 # Only two original power lids; no long upper or rear underside shroud.
 assert set(p)=={'left_tray','left_plate','right_tray','right_plate','right_cable_cover','latch_cap','latch_slider','power_lid','power_rear_lid','battery_cap','trackball_cover'}
 wires=[r['Power_wire_GND_nominal'],r['Power_wire_VBUS_nominal']]

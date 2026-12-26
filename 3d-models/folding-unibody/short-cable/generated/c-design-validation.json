@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "f2d7a80ce1481ab7916ec57ea95d6783fe4418c2338485a4155da41e747e5510",
-  "checker_sha256": "e51f638ef5ef21ab0334dfd8f20413ee0d7e65d03d9b77e761b95dfa1091916a",
+  "CAD_sha256": "22ca9d30578bfe9603937bd153e4c27796e3f681664e4535e926ec5cfb64a195",
+  "checker_sha256": "ab2cb6d7cf4abf4187888559586922624476f0fe21456a2bd2191f816d88497c",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,

@@ -12,7 +12,7 @@
   "right_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "02b1c8413189cfb7996b798d3bf927e7cb74b5276056a8a1dd86fc72f9e85e02"
+    "sha256": "eef1be5f48038edd4f4021ae729593914ab3d843fde4c63fafefac62ca31707a"
   },
   "right_plate": {
     "valid_closed_single_solid": true,
@@ -42,7 +42,7 @@
   "right_cable_cover": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "71fa3cb422082eac10d871ee615a212cab3f506ae0549d21999664ad41543722"
+    "sha256": "2d53d7b203289e9aff1610ebb9343bb3562c9e35ba3e8c30a5804a0831834cf9"
   },
   "power_rear_lid": {
     "valid_closed_single_solid": true,
