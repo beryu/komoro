@@ -1,13 +1,11 @@
 """Run from repository root using freecadcmd -c "exec(open('3d-models/FreeCAD/fixed19.py').read())"."""
 from pathlib import Path
-import math, json
+import math, json, runpy
 import FreeCAD as A, Part, MeshPart
 
 V = A.Vector
 Z = V(0, 0, 1)
 Y = V(0, 1, 0)
-root = Path("3d-models/FreeCAD/generated").resolve()
-out = root / "fixed19"
 
 C = V(61.5, 5, 0)
 h = 11.3
@@ -78,7 +76,7 @@ def shift(p, v):
     return q
 
 
-def verify_capture(tray, cover):
+def verify_capture(tray, cover, out):
     """Fixed material points enclose the ball center. Every hull face must
     fit in a disk smaller than the ball, so no center path can cross it."""
     from itertools import combinations
@@ -178,6 +176,30 @@ def soften_edges(shape, sloped=False):
     return shape
 
 
+def bearing_cutters():
+    pocket = rnd(ar - 1.39, -2.3, 1.65, ar + 1.39, 3.20, 9, 0.32)
+    pocket = pocket.fuse(box(ar - 1.56, -3.37, 3.63, ar + 1.56, -2.1, 9))
+    slot = pocket.fuse(box(ar - 2.35, -1.27, az - 2.32, ar + 2.33, 1.27, 9))
+    return pocket, slot
+
+
+def reinforce_split(tray):
+    """Back the three open bearing slots from the outside, in ball coordinates."""
+    _, slot = bearing_cutters()
+    # A 1.25 mm outer wall beyond the race clearance. Extend down to
+    # the print bed, keeping the inside of the original ring untouched.
+    pad = rnd(9.2, -4.65, 0, ar + 2.33 + 1.25, 4.45, split, 1.60)
+    pad = pad.cut(cyl(0, 0, 11.85, -1, 7)).cut(slot)
+    for a in (60, 180, 300):
+        wall = rot(pad.copy(), a)
+        if a == 60:
+            # Leave the sensor channel and the rear plate seat clear.
+            wall = wall.cut(box(9.1, 0, -1, 20, 20, 7))
+            wall = wall.cut(box(-1, 11.95, 6.1, 20, 20, 7))
+        tray = tray.fuse(wall)
+    return tray.removeSplitter()
+
+
 def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
@@ -269,9 +291,7 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
     holder.check(True)
     # Flat floor sets the bearing axis. A shallow extension on just one
     # end accepts the screw head and keys each carrier to the pocket.
-    pocket = rnd(ar - 1.39, -2.3, 1.65, ar + 1.39, 3.20, 9, 0.32)
-    pocket = pocket.fuse(box(ar - 1.56, -3.37, 3.63, ar + 1.56, -2.1, 9))
-    slot = pocket.fuse(box(ar - 2.35, -1.27, az - 2.32, ar + 2.33, 1.27, 9))
+    pocket, slot = bearing_cutters()
     relief = pocket.common(box(ar - 3, -4, 5, ar + 3, 4, 6.88))
     relief = relief.fuse(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32))
     for a in (60, 180, 300):
@@ -383,8 +403,8 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
                    window, cable, sensorpack, bearing)
 
 
-def build():
-    src = A.openDocument(str(root / "torabo-tsuki-om-keyboard-case.FCStd"))
+def build(src, out):
+    """Use the freshly constructed split base, never a previous fixed tray."""
 
     def local(obj):
         return shift(obj.Shape, -C)
@@ -401,12 +421,13 @@ def build():
             insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
             window, cable, sensorpack, bearing) = fixed_mount(
                 tray, insert_recess=0.50, cover_relief=0.20, sloped=True)
+    parts["Tray"] = reinforce_split(parts["Tray"])
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
     tray, cover, ball, races, shafts, carriers = (
         parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
     )
     doc = A.newDocument("KomoroFixed19")
-    coupon = tray.common(box(-14, -12, 0, 25, 11.95, 7)).removeSplitter()
+    coupon = tray.common(box(-14, -14, 0, 25, 11.95, 7)).removeSplitter()
     assert coupon.isValid() and len(coupon.Solids) == 1
 
     def export_mesh(p, path):
@@ -462,6 +483,18 @@ def build():
             ("pcb", pcb),
         ]:
             check(name + "_" + label, p, q)
+    for a in (60, 180, 300):
+        # A continuous 1.2 mm strip over the entire outer race opening.
+        x = ar + 2.33
+        # At the rear the last 0.05 mm steps down at the plate seat.
+        strip = rot(box(x, -1.27, 0, x + 1.2, 1.27, 6.10), a)
+        crest = rot(box(x, -1.27, 6.10, x + .90, 1.27, split), a)
+        checks[f"missing_bearing_crest_{a}"] = crest.cut(tray).Volume
+        for y0, y1 in [(-3.37, -1.27), (1.27, 3.20)]:
+            cheek = rot(box(ar + 1.56, y0, 3.63, ar + 2.36, y1, 6.10), a)
+            checks[f"missing_cheek_{a}_{y0}"] = cheek.cut(tray).Volume
+        checks[f"missing_bearing_wall_{a}"] = strip.cut(tray).Volume
+        check(f"bearing_slot_{a}", tray, rot(slot.copy(), a))
     check("sensor_exit", tray, box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
     checks["missing_legacy_wall"] = box(24.65, 11.95, 1.5, 28.1, 13.75, 6.1).cut(tray).Volume
     check("joint", tray, cover)
@@ -573,7 +606,7 @@ def build():
     check("lid_over_ball", cover, cyl(0, 0, R + 0.4, 5, h))
     check("inverted_free_travel", cover, shift(ball, V(0, 0, 0.60)))
     assert cover.common(shift(ball, V(0, 0, 0.8))).Volume > 0
-    verify_capture(tray, cover)
+    verify_capture(tray, cover, out)
     for i in range(1, 21):
         check("module_drop_" + str(i), tray, shift(sensorpack, V(0, 0, i * 0.25)))
         check("lid_drop_" + str(i), cover, shift(sensorpack, V(0, 0, -i * 0.5)))
@@ -585,7 +618,9 @@ def build():
     (out / "checks.json").write_text(json.dumps(checks, indent=2) + "\n")
     assert max(map(abs, checks.values())) < 1e-5
     print("PASS", flush=True)
+    return doc.Tray.Shape.copy()
 
 
 if __name__ == "__main__":
-    build()
+    # Keep the standalone command in sync with the standard split export.
+    runpy.run_path("3d-models/FreeCAD/generate-keyboard-case.py")["main"]()

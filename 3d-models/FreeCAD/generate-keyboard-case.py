@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 import os
 import re
+import runpy
+import shutil
 import struct
 from pathlib import Path
 
@@ -1294,12 +1296,29 @@ def main():
             usb_tray_recess=SPLIT_USB_TRAY_RECESS, cable_track=False)
 
     doc.recompute()
+    # Only the split export consumes the fixed mount. Folding callers
+    # still use _make_side directly and install their own mount.
+    fixed_dir = output_dir / "fixed19"
+    fixed = runpy.run_path(str(script_path.with_name("fixed19.py")))
+    right_tray = generated["right"][0]
+    right_tray.Shape = fixed["build"](doc, fixed_dir)
+    for obj in generated["right"]:
+        for prop in ("TrackballMountSlotWidth", "TrackballMountSlotDepth",
+                     "TrackballMountFrontLip", "TrackballMountSlotSouthShift",
+                     "TrackballMountSouthLip", "TrackballHeadRecessDepth"):
+            obj.removeProperty(prop)
+        obj.FfcWallOpeningWidth = 6.6
+    doc.recompute()
     fcstd_path = output_dir / "torabo-tsuki-om-keyboard-case.FCStd"
     doc.saveAs(str(fcstd_path))
 
     for side, (bottom, top) in generated.items():
         for part, obj in (("bottom-tray", bottom), ("top-plate", top)):
             path = output_dir / f"{side}-{part}.stl"
+            if obj is right_tray:
+                # Reuse the validated fine mesh without a second tessellation.
+                shutil.copyfile(fixed_dir / "Tray.stl", path)
+                continue
             Mesh.export([obj], str(path))
             _close_stl_roundoff(path)
         Part.export([bottom], str(output_dir / f"{side}-bottom-tray.step"))
