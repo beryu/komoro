@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "2b18baa7ebae02d9a0aaf160a7e92f9736a2006c3dc2d40c1db93ada2d7307aa",
+  "CAD_sha256": "6c0b32efd3dddf48d9f77d06052483075f89acc2325f8dced4d67d1e0bb04edb",
   "radius_mm": 3.2,
   "expanded_radius_mm": 3.6,
   "upward_growth_mm": 0.25,
@@ -155,7 +155,7 @@
         "wires": 97.06738308367972,
         "battery": 123.8404869766175,
         "latch_cap": 138.61566254851624,
-        "ball_cover": 65.94024320870369,
+        "ball_cover": 65.93366885150688,
         "xiao": 99.9
       }
     }
