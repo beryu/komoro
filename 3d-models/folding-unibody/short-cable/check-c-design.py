@@ -20,7 +20,7 @@ for n,s in p.items():
 for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6,0))]:
  d0=App.newDocument('Before');d1=App.newDocument('Flat')
  old,_=lib['_make_side'](d0,c['ROOT'],side)
- flat,_=lib['_make_side'](d1,c['ROOT'],side,legacy_bottom_features=False)
+ flat,_=lib['_make_side'](d1,c['ROOT'],side,legacy_bottom_features=False,legacy_ffc_opening=False)
  fill=flat.Shape.cut(old.Shape).translated(offset)
  shave=old.Shape.cut(flat.Shape).translated(offset)
  if side=='right':
@@ -38,6 +38,12 @@ for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6
   assert gap<.001,(side,'floor pocket',i,gap)
   report['floor_pockets'][side+str(i)]=gap
  App.closeDocument(d0.Name);App.closeDocument(d1.Name)
+# Check the full width of the fixed sensor exit and the old straight wall.
+exit_slot=box(93.45,22.3,1.5,6.6,3.7,4.6)
+old_slot=box(106.2,22.95,1.5,3.45,1.8,4.6)
+assert exit_slot.common(p['right_tray']).Volume<.001,'sensor FFC blocked'
+assert old_slot.cut(p['right_tray']).Volume<.001,'unused FFC slit still open'
+report['sensor_FFC']={'open_width_mm':6.6,'closed_legacy_width_mm':3.45}
 assert p['left_tray'].common(box(-28,0,-1.21,10,54,1.21)).Volume<.001
 assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.22)).Volume<.001
 # Only two original power lids; no long upper or rear underside shroud.

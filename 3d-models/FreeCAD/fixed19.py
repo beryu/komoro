@@ -176,7 +176,7 @@ def soften_edges(shape):
     return shape
 
 
-def fixed_mount(tray):
+def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
@@ -305,9 +305,11 @@ def fixed_mount(tray):
     head_top = seat + 0.30
     # SL-M2-3.0. Keep the raised seating rim outside the melt relief.
     pilot_r, insert_r, relief_r = 1.6, 1.8, 2.5
-    insert_top = split - 0.30
+    insert_top = split - insert_recess
     pilot_floor = insert_top - 4.0
-    assert insert_top - 3 < tip <= insert_top - 2 + 1e-8
+    assert 1.8 - 1e-8 <= insert_top - tip < 3
+    assert seat - split - cover_relief >= 1.0 - 1e-8
+    assert pilot_floor >= 1.6
     inserts = []
     for x, y in holes:
         tray = tray.cut(cyl(x, y, pilot_r, pilot_floor, 7))
@@ -332,6 +334,11 @@ def fixed_mount(tray):
         screws.append(head.fuse(cyl(x, y, 1, tip, seat)))
     tray = tray.removeSplitter()
     cover = soften_edges(cover.removeSplitter())
+    if cover_relief:
+        # Keep the outer seating land and the full head bearing diameter.
+        for x, y in holes:
+            cover = cover.cut(cyl(x, y, relief_r, split - 0.1, split + cover_relief))
+        cover = cover.removeSplitter()
     cover.check(True)
     ball = Part.makeSphere(R, origin)
     board = sensor(14, y0, -3.7, 14.8, y1, 3.7)

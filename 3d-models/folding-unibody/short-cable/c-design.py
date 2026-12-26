@@ -13,6 +13,11 @@ import Part
 V = App.Vector
 ROOT = Path(__file__).resolve().parents[3]
 WIRE_OD = 1.0
+INSERT_RECESS = .50
+PLATE_RELIEF = .20
+# Lower the low-profile head by the same amount as the insert.
+HEAD_RECESS = .20
+HEAD_POCKET_RADIUS = 2.2
 # 0.01 mm above the study radius avoids a tangent sliver at the old roof
 # boundary X43.35. This preserves the nominal wires and makes a closed STL.
 CHANNEL_RADIUS = .66
@@ -89,7 +94,9 @@ def apply(parts, refs, base):
         before,old_plate = lib['_make_side'](original_doc,ROOT,side)
         after,new_plate = lib['_make_side'](
             flat_doc,ROOT,side,legacy_bottom_features=False,reinforced=True,
-            mount_offsets=MOUNT_OFFSETS[side])
+            # fixed_mount cuts the sensor-aligned exit later. Restore the
+            # original wall profile at the obsolete sliding mount exit.
+            mount_offsets=MOUNT_OFFSETS[side], legacy_ffc_opening=False)
         # Transfer only changes to the screw pads, retaining the C cutouts.
         plate = parts[side+'_plate']
         add = new_plate.Shape.cut(old_plate.Shape).translated(offset)
@@ -108,12 +115,20 @@ def apply(parts, refs, base):
         # The hinge rails extend into space that was empty in BOTH
         # source trays. Drill after merging so no rail blocks a pilot.
         data = lib['_board_data'](ROOT/'pcb'/lib['PCB_FILENAMES'][side])
-        seat = base['PCB_TOP'] - lib['MELT_DEPTH']
+        top = base['PCB_TOP']
+        seat = top - INSERT_RECESS
+        head_seat = top + lib['TOP_THICKNESS'] - HEAD_RECESS
         depth = lib['M2_INSERT_PILOT_DEPTH']
         for x, y in centres(lib, side, data):
             pilot = Part.makeCylinder(lib['M2_INSERT_PILOT_DIAMETER']/2,
                                       depth + .1, offset + V(x,y,seat-depth))
-            parts[name] = parts[name].cut(pilot)
+            relief = Part.makeCylinder(lib['MELT_DIAMETER']/2,
+                                       INSERT_RECESS + PLATE_RELIEF, offset + V(x,y,seat))
+            head = Part.makeCylinder(HEAD_POCKET_RADIUS, HEAD_RECESS + .1,
+                                     offset + V(x,y,head_seat))
+            parts[name] = parts[name].cut(pilot).cut(relief)
+            parts[side+'_plate'] = parts[side+'_plate'].cut(relief).cut(head)
+        parts[side+'_plate'] = parts[side+'_plate'].removeSplitter()
         parts[name] = parts[name].removeSplitter()
         receipt['bottom_changes'][side] = {'added_mm3':parts[name].cut(prior).Volume,
                                          'removed_mm3':prior.cut(parts[name]).Volume}

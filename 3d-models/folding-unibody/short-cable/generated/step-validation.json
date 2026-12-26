@@ -2,22 +2,22 @@
   "left_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "47f01ecfcb6d2a93900ea836ca76d1bc7e85b3d1c1d5e8e1318d0dd87dfed012"
+    "sha256": "12a3ef78240f87ed8b62659782418adb4e51e2b89e7543fb34d98e11c5692046"
   },
   "left_plate": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "5dae9592d8777298f105279cacd2ccc7d7cf2df2c30b9f39c1e82dc2e4cd47e5"
+    "sha256": "67fe3b82df43f360fd3f36d2f7fc5406d4ecfb88fd57bc89b954ff90bb23f7a0"
   },
   "right_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "eef1be5f48038edd4f4021ae729593914ab3d843fde4c63fafefac62ca31707a"
+    "sha256": "b9078989a9bd0eee51b9c6c683a484c0ca4ee961d199a9b9f28049d7b94434d8"
   },
   "right_plate": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "501cc7ce0c2d98bd35a24f2fa2c20c34a6ce4ed7d794fcda3cc995af29e109a1"
+    "sha256": "7a8329d7acbbdcb3c8d2a447c59e902f31398561e7217fbff418bfbda4e71a59"
   },
   "power_lid": {
     "valid_closed_single_solid": true,
@@ -52,6 +52,6 @@
   "trackball_cover": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "1f6014b3f510135c03f705a199bb6956c7f295dcad62e02a05f6e9942f1d4c55"
+    "sha256": "e29a21de6ae7b5ecc3de442922105c5cb4b3182e4b2602d77cdddc2b838930c6"
   }
 }
