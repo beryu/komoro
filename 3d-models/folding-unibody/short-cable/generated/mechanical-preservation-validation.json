@@ -1,8 +1,8 @@
 {
   "baseline_commit": "eac35578e8f90a20adf8a5ebc03a834dc8c80099",
   "baseline_CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
-  "checker_sha256": "b46e18c83698d032231f598f03bb472aed77bf7143661cf0b6d05cf34dbb95d5",
-  "CAD_sha256": "6c0b32efd3dddf48d9f77d06052483075f89acc2325f8dced4d67d1e0bb04edb",
+  "checker_sha256": "0ae3f16b5a610b0648be67bd98525eee76c8bb50b1a6acfd9862795174cca0ea",
+  "CAD_sha256": "9518aff583518499f7b2a2d258d1cfa10924a396c812a4c0184facf763e056a1",
   "unchanged_reference_difference_mm3": {
     "Reference_Keys_left": 0.0,
     "Reference_left_PCB_reference": 0.0,
@@ -51,10 +51,10 @@
   },
   "protected_interfaces_difference_mm3": {
     "shifted_inserts": 0.0,
-    "left_tray_outside_mounts": 0.0,
-    "left_plate_outside_mounts": 0.0,
-    "right_tray_outside_mounts": 0.0,
-    "right_plate_outside_mounts": 0.0,
+    "left_tray_outside_mounts_and_return": 0.0,
+    "left_plate_outside_mounts_and_return": 0.0,
+    "right_tray_outside_mounts_and_return": 0.0,
+    "right_plate_outside_mounts_and_return": 0.0,
     "trackball_cover_except_reliefs_and_slope": 0.0,
     "cover_except_front_holes_and_seats": 0.0,
     "left_tray-3": 0.0,

@@ -12,12 +12,12 @@
   "right_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "b9078989a9bd0eee51b9c6c683a484c0ca4ee961d199a9b9f28049d7b94434d8"
+    "sha256": "f9fb52becce63401c41a91f32b13a773d58081113dc1647fd54e572b5a2c8b68"
   },
   "right_plate": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "7a8329d7acbbdcb3c8d2a447c59e902f31398561e7217fbff418bfbda4e71a59"
+    "sha256": "230d5389c208e429cb75054ef88515138f9dd79b7edc9ffd9410b4c7d6686a96"
   },
   "power_lid": {
     "valid_closed_single_solid": true,

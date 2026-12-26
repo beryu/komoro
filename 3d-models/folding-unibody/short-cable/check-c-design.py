@@ -70,9 +70,38 @@ for name,points,z in [('power_lid',[(-13.2,17),(-2.5,17)],14.8),('power_rear_lid
  for x,y in points:
   bore=Part.makeCylinder(1.09,1.8,App.Vector(x,y,z))
   assert bore.common(p[name]).Volume<.001,(name,'screw bore lost')
-# Assemble open wires before fitting the PCB/plate; do not thread soldered ends
-# through closed bores. Only nominal wire bodies are claimed by this check.
-report['assembly']='Lay loose wires with plate/PCB removed; solder/insulate at XIAO before closing cover; physical assembly and USB plug unverified'
+# Moving the plate up is equivalent to translating both terminated
+# leads down. These overlapping rectangular prisms are open at Z6.1;
+# once a point is inside, its entire downward path remains clear.
+plate, tray = p['right_plate'], p['right_tray']
+assert plate.BoundBox.ZMin >= 6.1 - 1e-6
+run = box(41.4,69.3,6.1,3.45,9.3,3.2)
+bend = box(42.45,77.8,6.1,3.85,2.75,3.2)
+clear = run.fuse(bend)
+assert clear.common(plate).Volume < 1e-6
+# The power bay at X<0 is outside the entire plate footprint.
+leads = wire.common(box(plate.BoundBox.XMin-1,0,6.1,160,100,30))
+assert leads.Volume > 10 and leads.cut(clear).Volume < 1e-6
+# Assumed local solder + insulation envelopes, centred on pad rows
+# 13/14. Include the outer tips of the PCB lands and the short wire ends.
+joints = Part.makeCompound([box(41.5,y-.85,6.1,3.15,1.70,2.95)
+                            for y in (70.48,73.02)])
+assert joints.cut(clear).Volume < 1e-6
+assert joints.common(tray).Volume < 1e-6
+assert plate.common(box(45.95,62.5,6.1,14.2,14,8)).Volume < 1e-6
+# Solid skin over the old through-hole, the bend and the rear seam.
+for skin in (box(41,69,9.3,4.35,9.15,.9),box(42.45,77.8,9.3,3.85,2.75,.9),
+             box(44.85,69.3,6.1,.50,8.5,4.1),
+             box(46.30,77.9,6.1,.65,2.65,4.1)):
+ assert skin.cut(plate).Volume < 1e-6, ('open wire pocket',skin.BoundBox)
+back = box(42.45,80.55,0,3.85,1.05,10.2)
+assert back.cut(tray).cut(plate).Volume < 1e-6
+report['vertical_service'] = dict(
+ wire_OD_mm=1, groove_height_mm=3.2, roof_mm=.90, rear_wall_mm=1.05,
+ joint_envelope_xyz_mm=[3.15,1.70,2.95], wire_clearance_mm=leads.distToShape(plate)[0],
+ joint_clearance_mm=joints.distToShape(plate)[0],
+ method='Both leads and assumed joint envelopes fit in downward-open prisms throughout vertical removal.')
+report['assembly']='Route leads first, solder and insulate at XIAO, lay the rear bend in the tray and lower the plate vertically.'
 report['limitations']=['nominal 1 mm OD only','no insulation compression or manufacturing tolerance','minimum bend is geometric, not wire supplier rating','no solder fillets, real USB plug, print strength or fatigue validation']
 (OUT/'c-design-validation.json').write_text(json.dumps(report,indent=2)+'\n')
 print('C_DESIGN_VALID',minimum,report['wire_surface_gap_mm'],flush=True)

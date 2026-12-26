@@ -21,7 +21,7 @@ for o in a.Objects:
   assert b.getObject(o.Name), o.Name
   d=delta(o.Shape,b.getObject(o.Name).Shape);assert abs(d)<.001,(o.Name,d)
   report['unchanged_reference_difference_mm3'][o.Name]=d
-# The four case pieces change only at the old/new bosses and screw pads.
+# Confine differences to mounts and the local right-side power return.
 lib=runpy.run_path(str(out.parents[2]/'FreeCAD/generate-keyboard-case.py'),run_name='library')
 for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
  data=lib['_board_data'](out.parents[3]/'pcb'/lib['PCB_FILENAMES'][side])
@@ -29,6 +29,11 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
  for center in lib['MOUNT_CENTERS'][side]:
   x,y=data['transform'](center)
   regions.append(Part.makeBox(8,12,8,A.Vector(x+dx-4,y+dy-6,-.1)))
+ if side=='right':
+  # Only the hood, solder window and PCB-edge return may change.
+  # Stay outside both LED apertures (X <= 40.965) and the USB opening.
+  regions.append(Part.makeBox(6.15,12.6,4.5,A.Vector(41,69,6.1)))
+  regions.append(Part.makeBox(5.6,3.35,6.1,A.Vector(41.55,78.25,0)))
  mask=Part.makeCompound(regions)
  for suffix in ('tray','plate'):
   n=side+'_'+suffix
@@ -50,7 +55,7 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
    before=expected_part('Tray',before.fuse(restored))
   d=delta(before.cut(mask),after.cut(mask))
   assert abs(d)<.001,(n,d)
-  report['protected_interfaces_difference_mm3'][n+'_outside_mounts']=d
+  report['protected_interfaces_difference_mm3'][n+'_outside_mounts_and_return']=d
 for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)
  report['unchanged_part_difference_mm3'][n]=d

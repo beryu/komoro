@@ -27,7 +27,7 @@
       "closed_STL": true
     },
     "right_tray": {
-      "volume_mm3": 31173.420155425378,
+      "volume_mm3": 31213.665808767455,
       "size_mm": [
         166.60000000000002,
         86.0999986778495,
@@ -37,7 +37,7 @@
       "closed_STL": true
     },
     "right_plate": {
-      "volume_mm3": 6755.288309653788,
+      "volume_mm3": 6763.951385168744,
       "size_mm": [
         132.60000000000002,
         84.69906063348577,
@@ -120,7 +120,7 @@
   "sources_sha256": {
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/FreeCAD/fixed19.py": "ab2679ee111ae92cc4cfc832ccf36fdf0cd10aee279a7fb5c9024b3504e6ac77",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/generate.py": "53a4017696b8f953ae0f668f8a4a73b6ab9941a7da7230d78f9033534dd03dd4",
-    "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/c-design.py": "202809f8d4bf1f5ac59116bba0a941b090119bbfc400cfdd029d4bbbb6ac91cc",
+    "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/c-design.py": "33fe2e5994255696279759abd0b2ca7fa0ddff86b68703fafbf0d5abd676d058",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/generated/folding-unibody-rev-a.FCStd": "aafc1c8733e1fb50cbba515ee475b5e0916d2300ada18875dec26329a8a60367",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/FreeCAD/generate-keyboard-case.py": "7541f05bf0730f1c478beb2c8c8bd4287ce2f2e2010e1d29b4814fa7e1314d3b"
   },
