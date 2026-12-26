@@ -61,7 +61,8 @@ report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bo
 mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
 anchor = mount["C"] + offset
 backed = mount["reinforce_split"](tray.translated(-anchor)).translated(anchor)
-assert backed.Volume > tray.Volume
+backed_cover = mount["reinforce_split_cover"](cover.translated(-anchor)).translated(anchor)
+assert backed.Volume > tray.Volume and backed_cover.Volume > cover.Volume
 # Compare the original shared region including all bearing pockets.
 sample = Part.makeBox(39, 23.95, 7, V(81.55-14, 11-12, 0))
 shapes = dict(Tray=tray, Cover=cover, Ball=ball)
@@ -73,6 +74,8 @@ for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
     if name == "Tray":
         expected, actual = expected.common(sample), backed.common(sample)
+    elif name == "Cover":
+        actual = backed_cover
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
     assert abs(delta) < 1e-4, (name, delta)
     report["adjusted_split_difference_mm3"][name] = delta

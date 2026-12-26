@@ -41,6 +41,11 @@ def check_mounts(shapes, old_cover):
         # existing tray recess. The insert and head bear on separate planes.
         land = ring(2.5, 3.2, 6.15, 6.16)
         prior = land.common(old_cover)
+        if x < 81.55:
+            # The split-only backing now reaches into the two left lands.
+            # Reconstruct the folding footprint from its ring and screw ear.
+            footprint = cylinder(81.55, 11, 11.85, 6, 7).fuse(disc(2.85, 6, 7))
+            prior = prior.common(footprint)
         assert prior.cut(cover).Volume < 1e-6
         assert prior.translated(App.Vector(0, 0, -.01)).cut(tray).Volume < 1e-6
         assert prior.Volume / .01 > 5.4

@@ -183,12 +183,40 @@ def bearing_cutters():
     return pocket, slot
 
 
+def bearing_relief(pocket):
+    relief = pocket.common(box(ar - 3, -4, 5, ar + 3, 4, 6.88))
+    return relief.fuse(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32))
+
+
+def backing_pad(z0, z1):
+    return rnd(9.2, -4.65, z0, ar + 2.33 + 1.25, 4.45, z1, 1.60)
+
+
+def reinforce_split_cover(cover):
+    """Continue the split tray walls above the seam, outside the ball guides."""
+    pad = backing_pad(split, 8.85)
+    pad = pad.makeFillet(.35, [e for e in pad.Edges if e.BoundBox.ZMin > 8.84])
+    pocket, _ = bearing_cutters()
+    pad = pad.cut(cyl(0, 0, 11.65, 6, 9)).cut(bearing_relief(pocket))
+    for a in (60, 180, 300):
+        wall = rot(pad.copy(), a)
+        if a == 60:
+            # Clear the sensor and the top plate behind the upper bearing.
+            wall = wall.cut(box(9.1, 0, 6, 20, 20, 9))
+            wall = wall.cut(box(-1, 12.30, 6, 20, 20, 9))
+        if a == 180:
+            for y in (-7.25, 7.25):
+                wall = wall.cut(cyl(-10.25, y, 3.10, split + 1.20, 9))
+        cover = cover.fuse(wall)
+    return cover.removeSplitter()
+
+
 def reinforce_split(tray):
     """Back the three open bearing slots from the outside, in ball coordinates."""
     _, slot = bearing_cutters()
     # A 1.25 mm outer wall beyond the race clearance. Extend down to
     # the print bed, keeping the inside of the original ring untouched.
-    pad = rnd(9.2, -4.65, 0, ar + 2.33 + 1.25, 4.45, split, 1.60)
+    pad = backing_pad(0, split)
     pad = pad.cut(cyl(0, 0, 11.85, -1, 7)).cut(slot)
     for a in (60, 180, 300):
         wall = rot(pad.copy(), a)
@@ -292,8 +320,7 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
     # Flat floor sets the bearing axis. A shallow extension on just one
     # end accepts the screw head and keys each carrier to the pocket.
     pocket, slot = bearing_cutters()
-    relief = pocket.common(box(ar - 3, -4, 5, ar + 3, 4, 6.88))
-    relief = relief.fuse(box(ar - 2.35, -1.27, 5, ar + 2.33, 1.27, az + 2.32))
+    relief = bearing_relief(pocket)
     for a in (60, 180, 300):
         tray = tray.cut(rot(slot.copy(), a))
         cover = cover.cut(rot(relief.copy(), a))
@@ -422,6 +449,8 @@ def build(src, out):
             window, cable, sensorpack, bearing) = fixed_mount(
                 tray, insert_recess=0.50, cover_relief=0.20, sloped=True)
     parts["Tray"] = reinforce_split(parts["Tray"])
+    common_cover = parts["Cover"]
+    parts["Cover"] = reinforce_split_cover(common_cover)
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
     tray, cover, ball, races, shafts, carriers = (
         parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
@@ -483,7 +512,13 @@ def build(src, out):
             ("pcb", pcb),
         ]:
             check(name + "_" + label, p, q)
+    added = cover.cut(common_cover)
+    checks["cover_removed"] = common_cover.cut(cover).Volume
+    check("cover_inside_ball_guides", added, cyl(0, 0, 11.65, 6, 20))
+    check("cover_above_base", added, box(-20, -20, 8.85, 30, 20, 20))
+    relief = bearing_relief(bearing_cutters()[0])
     for a in (60, 180, 300):
+        check(f"cover_bearing_relief_{a}", cover, rot(relief.copy(), a))
         # A continuous 1.2 mm strip over the entire outer race opening.
         x = ar + 2.33
         # At the rear the last 0.05 mm steps down at the plate seat.
@@ -493,6 +528,10 @@ def build(src, out):
         for y0, y1 in [(-3.37, -1.27), (1.27, 3.20)]:
             cheek = rot(box(ar + 1.56, y0, 3.63, ar + 2.36, y1, 6.10), a)
             checks[f"missing_cheek_{a}_{y0}"] = cheek.cut(tray).Volume
+            upper = rot(box(ar + 1.56, y0, split, ar + 2.36, y1, 6.88), a)
+            checks[f"missing_cover_cheek_{a}_{y0}"] = upper.cut(cover).Volume
+        upper = rot(box(x, -1.27, split, x + 1.2, 1.27, az + 2.32), a)
+        checks[f"missing_cover_wall_{a}"] = upper.cut(cover).Volume
         checks[f"missing_bearing_wall_{a}"] = strip.cut(tray).Volume
         check(f"bearing_slot_{a}", tray, rot(slot.copy(), a))
     check("sensor_exit", tray, box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
