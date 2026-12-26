@@ -17,6 +17,8 @@ for o in a.Objects:
   assert d<.001,(o.Name,d)
   report['protected_interfaces_difference_mm3']['shifted_inserts']=d
   continue
+ if o.Name.startswith('Reference_Power_wire_'):
+  continue  # Replaced and checked with the full assembly in check-c-design.
  if o.Name.startswith('Reference_'):
   assert b.getObject(o.Name), o.Name
   d=delta(o.Shape,b.getObject(o.Name).Shape);assert abs(d)<.001,(o.Name,d)
@@ -30,11 +32,16 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
   x,y=data['transform'](center)
   regions.append(Part.makeBox(8,12,8,A.Vector(x+dx-4,y+dy-6,-.1)))
  if side=='right':
-  # Only the hood, solder window and PCB-edge return may change.
-  # Stay outside both LED apertures (X <= 40.965) and the USB opening.
-  regions.append(Part.makeBox(6.15,12.6,4.5,A.Vector(41,69,6.1)))
-  regions.append(Part.makeBox(5.6,3.35,6.1,A.Vector(41.55,78.25,0)))
- mask=Part.makeCompound(regions)
+  # Include the radiused inside corners at the front of the XIAO.
+  # Old wire sweeps and inherited under-floor passage, open saddle,
+  # and the narrow U-shaped hood extension. Keep LED and reset apertures.
+  for x,y,z,w,l,h in [(-11,66.5,1.5,58,3.7,4.6),(40.8,69,1.5,5.8,12.6,4.6),
+                      (20.05,71.9,0,26.3,4,4.2),(-1.1,67.8,4.5,19.2,2.2,10.4),
+                      (1,67.25,6.1,23.8,3.2,5.4),(22,51.2,6.1,2.8,18.9,4.1),
+                      (22,51.2,6.1,23.7,3.25,4.1),(43,51.2,6.1,2.7,18,4.1),
+                      (41,68.95,6.1,5.1,12.7,5)]:
+   regions.append(Part.makeBox(w,l,h,A.Vector(x,y,z)))
+ mask=regions[0].multiFuse(regions[1:]).removeSplitter()
  for suffix in ('tray','plate'):
   n=side+'_'+suffix
   before=a.getObject('Print_'+n).Shape
@@ -54,7 +61,7 @@ for side,dx,dy in [('left',-148.55,0),('right',20.05,6)]:
    assert restored.Volume>28
    before=expected_part('Tray',before.fuse(restored))
   d=delta(before.cut(mask),after.cut(mask))
-  assert abs(d)<.001,(n,d)
+  assert abs(d)<.001,(n,d,before.cut(mask).cut(after).BoundBox,after.cut(mask).cut(before).BoundBox)
   report['protected_interfaces_difference_mm3'][n+'_outside_mounts_and_return']=d
 for n in ('latch_slider','battery_cap','power_lid','power_rear_lid','latch_cap'):
  d=delta(a.getObject('Print_'+n).Shape,b.getObject('Print_'+n).Shape);assert d<.001,(n,d)

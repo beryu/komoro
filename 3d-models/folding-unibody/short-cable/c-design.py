@@ -18,16 +18,30 @@ PLATE_RELIEF = .20
 # Lower the low-profile head by the same amount as the insert.
 HEAD_RECESS = .20
 HEAD_POCKET_RADIUS = 2.2
-# Retain the existing lower wire grooves and centre lines.
-CHANNEL_RADIUS = .66
-ROUTES = [
-    [(-9.55,67.55,11.7),(-9.55,67.55,3.55),(37,67.55,3.55),
-     (41.7,67.55,2.35),(43.4,70.,2.35),(43.4,78.5,2.35),
-     (43.45,79.35,4.5),(43.45,79.35,6.7),(44.,78.55,7.35),(44.,70.48,7.35)],
-    [(-8.2,69.02,12.9),(-8.2,69.02,3.55),(43.,69.02,3.55),
-     (45.18,71.83,3.55),(45.18,78.65,3.55),(45.42,79.65,4.55),
-     (45.42,79.65,7.4),(44.18,78.65,8.45),(44.,73.02,8.45)],
-]
+# Stack the leads through the narrow passage behind the removable cell cap.
+# Both turns around the XIAO are above the main board, clear of the USB end.
+def route(x, y, start_z, z, pad_y):
+    return [(x,y,start_z),(x,y,z),(-3.4,68.85,z),
+            (23.65,68.85,z),(23.65,52.75,z),(44,52.75,z),(44,pad_y,z)]
+
+
+ROUTES = [route(-9.05,67.55,11.7,7.10,70.48),
+          route(-7.35,69.02,12.9,8.55,73.02)]
+
+
+def groove(box, union):
+    # Extrude from below so the plate can always lift off the soldered leads.
+    shape = union([box(1,68.05,6,23.45,1.60,3.35),
+                   box(22.85,51.95,6,1.60,17.7,3.35),
+                   box(22.85,51.95,6,21.95,1.60,3.35),
+                   box(43.20,51.95,6,1.60,22.25,3.35),
+                   box(41.25,69.15,6,3.6,5.05,3.35)]).removeSplitter()
+    # Round the inside of each elbow to clear the jacket through the arc.
+    corners = [(22.85,68.05),(24.45,53.55),(43.2,53.55)]
+    edges = [e for e in shape.Edges if e.BoundBox.ZLength>3
+             and any(abs(e.CenterOfMass.x-x)+abs(e.CenterOfMass.y-y)<.001 for x,y in corners)]
+    assert len(edges)==3
+    return shape.makeFillet(.85,edges)
 
 
 def path(coords):
@@ -40,7 +54,7 @@ def path(coords):
         angle = u.getAngle(v)
         if angle > math.pi-.0001:
             continue
-        trim = min(1.35, u.Length*.44, v.Length*.44)
+        trim = min(1.65, u.Length*.44, v.Length*.44)
         u.normalize(); v.normalize()
         direction = u+v; direction.normalize()
         radius = trim*math.tan(angle/2)
@@ -85,7 +99,7 @@ def apply(parts, refs, base):
     box, union = base['box'], base['union']
     lib = runpy.run_path(str(ROOT/'3d-models/FreeCAD/generate-keyboard-case.py'),run_name='split_library')
     receipt = {'style':'C / solid perimeter chamfers preserve bores and closure lands',
-               'wire_OD_mm':WIRE_OD, 'channel_radius_mm':CHANNEL_RADIUS,
+               'wire_OD_mm':WIRE_OD, 'groove_width_mm':1.60,
                'route_points_mm':ROUTES, 'bottom_changes':{}, 'tapers':{}}
     for side,offset in [('left',V(-148.55,0,0)),('right',V(20.05,6,0))]:
         original_doc = App.newDocument('LegacyBottom')
@@ -104,6 +118,14 @@ def apply(parts, refs, base):
         fill = after.Shape.cut(before.Shape).translated(offset)
         shave = before.Shape.cut(after.Shape).translated(offset)
         if side == 'right':
+            # Undo the inherited under-PCB duct and rear return using the
+            # uncut split wall and hood, preserving the actual board outline.
+            region = box(20.05,71.9,0,26.3,10,6.1)
+            floor = after.Shape.translated(offset).common(region)
+            parts['right_tray'] = parts['right_tray'].fuse(floor).removeSplitter()
+            patch = box(41,68.95,6.1,5,13,5)
+            hood = new_plate.Shape.translated(offset).common(patch)
+            parts['right_plate'] = parts['right_plate'].cut(patch).fuse(hood).removeSplitter()
             outer = box(20.05,-20,-2,180,125,60)
             fill,shave = fill.common(outer),shave.common(outer)
         name = side+'_tray'
@@ -151,30 +173,22 @@ def apply(parts, refs, base):
         receipt['tapers'][name] = amount
     paths = [path(c) for c in ROUTES]
     wires = [tube(p,WIRE_OD/2) for p in paths]
-    trench = Part.makeCompound([tube(p,CHANNEL_RADIUS) for p in paths])
-    # The old service window and enclosed two-wire bore trap soldered
-    # leads. Rebuild the side of the XIAO roof, then pocket from below.
-    # The LED opening ends at X40.965, the switch window starts at X45.95.
-    plate = parts['right_plate'].cut(box(43.35,77.9,6.1,2.4,3.7,4.5))
-    roof = box(41,69,8.7,4.35,9.15,1.5)
-    side = box(43.55,69,6.1,1.8,9.15,4.1)
-    # Close the old rear opening, including the bend below the PCB.
-    # Both halves meet at Z6.1 and retain the former rear limit Y81.6.
-    def rear(z, h):
-        block = box(41.55,77.7,z,5.6,3.9,h)
-        corners = [e for e in block.Edges if e.BoundBox.ZLength > h-.01
-                   and e.BoundBox.YMin > 81.59]
-        return block.makeFillet(.75, corners)
-    # Flare the underside groove at the bend. Neither pocket has an
-    # undercut, so the entire roof lifts clear without threading a lead.
-    run = box(41.40,69.3,6.0,3.45,9.3,3.3)
-    bend = box(42.45,77.8,6.0,3.85,2.75,3.3)
-    plate = union([plate,roof,side,rear(6.1,4.1)])
-    parts['right_plate'] = plate.cut(run).cut(bend).removeSplitter()
-    # Below the seam, leave the return open from above for laying wires.
-    back = rear(0,6.1).common(box(41,80,0,7,2,6.1))
-    tray = parts['right_tray'].fuse(back).cut(trench)
-    parts['right_tray'] = tray.cut(box(42.45,78.25,4.25,3.85,2.3,2)).removeSplitter()
+    # Downward-open bridge across the battery/hinge gap. The 2.1 mm
+    # spine thickens the unsupported span, clear of the moving cap.
+    bridge = box(1.15,67.90,9.35,21.8,1.90,2.10)
+    root = box(19.8,67.25,6.1,4.95,3.2,4.1)
+    left = box(22.05,51.20,6.1,2.70,19.25,4.1)
+    front = box(22.05,51.20,6.1,23.60,2.45,4.1)
+    right = box(43.55,51.20,6.1,2.10,23.80,4.1)
+    plate = union([parts['right_plate'],bridge,root,left,front,right])
+    # Flare the entry to the full gap. Avoid leaving slivers at the
+    # battery-side end of the two groove walls.
+    mouth = box(17.9,67.90,6,1.9,1.90,3.35)
+    parts['right_plate'] = plate.cut(mouth).cut(groove(box,union)).removeSplitter()
+    # Only an open saddle at the power-bay wall. No enclosed feedthrough.
+    saddle = box(1,67.85,4.5,17,2.15,1.60)
+    notch = box(-1.1,67.90,6.1,2.2,2.10,9)
+    parts['right_tray'] = parts['right_tray'].fuse(saddle).cut(notch).removeSplitter()
     refs['Power_wire_internal_reserved'] = Part.makeCompound(wires)
     refs['Power_wire_GND_nominal'] = wires[0]
     refs['Power_wire_VBUS_nominal'] = wires[1]

@@ -1,8 +1,8 @@
 {
   "baseline_commit": "eac35578e8f90a20adf8a5ebc03a834dc8c80099",
   "baseline_CAD_sha256": "a22be3bac845c3cb3f662a652953b22c867e3b30491ac98cbdd2e2dc7742300b",
-  "checker_sha256": "0ae3f16b5a610b0648be67bd98525eee76c8bb50b1a6acfd9862795174cca0ea",
-  "CAD_sha256": "9518aff583518499f7b2a2d258d1cfa10924a396c812a4c0184facf763e056a1",
+  "checker_sha256": "a62eda15d05294615aef0e9a5703ff988414154a8e8b3b7cb85943b6cd40df3d",
+  "CAD_sha256": "7110d9a0dd74285cf7de60a8a392c1c0cd613cd1bd55de10638c8300b2409d67",
   "unchanged_reference_difference_mm3": {
     "Reference_Keys_left": 0.0,
     "Reference_left_PCB_reference": 0.0,
@@ -27,9 +27,6 @@
     "Reference_Latch_spring_envelope": 0.0,
     "Reference_AAA_holder_bounding_box_unmeasured": 0.0,
     "Reference_AAA_holder_visual_only": 0.0,
-    "Reference_Power_wire_internal_reserved": 0.0,
-    "Reference_Power_wire_GND_nominal": 0.0,
-    "Reference_Power_wire_VBUS_nominal": 0.0,
     "Reference_left_socket_assumed": 0.0,
     "Reference_right_socket_assumed": 0.0,
     "Reference_Trackball_visual_only": 0.0,
@@ -76,7 +73,7 @@
         "baseline_overlap_mm3": 0.0,
         "current_overlap_mm3": 0.0
       },
-      "wire_gap_mm": 2.772371030638495
+      "wire_gap_mm": 4.939574880493263
     },
     "full_height_plug_notch": {
       "right_tray": {
@@ -87,7 +84,7 @@
         "baseline_overlap_mm3": 0.0,
         "current_overlap_mm3": 0.0
       },
-      "wire_gap_mm": 2.799999999999997
+      "wire_gap_mm": 5.126099881976554
     }
   }
 }
