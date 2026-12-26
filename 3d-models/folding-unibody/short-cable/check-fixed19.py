@@ -56,8 +56,13 @@ for obj in doc.Objects:
     bounds[obj.Name] = round(gap, 5)
 assert bounds["Reference_Keys_left"] >= 8.65
 report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bounds)
-# Compare the complete common FitSample volume, including the old slot and
-# the bearing pockets. The surrounding C tray has a different underside.
+# Normalize only the split-specific backing walls on a temporary copy.
+# The physical folding tray and all subsequent collision checks stay intact.
+mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
+anchor = mount["C"] + offset
+backed = mount["reinforce_split"](tray.translated(-anchor)).translated(anchor)
+assert backed.Volume > tray.Volume
+# Compare the original shared region including all bearing pockets.
 sample = Part.makeBox(39, 23.95, 7, V(81.55-14, 11-12, 0))
 shapes = dict(Tray=tray, Cover=cover, Ball=ball)
 shapes.update({o.Name[18:]:o.Shape for o in doc.Objects if o.Name.startswith("Reference_Fixed19_")})
@@ -67,7 +72,7 @@ report['cover_mounts'] = audit['check_mounts'](shapes, split.Cover.Shape.transla
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
     if name == "Tray":
-        expected, actual = expected.common(sample), actual.common(sample)
+        expected, actual = expected.common(sample), backed.common(sample)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
     assert abs(delta) < 1e-4, (name, delta)
     report["adjusted_split_difference_mm3"][name] = delta

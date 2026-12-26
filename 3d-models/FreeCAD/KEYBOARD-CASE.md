@@ -36,6 +36,13 @@ Outputs are written to `3d-models/FreeCAD/generated/`:
 Open `torabo-tsuki-om-keyboard-case.FCStd` in FreeCAD. The model tree separates
 the left/right halves, bottom trays, top plates, and hidden PCB references.
 
+The standard right bottom tray includes the fixed 19.05 mm trackball mount.
+The generator builds it once from the current PCB geometry, runs the
+[fixed mount checks](generated/fixed19/README.md), and exports the same
+solid in the case document and STEP. The print files
+`right-bottom-tray.stl` and `fixed19/Tray.stl` are identical. Print one.
+The standalone `fixed19.py` command runs this same generation process.
+
 ## Assembly hardware
 
 The complete left/right enclosure uses the following printed parts and
@@ -47,8 +54,10 @@ hardware:
 | [Left top plate](generated/left-top-plate.stl) | 1 | 3D printed |
 | [Right bottom tray](generated/right-bottom-tray.stl) | 1 | 3D printed |
 | [Right top plate](generated/right-top-plate.stl) | 1 | 3D printed |
-| M2 heat-set insert | 8 | Four per half. [Japan Drive-It Sonic Lock M2-3.0, MonotaRO order code 42131126](https://www.monotaro.com/p/4213/1126/) fits the 3.2 mm diameter, 4.0 mm deep pilot. It is sold in packs of six, so order two packs. |
-| M2 x 3.5 mm low-profile screw | 8 | Original design specification for fastening the two top plates. |
+| [Trackball cover](generated/fixed19/Cover.stl) | 1 | 3D printed |
+| [Bearing holder](generated/fixed19/BearingHolder.stl) | 3 | 3D printed |
+| M2 heat-set insert | 11 | Four per half and three for the cover. [Japan Drive-It Sonic Lock M2-3.0, MonotaRO order code 42131126](https://www.monotaro.com/p/4213/1126/) fits the 3.2 mm diameter, 4.0 mm deep pilot. It is sold in packs of six, so order two packs. |
+| M2 x 3.5 mm low-profile screw | 11 | Eight for the top plates and three for the cover. |
 | M2 x 4 mm ultra-low-head screw | 8 | Verified top-plate alternative: [AHN2 stainless screw, MonotaRO order code 69132245](https://www.monotaro.com/p/6913/2245/). Its M2 x 0.4 thread and 0.3 mm-high head fit; the extra 0.5 mm increases insert engagement to about 2.5 mm. One 13-piece pack is sufficient. |
 | Thin self-adhesive rubber foot | 8 | Recommended for grip and bottom protection. |
 
@@ -129,19 +138,10 @@ regenerated from those boards.
   socket body and 0.25 mm to the pocket edge (0.45 mm axially). These are assumed
   deformations. Check for flash beyond the pocket, solder protrusions
   and warping before tightening. [Rear boss and PCB](generated/fixed19/mount.png)
-- The right PCB's trackball cutout has a 34 mm back edge and continues one
-  17 mm switch column to the right. The tray floor spans both areas, extends
-  4.7 mm south of the former front edge, and has a 2 mm radius at both exposed
-  southern corners. Its southern lip is 2.5 mm from the slot edge. The 44.2 x
-  2.4 mm fastening slot and its shallow underside
-  screw-head recess are shifted 5 mm south to align with the trackball case's
-  forward fixing-hole row while leaving at least 2 mm at the north edge.
-  The separate trackball-case STL is about 29.8 x 20.8 mm in plan view.
-  At the lower-right corner of the third switch column from the right, a
-  3.45 mm FFC slit passes through the wall at the PCB's stepped edge. The
-  floor remains its full 1.5 mm thick beneath the slit. Only the sliding
-  tray needs this slit. The [fixed tray](generated/fixed19/README.md)
-  closes it and uses a single 6.6 mm exit behind the sensor.
+- The right tray supports the fixed trackball, sensor and three removable
+  bearing holders. Feed the sensor cable through the 6.6 mm exit behind
+  the sensor. See the [assembly instructions](generated/fixed19/README.md)
+  for the holder screws and orientation.
 
 The four generated STL files and the editable FreeCAD document are in
 `generated/`. The STEP files are also exported for CAD exchange. The STL
