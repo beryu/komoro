@@ -122,8 +122,8 @@ mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor),
                              insert_recess=0.50, cover_relief=0.20, sloped=True)
 parts['right_tray']=fixed['reinforce_split'](mount.pop('Tray')).translated(anchor)
 parts['trackball_cover']=fixed['reinforce_split_cover'](mount.pop('Cover')).translated(anchor)
-# With the bottom cover off, pass the two FFSD ends upward before fitting the
-# boards and battery holder. The left end uses the open hinge well.
+# With the bottom cover off, pass the two FFSD ends upward before fitting
+# the battery holder. The left end uses the open hinge well.
 right_service=box(13.7,37.8,-.1,5.8,13.4,24)
 left_service=box(-15,36.4,-.1,6,13,24)
 boost_seat=box(-13,27.9,3.4,11.8,7.75,.8)
@@ -139,6 +139,12 @@ loom_saddles=[box(-1.15,y,4.5,10.15,5.2,10.4) for y in (30.4,58.5)]
 parts['right_tray']=parts['right_tray'].cut(loom_channel)
 for saddle in loom_saddles:
     parts['right_tray']=parts['right_tray'].cut(saddle)
+# The front saddle ends at Y=35.6. The old chamber wall ended at 35.8,
+# leaving a 0.2 mm strip. Extend it toward the flex well and tie its foot
+# into the adjacent battery floor. Keep the full lay-in opening.
+wall_end=box(-1,35.6,1.35,2,2.6,13.45)
+wall_foot=box(.75,35.6,1.35,2.6,2.6,3.15)
+parts['right_tray']=union([parts['right_tray'],wall_end,wall_foot])
 refs['Power_loom_under_holder']=box(4.0,30.6,3.50,4.7,33.9,.88)
 refs.pop('Trackball_reserved_envelope',None)
 refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)

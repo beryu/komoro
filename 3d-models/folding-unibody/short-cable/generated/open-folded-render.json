@@ -1,6 +1,6 @@
 {
   "source": "komoro-folding-101mm.blend",
-  "source_sha256": "94bb933637bed94d28985cda1c8fe8c3621b9b2b99ff63859a0b07f2f72ee437",
+  "source_sha256": "1c20c39e7180902886109748566e7d4dedd4c1e1137e07acf0713d860d30946c",
   "engine": "Cycles CPU",
   "samples": 48,
   "images": {
@@ -8,13 +8,13 @@
       "scene": "01_Open",
       "width": 1800,
       "height": 1140,
-      "sha256": "e818ecd0b29dd19ec1a545d52920b3a72410ec97cdcbce1364d39d6c65c174d3"
+      "sha256": "796a870d97d7ad53496fe958dbdb8d130df8bd7a77862399458eef0fa2ff8d1f"
     },
     "folded-render": {
       "scene": "02_Folded",
       "width": 1800,
       "height": 1140,
-      "sha256": "af9142d7f2c5d05e560aac0a3d29db2947d64192c0f35e1c7d4ba80121618995"
+      "sha256": "1b32e5c9e4bf6a1e5f071e0d361645070ea1718870f40b780989cd55c45c37e7"
     }
   }
 }
