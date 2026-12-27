@@ -1,10 +1,14 @@
 # 折りたたみC案 — 101.6 mm FFSDと内部給電
 
-手持ちの101.6 mm品を基準に、既存PCBを加工せず、電池下を通る連続したリボンケーブルをモデル化した。元の前端迂回案は親ディレクトリへ残し、この案のCAD・Blender・画像・検証をここへ分離している。印刷・実ケーブルでの嵌合・耐久確認前の試作案。
+手持ちの101.6 mm品を基準に、既存PCBを加工せず、電池下を通る連続したリボンケーブルをモデル化した。元の前端迂回案は親ディレクトリへ残し、この案のCAD・Blender・画像・検証をここへ分離している。端子通過口を追加した版の試し刷り、実ケーブルでの嵌合、耐久は未確認。
 
 [Blenderモデル](generated/komoro-folding-101mm.blend) ／ [FreeCAD](generated/folding-unibody-rev-a.FCStd) ／ [開状態](generated/open-render.png) ／ [閉状態](generated/folded-render.png)
 
 購入部品・製造先・1台分の数量は[購入リンク付き部品表](PARTS.md)を参照。現行分割版からの流用とC専用品、未選定品・実機確認事項を分けて記載している。
+
+## はんだ付け後の組み立て
+
+端子通過口の追加前の版からは、[右トレー](generated/right_tray.stl)と[手前の電源ふた](generated/power_lid.stl)を交換する。[組み立て手順と電源部品の寸法・固定方法](ASSEMBLY.md)を参照。
 
 ## ケーブル底ぶたの4点固定
 
@@ -94,7 +98,7 @@ Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_co
 
 1. 親ディレクトリの `generate.py` で元のCADを生成する。
 2. 通常のPython（NumPy/SciPy）で `solve-cable.py`、`check-cable.py` を順に実行する。37姿勢の経路と公称長・自己接触の検証を保存する。
-3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-layout.py`、`check-fixed19.py`、`check-mounts.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。
+3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-assembly.py`、`check-layout.py`、`check-fixed19.py`、`check-mounts.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。
 4. 環境変数 `FOLD_MODEL_DIR` にこのディレクトリの絶対パスを指定し、Blenderで親の `export-blender.py` を実行する。
 5. Blenderで `check-blender.py` を実行する。親の `render-open-folded.py` は同じ環境変数と `FOLD_REVIEW_FILE=komoro-folding-101mm.blend` を指定する。配線確認画像は `render-cable.py` で生成し、通常のPython（Pillow）で `compose-routing.py` を実行して比較画像を更新する。
 
@@ -126,8 +130,8 @@ Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_co
 
 再生成後は `update-manifest.py` を最後に実行する。STEPは全11部品を本案の `generated/` に保存し、STL・FreeCAD・Blender・検証JSONと一緒に配布する。
 
-### upstream機構の比較記録
+### 組み立て用開口を追加する前の機構比較記録
 
-`check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` は比較元を明示して再実行できる。今回の比較元はmaster `eac35578e8f90a20adf8a5ebc03a834dc8c80099` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。左右トレー・上板のボス周辺と新旧の給電経路を除く形状、軸付近の機構面とふた取付面、底ぶたの手前2穴・座面4か所とトレーの手前ボス追加を反映した比較形状、旧FFC切り欠きの復元とカバー締結部・右端斜面の変更、ベアリング受け3か所の外壁補強、その他の印刷部品5点、PCB・キーなどの未変更参照34点の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線から開口・全高切欠きまでの距離は同JSONに記録する（実USBプラグの保証ではない）。
+この記録は端子通過口の追加前（`ea7ff22`）のCADが対象。同じ版の `check-preservation.py --baseline-cad <比較元.FCStd> --baseline-commit <SHA>` で再実行できる。記録の比較元はmaster `eac35578e8f90a20adf8a5ebc03a834dc8c80099` の本ディレクトリのCAD。`git show <SHA>:3d-models/folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd` で取り出せる。記録は [`mechanical-preservation-validation.json`](generated/mechanical-preservation-validation.json)。左右トレー・上板のボス周辺と新旧の給電経路を除く形状、軸付近の機構面とふた取付面、底ぶたの手前2穴・座面4か所とトレーの手前ボス追加を反映した比較形状、旧FFC切り欠きの復元とカバー締結部・右端斜面の変更、ベアリング受け3か所の外壁補強、その他の印刷部品5点、PCB・キーなどの未変更参照34点の体積差を確認した。既存USB開口と全高プラグ切欠きの予約空間も狭めておらず、給電線から開口・全高切欠きまでの距離は同JSONに記録する（実USBプラグの保証ではない）。
 
 このMacではFreeCAD Pythonに `PYTHONPATH=/Applications/FreeCAD.app/Contents/Resources/lib` を指定する。Blenderの実行ファイルは `/Applications/Blender.app/Contents/MacOS/Blender`。再生成は作業用チェックアウトで行い、親の既存成果物の更新は本案の変更に混ぜない。

@@ -18,14 +18,21 @@ for i,(n,s) in enumerate(parts.items()):
   assert overlap<.001,('print pair',n,m,overlap)
 left=union([s for n,s in parts.items() if n.startswith('left_')])
 right=union([s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider'])
-for n in ('Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved'):
+power_names = ('Boost_wired_envelope', 'PTC_assumed', 'Diode_assumed', 'Switch_assumed',
+               'Switch_knob_assumed', 'Switch_wired_envelope', 'Switch_shim',
+               'Power_disconnect_reserved', 'Power_loom_under_holder')
+for n in power_names:
  v=refs[n].common(right).Volume;report['component_overlaps'][n]=v
  assert v<.001,('power component blocked',n,v)
 pw=refs['Power_wire_internal_reserved'].common(Part.makeCompound([right,refs['right_PCB_reference'],refs['right_XIAO_reference']])).Volume
 assert pw<.001,('power route obstructed',pw)
 report['power_route_overlap_mm3']=pw
-fixed_components=Part.makeCompound([s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_visual_only')])
-key_pieces=[s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider']+[s for n,s in refs.items() if n in ('AAA_holder_assumed','AAA_cell_reference','right_PCB_reference','right_XIAO_reference','right_SplitHeader_reference','right_socket_assumed','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Power_wire_internal_reserved','Keys_right','Trackball_visual_only')]
+fixed_names = ('AAA_holder_assumed', 'AAA_cell_reference', 'right_PCB_reference',
+               'right_XIAO_reference', 'right_SplitHeader_reference', 'right_socket_assumed',
+               'Power_wire_internal_reserved', 'Keys_right', 'Trackball_visual_only') + power_names
+fixed_shapes = [refs[n] for n in fixed_names]
+fixed_components=Part.makeCompound(fixed_shapes)
+key_pieces=[s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider'] + fixed_shapes
 def bb_overlap(a,b):
  return all(getattr(a,c+'Max')>=getattr(b,c+'Min') and getattr(b,c+'Max')>=getattr(a,c+'Min') for c in 'XYZ')
 def blocked(k,angle):

@@ -240,7 +240,13 @@ def build_scene(name, closed=False, service=False, battery_service=False):
         finish = {'Holders':'shell', 'SensorPCB':'pcb', 'Chip':'black',
                   'Connector':'black', 'Lens':'black'}.get(source[8:], 'metal')
         model.append(object_for(visible, name+' / '+source, MESH[source], MAT[finish]))
-    for source in ('AAA_holder_assumed', 'AAA_contact_keepout_assumed', 'Power_wire_internal_reserved', 'Boost_module_assumed', 'PTC_assumed', 'Diode_assumed', 'Switch_assumed', 'Switch_knob_assumed', 'Power_disconnect_reserved', 'Split_cable_storage_reserved', 'Trackball_reserved_envelope', 'Latch_spring_envelope'):
+    for source in ('AAA_holder_assumed', 'AAA_contact_keepout_assumed',
+                   'Power_wire_internal_reserved', 'Power_loom_under_holder',
+                   'Boost_module_assumed', 'Boost_wired_envelope', 'PTC_assumed',
+                   'Diode_assumed', 'Switch_assumed', 'Switch_knob_assumed',
+                   'Switch_wired_envelope', 'Switch_shim', 'Power_disconnect_reserved',
+                   'Split_cable_storage_reserved', 'Trackball_reserved_envelope',
+                   'Latch_spring_envelope'):
         if source not in MESH:
             continue
         obj = object_for(assumed, name + ' / ' + source, MESH[source], MAT['reference'])

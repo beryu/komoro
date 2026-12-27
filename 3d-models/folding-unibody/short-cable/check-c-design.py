@@ -64,7 +64,7 @@ for angle in sorted(set(range(0,181,5))|{175+i*.5 for i in range(11)}):
  report['sweep'].append({'angle_deg':angle,'overlap_mm3':overlap,'wire_gap_mm':gap})
 report['minimum_moving_gap_mm']=minimum
 # Lids retain open screw bores; these checks catch mesh taper bore loss.
-for name,points,z in [('power_lid',[(-13.2,17),(-2.5,17)],14.8),('power_rear_lid',[(-13.2,56.5),(-2.5,65)],14.8),('latch_cap',[(2.5,12.3),(17,12.3)],14.)]:
+for name,points,z in [('power_lid',[(-13.2,15.85),(-2.5,15.85)],14.8),('power_rear_lid',[(-13.2,56.5),(-2.5,65)],14.8),('latch_cap',[(2.5,12.3),(17,12.3)],14.)]:
  for x,y in points:
   bore=Part.makeCylinder(1.09,1.8,App.Vector(x,y,z))
   assert bore.common(p[name]).Volume<.001,(name,'screw bore lost')

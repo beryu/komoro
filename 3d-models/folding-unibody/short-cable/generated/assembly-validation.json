@@ -1,0 +1,644 @@
+{
+  "CAD_sha256": "a54c0e8b1ff05d745274c78863b93b876c2d284effc94ba17084e5e5c5a4a981",
+  "strokes": {
+    "left_through_tray": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -13.75,
+          36.65,
+          -7.75
+        ],
+        [
+          -10.25,
+          49.15,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "left_align_row": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -13.75,
+          36.65,
+          16.25
+        ],
+        [
+          -10.25,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "left_above_board": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -35.6,
+          38.25,
+          16.25
+        ],
+        [
+          -10.25,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "left_lower_to_header": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -35.6,
+          38.25,
+          7.91
+        ],
+        [
+          -32.1,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "right_through_tray": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          14.850000000000001,
+          38.25,
+          -7.75
+        ],
+        [
+          18.35,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "right_above_board": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          14.850000000000001,
+          38.25,
+          16.25
+        ],
+        [
+          36.0,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "right_lower_to_header": {
+      "box_size_mm": [
+        3.5,
+        12.5,
+        5.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          32.5,
+          38.25,
+          7.91
+        ],
+        [
+          36.0,
+          50.75,
+          21.75
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Power_disconnect_reserved_lower": {
+      "box_size_mm": [
+        11.0,
+        9.0,
+        7.0
+      ],
+      "sweep_bounds_mm": [
+        [
+          -12.75,
+          18.65,
+          4.0
+        ],
+        [
+          -1.75,
+          27.65,
+          28.0
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Boost_wired_envelope_lower": {
+      "box_size_mm": [
+        11.8,
+        7.75,
+        5.999999999999999
+      ],
+      "sweep_bounds_mm": [
+        [
+          -13.0,
+          27.9,
+          4.7
+        ],
+        [
+          -1.1999999999999993,
+          35.65,
+          27.7
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Diode_assumed_lower": {
+      "box_size_mm": [
+        3.5,
+        8.299999999999997,
+        3.0999999999999996
+      ],
+      "sweep_bounds_mm": [
+        [
+          -13.8,
+          59.3,
+          4.0
+        ],
+        [
+          -10.3,
+          67.6,
+          24.1
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Diode_assumed_slide": {
+      "box_size_mm": [
+        3.5,
+        8.299999999999997,
+        3.0999999999999996
+      ],
+      "sweep_bounds_mm": [
+        [
+          -13.8,
+          50.3,
+          4.0
+        ],
+        [
+          -10.3,
+          67.6,
+          7.1
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "PTC_assumed_lower": {
+      "box_size_mm": [
+        8.2,
+        14.200000000000003,
+        3.5999999999999996
+      ],
+      "sweep_bounds_mm": [
+        [
+          -9.7,
+          48.099999999999994,
+          4.0
+        ],
+        [
+          -1.5,
+          62.3,
+          24.6
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "PTC_assumed_slide": {
+      "box_size_mm": [
+        8.2,
+        14.200000000000003,
+        3.5999999999999996
+      ],
+      "sweep_bounds_mm": [
+        [
+          -9.7,
+          48.099999999999994,
+          4.0
+        ],
+        [
+          -1.5,
+          64.5,
+          7.6
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_assumed_lower": {
+      "box_size_mm": [
+        3.9000000000000004,
+        8.799999999999997,
+        3.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -10.1,
+          55.1,
+          9.0
+        ],
+        [
+          -6.199999999999999,
+          63.9,
+          24.5
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_assumed_align": {
+      "box_size_mm": [
+        3.9000000000000004,
+        8.799999999999997,
+        3.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -10.1,
+          55.1,
+          9.0
+        ],
+        [
+          -6.199999999999999,
+          68.3,
+          12.5
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_assumed_seat": {
+      "box_size_mm": [
+        3.9000000000000004,
+        8.799999999999997,
+        3.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -14.0,
+          59.5,
+          9.0
+        ],
+        [
+          -6.199999999999999,
+          68.3,
+          12.5
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_knob_assumed_lower": {
+      "box_size_mm": [
+        4.300000000000001,
+        1.7999999999999972,
+        2.0
+      ],
+      "sweep_bounds_mm": [
+        [
+          -14.4,
+          59.6,
+          10.0
+        ],
+        [
+          -10.1,
+          61.4,
+          24.0
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_knob_assumed_align": {
+      "box_size_mm": [
+        4.300000000000001,
+        1.7999999999999972,
+        2.0
+      ],
+      "sweep_bounds_mm": [
+        [
+          -14.4,
+          59.6,
+          10.0
+        ],
+        [
+          -10.1,
+          65.8,
+          12.0
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_knob_assumed_seat": {
+      "box_size_mm": [
+        4.300000000000001,
+        1.7999999999999972,
+        2.0
+      ],
+      "sweep_bounds_mm": [
+        [
+          -18.3,
+          64.0,
+          10.0
+        ],
+        [
+          -10.1,
+          65.8,
+          12.0
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_wired_envelope_lower": {
+      "box_size_mm": [
+        3.5,
+        5.600000000000001,
+        1.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -6.199999999999999,
+          56.7,
+          9.6
+        ],
+        [
+          -2.6999999999999997,
+          62.300000000000004,
+          23.1
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_wired_envelope_align": {
+      "box_size_mm": [
+        3.5,
+        5.600000000000001,
+        1.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -6.199999999999999,
+          56.7,
+          9.6
+        ],
+        [
+          -2.6999999999999997,
+          66.7,
+          11.1
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    },
+    "Switch_wired_envelope_seat": {
+      "box_size_mm": [
+        3.5,
+        5.600000000000001,
+        1.5
+      ],
+      "sweep_bounds_mm": [
+        [
+          -10.1,
+          61.1,
+          9.6
+        ],
+        [
+          -2.6999999999999997,
+          66.7,
+          11.1
+        ]
+      ],
+      "max_overlap_mm3": 0.0
+    }
+  },
+  "FFSD_gauge_mm": [
+    3.5,
+    12.5,
+    5.5
+  ],
+  "baseline": {
+    "CAD_sha256": "948d44ad552e81f6eef13c3a621d82fc8889001cf77cafd8472be2877dd87c96",
+    "right_FFSD_path_overlap_mm3": 73.76899999999999,
+    "unchanged_print_part_difference_mm3": {
+      "left_tray": 0.0,
+      "left_plate": 0.0,
+      "right_plate": 0.0,
+      "battery_cap": 0.0,
+      "latch_cap": 0.0,
+      "latch_slider": 0.0,
+      "right_cable_cover": 0.0,
+      "power_rear_lid": 0.0,
+      "trackball_cover": 0.0
+    }
+  },
+  "loom_to_ribbon_gap_mm": 0.7317,
+  "loom_to_holder_gap_mm": 0.1200000000000001,
+  "loom_roof_thickness_over_ribbon_mm": 0.45,
+  "holder_insertion_overlap_mm3": {
+    "0": 0.0,
+    "0.25": 0.0,
+    "0.5": 0.0,
+    "1": 0.0,
+    "2": 0.0,
+    "4": 0.0,
+    "8": 0.0,
+    "16": 0.0,
+    "24": 0.0
+  },
+  "power_components": {
+    "Boost_wired_envelope": {
+      "size_mm": [
+        11.8,
+        7.75,
+        6.0
+      ],
+      "min_mm": [
+        -13.0,
+        27.9,
+        4.7
+      ],
+      "max_mm": [
+        -1.1999999999999993,
+        35.65,
+        10.7
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Power_disconnect_reserved": {
+      "size_mm": [
+        11.0,
+        9.0,
+        7.0
+      ],
+      "min_mm": [
+        -12.75,
+        18.65,
+        4.0
+      ],
+      "max_mm": [
+        -1.75,
+        27.65,
+        11.0
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "PTC_assumed": {
+      "size_mm": [
+        8.2,
+        14.2,
+        3.6
+      ],
+      "min_mm": [
+        -9.7,
+        50.3,
+        4.0
+      ],
+      "max_mm": [
+        -1.5,
+        64.5,
+        7.6
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Diode_assumed": {
+      "size_mm": [
+        3.5,
+        8.3,
+        3.1
+      ],
+      "min_mm": [
+        -13.8,
+        50.3,
+        4.0
+      ],
+      "max_mm": [
+        -10.3,
+        58.599999999999994,
+        7.1
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Switch_assumed": {
+      "size_mm": [
+        3.9,
+        8.8,
+        3.5
+      ],
+      "min_mm": [
+        -14.0,
+        59.5,
+        9.0
+      ],
+      "max_mm": [
+        -10.1,
+        68.3,
+        12.5
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Switch_knob_assumed": {
+      "size_mm": [
+        4.0,
+        4.0,
+        2.0
+      ],
+      "min_mm": [
+        -18.0,
+        61.9,
+        10.0
+      ],
+      "max_mm": [
+        -14.0,
+        65.9,
+        12.0
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Switch_shim": {
+      "size_mm": [
+        0.5,
+        8.8,
+        3.5
+      ],
+      "min_mm": [
+        -14.5,
+        59.5,
+        9.0
+      ],
+      "max_mm": [
+        -14.0,
+        68.3,
+        12.5
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Switch_wired_envelope": {
+      "size_mm": [
+        3.5,
+        5.6,
+        1.5
+      ],
+      "min_mm": [
+        -10.1,
+        61.1,
+        9.6
+      ],
+      "max_mm": [
+        -6.6,
+        66.7,
+        11.1
+      ],
+      "case_overlap_mm3": 0.0
+    },
+    "Power_loom_under_holder": {
+      "size_mm": [
+        4.7,
+        33.9,
+        0.88
+      ],
+      "min_mm": [
+        4.0,
+        30.6,
+        3.5
+      ],
+      "max_mm": [
+        8.7,
+        64.5,
+        4.38
+      ],
+      "case_overlap_mm3": 0.0
+    }
+  },
+  "scope": "Rigid connector and part envelopes and final installed ribbon geometry. Hand motion, temporary ribbon bends and printed fit require a physical trial."
+}
