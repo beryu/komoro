@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "948d44ad552e81f6eef13c3a621d82fc8889001cf77cafd8472be2877dd87c96",
-  "checker_sha256": "59266b53c426a93f899cea19af2a4e148669fec05532ab64b42034f2232ed533",
+  "CAD_sha256": "a54c0e8b1ff05d745274c78863b93b876c2d284effc94ba17084e5e5c5a4a981",
+  "checker_sha256": "ac51c475700def07985ab9001bfd1c781229c04a7aa9d21dc2580c54195e484e",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -313,12 +313,12 @@
     "Hinge_hardware_front": 53.081591240473145,
     "Hinge_hardware_rear": 7.847739824384529,
     "Closure_magnets_right": 6.870549504616329,
-    "Boost_module_assumed": 31.678693630746174,
-    "PTC_assumed": 9.549999999999997,
-    "Diode_assumed": 2.6964866187557894,
+    "Boost_module_assumed": 31.190253448346787,
+    "PTC_assumed": 2.6159950539547334,
+    "Diode_assumed": 8.637342137514455,
     "Switch_assumed": 0.5499999999999989,
     "Switch_knob_assumed": 4.717758139277824,
-    "Power_disconnect_reserved": 37.49744632381763,
+    "Power_disconnect_reserved": 35.89293626943115,
     "Trackball_visual_only": 46.87397037007208
   },
   "wire_surface_gap_mm": 0.45000000000000107,

@@ -1,9 +1,9 @@
 {
   "source": "komoro-folding-101mm.blend",
-  "source_sha256": "c874ba7eb9f9cc966d616aa14329568877d62da5b3974112e4d153e539825276",
+  "source_sha256": "94bb933637bed94d28985cda1c8fe8c3621b9b2b99ff63859a0b07f2f72ee437",
   "note": "Cases/cell transparent and keycaps hidden for inspection only; cable is the same geometric envelope as the native model.",
   "images": {
-    "cable-open-render": "623c2bae06c6f3438838072def5a941923984d99c8e3264ac6173505f561db9b",
-    "cable-folded-render": "121e94fd867cad3989a18796d055417b74c271870ae6cce67f2f0909502e1b99"
+    "cable-open-render": "0d594404a855168f40df27b41929ad006e10430e9e16dbf8f90708899668b011",
+    "cable-folded-render": "6625e3391cec8cb13f8c96d4e4e9635e2f12d850eb2ec4301c8516b07d853cb4"
   }
 }

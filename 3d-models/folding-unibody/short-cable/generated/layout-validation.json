@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "948d44ad552e81f6eef13c3a621d82fc8889001cf77cafd8472be2877dd87c96",
+  "CAD_sha256": "a54c0e8b1ff05d745274c78863b93b876c2d284effc94ba17084e5e5c5a4a981",
   "sweep": [
     {
       "angle_deg": 0,
@@ -226,12 +226,15 @@
   ],
   "part_overlaps": {},
   "component_overlaps": {
-    "Boost_module_assumed": 0.0,
+    "Boost_wired_envelope": 0.0,
     "PTC_assumed": 0.0,
     "Diode_assumed": 0.0,
     "Switch_assumed": 0.0,
     "Switch_knob_assumed": 0.0,
-    "Power_disconnect_reserved": 0.0
+    "Switch_wired_envelope": 0.0,
+    "Switch_shim": 0.0,
+    "Power_disconnect_reserved": 0.0,
+    "Power_loom_under_holder": 0.0
   },
   "power_route_overlap_mm3": 0.0,
   "bottom_screw_centers_mm": [

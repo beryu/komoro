@@ -38,12 +38,12 @@ base=box(-16,13.8,0,35.5,56.2,4.5)
 chamber=box(-14,15,-.21,31.5,51,3.21)
 base=base.cut(chamber)
 # The open transverse flex well replaces an enclosing wall at the hinge.
-well=box(-18.1,33.5,1.5,21.1,16.,45)
+well=box(-18.1,35.8,1.5,21.1,13.7,45)
 base=base.cut(well)
-for y,h in ((14.,19.5),(49.5,20.5)):
+for y,h in ((14.,21.8),(49.5,20.5)):
     base=base.cut(box(-14.5,y,3.5,13.5,h,1.1))
 # Front/rear power bays; no bridge across the flex well.
-for y,h in ((14.,19.5),(49.5,20.5)):
+for y,h in ((14.,21.8),(49.5,20.5)):
     base=union([base,box(-16,y,4.5,1.5,h,10.3),box(-1,y,4.5,2,h,10.3)])
 # Low removable battery cradle, translated and reflected from base design.
 rails=union([box(-14.7,15.5,3.5,1.5,51,2.5),box(.2,15.5,3.5,1.,51,2.5),box(-13,14.5,3.5,13,1,2.5),box(-13,66.5,3.5,13,1,2.5)])
@@ -74,13 +74,15 @@ parts['left_tray']=union([parts['left_tray'],box(-28,0,-1.2,10,54,4.7)])
 parts.pop('left_cable_cover')
 parts['left_plate']=parts['left_plate'].fuse(box(-20,40.5,6.1,2,8,4.8))
 # Two separate lids are intentional: a connecting strap would obstruct flex.
-parts['power_lid']=box(-16,14,14.8,17,19.5,1.5)
+parts['power_lid']=box(-16,14,14.8,17,21.8,1.5)
 parts['power_rear_lid']=box(-16,49.5,14.8,17,20.5,1.5)
 for name,yy in (('power_lid',17.),('power_rear_lid',65.)):
     for xx in (-13.2,-2.5):
         if name=='power_rear_lid' and xx==-13.2:yy=56.5
-        else:yy=17. if name=='power_lid' else 65.
+        else:yy=15.85 if name=='power_lid' else 65.
         boss=Part.makeCylinder(2.5,3.5,V(xx,yy,11.3)).cut(Part.makeCylinder(.85,3.6,V(xx,yy,11.2)))
+        if name=='power_lid':
+            boss=boss.cut(box(-17,12,11,17,2,4))
         parts['right_tray']=parts['right_tray'].fuse(boss)
         parts[name]=parts[name].cut(Part.makeCylinder(1.1,1.7,V(xx,yy,14.7)))
 parts['battery_cap']=battery(parts['battery_cap'])
@@ -90,15 +92,16 @@ parts['battery_cap']=parts['battery_cap'].cut(box(18.2,40.2,10.8,2.3,8.6,2.9))
 for n in ('AAA_holder_assumed','AAA_contact_keepout_assumed','AAA_cell_reference'):
     refs[n]=battery(refs[n])
 refs['AAA_holder_visual_only']=refs['AAA_holder_assumed']
-# Repack real power subassemblies into bays either side of the cable well.
-for n,dy in [('Boost_module_assumed',-2),('PTC_assumed',8),('Diode_assumed',6.5),('Switch_assumed',0),('Switch_knob_assumed',0),('Power_disconnect_reserved',0)]:
-    refs[n]=mirror(refs[n]).translated(V(0,dy,0))
-for n in ('Boost_module_assumed','Power_disconnect_reserved'):
-    refs[n]=refs[n].translated(V(-.8,0,0))
-for n in ('Switch_assumed','Switch_knob_assumed'):
-    refs[n]=refs[n].translated(V(-2.7,0,0))
+# Envelope of each part after lead forming and insulation. Locate the boost on
+# a flat pad, with 0.5 mm reserved under the PCB for insulating attachment.
+refs['Boost_module_assumed']=box(-12.2,28.05,4.7,10,7.5,4.8)
+refs['Boost_wired_envelope']=box(-13,27.9,4.7,11.8,7.75,6.0)
+refs['Power_disconnect_reserved']=box(-12.75,18.65,4.0,11,9,7)
+refs['PTC_assumed']=box(-9.7,50.3,4.0,8.2,14.2,3.6)
+refs['Diode_assumed']=box(-13.8,50.3,4.0,3.5,8.3,3.1)
 refs['Switch_assumed']=box(-14,59.5,9,3.9,8.8,3.5)
 refs['Switch_knob_assumed']=box(-18,61.9,10,4,4,2)
+refs['Switch_wired_envelope']=box(-10.1,61.1,9.6,3.5,5.6,1.5)
 parts['right_tray']=parts['right_tray'].cut(box(-16.1,61.4,9.5,2.2,5,3))
 # Rear power wiring is a new routing reservation, not the obsolete right bay.
 refs.pop('Power_wire_internal_reserved',None)
@@ -119,6 +122,24 @@ mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor),
                              insert_recess=0.50, cover_relief=0.20, sloped=True)
 parts['right_tray']=fixed['reinforce_split'](mount.pop('Tray')).translated(anchor)
 parts['trackball_cover']=fixed['reinforce_split_cover'](mount.pop('Cover')).translated(anchor)
+# With the bottom cover off, pass the two FFSD ends upward before fitting the
+# boards and battery holder. The left end uses the open hinge well.
+right_service=box(13.7,37.8,-.1,5.8,13.4,24)
+left_service=box(-15,36.4,-.1,6,13,24)
+boost_seat=box(-13,27.9,3.4,11.8,7.75,.8)
+# Anchor the switch casing to the side wall with an insulating adhesive shim.
+switch_shim=box(-14.5,59.5,9,.5,8.8,3.5)
+refs['Switch_shim']=switch_shim.cut(box(-15,61.4,9.5,2,5,3.0))
+parts['right_tray']=parts['right_tray'].fuse(boost_seat).cut(right_service).cut(left_service)
+# Four 0.86 mm power leads lie under the holder on the fixed side of the
+# hinge. The channel leaves 0.45 mm of roof above the FFSD chamber. Open
+# saddles on either end let the leads be laid in after soldering.
+loom_channel=box(3.7,30.4,3.45,5.3,34.3,1.1)
+loom_saddles=[box(-1.15,y,4.5,10.15,5.2,10.4) for y in (30.4,58.5)]
+parts['right_tray']=parts['right_tray'].cut(loom_channel)
+for saddle in loom_saddles:
+    parts['right_tray']=parts['right_tray'].cut(saddle)
+refs['Power_loom_under_holder']=box(4.0,30.6,3.50,4.7,33.9,.88)
 refs.pop('Trackball_reserved_envelope',None)
 refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)
 for name,solid in mount.items():
