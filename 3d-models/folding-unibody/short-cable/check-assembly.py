@@ -12,7 +12,8 @@ out = Path(__file__).resolve().parent / 'generated'
 cad = out / 'folding-unibody-rev-a.FCStd'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--previous-cad', type=Path)
-previous_cad = parser.parse_args().previous_cad
+parser.add_argument('--before-wall-reinforcement', type=Path)
+args = parser.parse_args()
 doc = App.openDocument(str(cad))
 V = App.Vector
 parts = {o.Name[6:]: o.Shape for o in doc.Objects if o.Name.startswith('Print_')}
@@ -63,8 +64,8 @@ for side, throat_x, throat_y, pcb_x in (
     sweep(side + '_above_board', lo, hi, (throat_x, 44.5, 19), (pcb_x, 44.5, 19), chassis)
     sweep(side + '_lower_to_header', lo, hi, (pcb_x, 44.5, 19), (pcb_x, 44.5, 10.66), chassis)
 
-if previous_cad:
-    previous = App.openDocument(str(previous_cad))
+if args.previous_cad:
+    previous = App.openDocument(str(args.previous_cad))
     path = report['strokes']['right_through_tray']['sweep_bounds_mm']
     previous_overlap = box(*path).common(previous.Print_right_tray.Shape).Volume
     assert previous_overlap > 1., previous_overlap
@@ -77,7 +78,7 @@ if previous_cad:
         assert difference < .001, (name, difference)
         unchanged_print_parts[name] = difference
     report['baseline'] = {
-        'CAD_sha256': hashlib.sha256(previous_cad.read_bytes()).hexdigest(),
+        'CAD_sha256': hashlib.sha256(args.previous_cad.read_bytes()).hexdigest(),
         'right_FFSD_path_overlap_mm3': previous_overlap,
         'unchanged_print_part_difference_mm3': unchanged_print_parts,
     }
@@ -133,6 +134,25 @@ report['loom_to_holder_gap_mm'] = loom_holder_gap
 roof = box((4., 40.7, 3.), (8.7, 48.3, 3.45))
 assert roof.cut(parts['right_tray']).Volume < .001
 report['loom_roof_thickness_over_ribbon_mm'] = .45
+# Require continuous material both at the saddle end and at the joint to
+# the battery floor. Also check that the full wire opening remains clear.
+reinforced_wall = box((-1., 35.6, 1.35), (1., 38.2, 14.8))
+wall_foot = box((.75, 35.6, 1.35), (3.35, 38.2, 4.5))
+front_saddle = box((-1.15, 30.4, 4.5), (9., 35.6, 14.8))
+assert reinforced_wall.cut(parts['right_tray']).Volume < .001
+assert wall_foot.cut(parts['right_tray']).Volume < .001
+assert front_saddle.common(parts['right_tray']).Volume < .001
+report['front_saddle_wall_mm'] = {'x_width': 2., 'y_width': 2.6, 'open_y_width': 5.2}
+if args.before_wall_reinforcement:
+    prior_doc = App.openDocument(str(args.before_wall_reinforcement))
+    prior_tray = prior_doc.Print_right_tray.Shape
+    tray = parts['right_tray']
+    added = tray.cut(prior_tray)
+    assert prior_tray.cut(tray).Volume < .001
+    assert added.cut(reinforced_wall.fuse(wall_foot)).Volume < .001
+    original_section = prior_tray.common(box((-1., 35.6, 12.), (1., 38.2, 13.)))
+    report['front_saddle_wall_mm']['previous_y_width'] = round(original_section.BoundBox.YLength, 3)
+    report['front_saddle_wall_mm']['added_volume_mm3'] = round(added.Volume, 3)
 holder_blockers = (parts['right_tray'], parts['right_plate'], loom, ribbon)
 for height in (0, .25, .5, 1, 2, 4, 8, 16, 24):
     moved = holder.translated(V(0, 0, height))

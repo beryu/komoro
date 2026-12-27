@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "a54c0e8b1ff05d745274c78863b93b876c2d284effc94ba17084e5e5c5a4a981",
+  "CAD_sha256": "072c83e81620fca21ed73925ba5a7b96ca80b4f1d11e55ef4f09809cab300054",
   "strokes": {
     "left_through_tray": {
       "box_size_mm": [
@@ -465,6 +465,13 @@
   "loom_to_ribbon_gap_mm": 0.7317,
   "loom_to_holder_gap_mm": 0.1200000000000001,
   "loom_roof_thickness_over_ribbon_mm": 0.45,
+  "front_saddle_wall_mm": {
+    "x_width": 2.0,
+    "y_width": 2.6,
+    "open_y_width": 5.2,
+    "previous_y_width": 0.2,
+    "added_volume_mm3": 82.502
+  },
   "holder_insertion_overlap_mm3": {
     "0": 0.0,
     "0.25": 0.0,
