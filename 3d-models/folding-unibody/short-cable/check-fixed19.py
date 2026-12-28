@@ -65,6 +65,8 @@ report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bo
 # directly against the split CAD. The full trays have different perimeters.
 mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
 anchor = mount["C"] + offset
+split_sensor, _, _, _, _ = mount["split_sensor_fit"]()
+sensor_region = mount["box"](5, -7.6, 0, 20.5, 13, 15).translated(anchor)
 sample = Part.makeBox(39, 25.95, 7, V(anchor.x-14, anchor.y-14, 0))
 # Bound all backing material through the full rotation by the three uncut
 # pads. This also checks that the slot and the retaining lip remain clear.
@@ -93,6 +95,13 @@ for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
     if name == "Tray":
         expected, actual = expected.common(sample), actual.common(sample)
+    if name in ("Tray", "Cover"):
+        # The split assembly has its own sensor seat and optical window.
+        expected, actual = expected.cut(sensor_region), actual.cut(sensor_region)
+    if name in split_sensor:
+        # The split assembly uses the updated envelope. Check the folding
+        # assembly's own sensor against its tray and cover in the loop below.
+        actual = split_sensor[name].translated(anchor)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
     assert abs(delta) < 1e-4, (name, delta)
     report["adjusted_split_difference_mm3"][name] = delta

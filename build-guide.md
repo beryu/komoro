@@ -74,7 +74,7 @@
 | トラックボールカバー | [Cover.stl](3d-models/FreeCAD/generated/fixed19/Cover.stl) | 1 |
 | ベアリングホルダー | [BearingHolder.stl](3d-models/FreeCAD/generated/fixed19/BearingHolder.stl) | 3 |
 
-右ボトムケースは[19.05 mm固定式](3d-models/FreeCAD/generated/fixed19/README.md)です。`fixed19/Tray.stl` と同一なので、どちらか1個を印刷します。電子部品の取り付け前にカバー用のインサート3個も圧入してください。
+右ボトムケースは[19.05 mm固定式](3d-models/FreeCAD/generated/fixed19/README.md)です。`fixed19/Tray.stl` と同一なので、どちらか1個を印刷します。センサーの基板を上下の溝で保持するため、右トレーとトラックボールカバーは同じ版を組み合わせてください。電子部品の取り付け前にカバー用のインサート3個も圧入します。
 
 PCB製プレートを使う場合は、トラックボールケースのみ印刷します。トラックボールケースは[trackball-case-19mm-open-Body.stl](3d-models/STL/trackball-case-19mm-open-Body.stl)を使用してください。`3d-models/STL/`に残る旧コントローラーカバーは、上記の現行3Dプリント外装には使用しません。本体ケースの詳細は[本体ケースの設計・組立説明](3d-models/FreeCAD/KEYBOARD-CASE.md)を確認してください。
 

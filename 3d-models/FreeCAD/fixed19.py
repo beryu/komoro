@@ -45,6 +45,73 @@ def sensor(x, y, z, a, b, c):
     return p
 
 
+def split_sensor_fit():
+    """Locate the sensor by the PCB edges at the pose observed with the clear ball."""
+    # The photos give the optical face center relative to the ball projection
+    # and the tray bottom. The reference point is between the two lenslets.
+    angle = 41
+    rotation = A.Rotation(Y, angle)
+    lens_center = V(12.20, 0.05, 8.75)
+    shoulder = lens_center - rotation.multVec(V(11.5, 0, 0))
+
+    def locate(x, y, z):
+        return shoulder + rotation.multVec(V(x, y, z))
+
+    def place(bounds):
+        part = box(*bounds)
+        part.rotate(V(), Y, angle)
+        part.translate(shoulder)
+        return part
+
+    dimensions = {
+        "SensorPCB": (14, -4.65, -3.7, 14.8, 8.75, 3.7),
+        "Lens": (11.5, -4.65, -3.7, 14, 4.45, 3.7),
+        "Connector": (12.8, 4.45, -2.65, 14, 8.8, 2.65),
+        "Chip": (14.8, -3.8, -2.95, 16.95, 3.6, 2.95),
+    }
+    fitted = {name: place(bounds) for name, bounds in dimensions.items()}
+    cable_entry = place((12.8, 8.5, -2.05, 14, 11.7, 2.05))
+    window = place((6, -3.4, -2.65, 11.8, 3.4, 2.65))
+    cable_space = place((11.7, 8.35, -2.55, 15.4, 12.8, 2.55))
+
+    def sweep(bounds, margin, upward):
+        x0, y0, z0, x1, y1, z1 = bounds
+        y = y0 - margin
+        x0 -= margin
+        x1 += margin
+        z0 -= margin
+        z1 += margin
+        left = locate(x0, y, z0)
+        right = locate(x1, y, z1)
+        if upward:
+            corner = locate(x1, y, z0)
+            end = 20
+        else:
+            corner = locate(x0, y, z1)
+            end = 0
+        outline = [V(left.x, left.y, end), left, corner, right, V(right.x, right.y, end)]
+        return Part.Face(Part.makePolygon(outline + [outline[0]])).extrude(
+            V(0, y1 - y + margin, 0)
+        )
+
+    # The long edges make the two stops for pitch. Keep them tighter than
+    # the component pockets and leave the connector end free for the cable.
+    margins = {"SensorPCB": 0.15, "Lens": 0.25, "Connector": 0.25, "Chip": 0.25}
+    tray_cut = window.multiFuse([
+        cable_space, *(sweep(bounds, margins[name], True) for name, bounds in dimensions.items())
+    ]).removeSplitter()
+    cover_cut = window.multiFuse([
+        cable_space, *(sweep(bounds, margins[name], False) for name, bounds in dimensions.items())
+    ]).removeSplitter()
+    return fitted, cable_entry, tray_cut, cover_cut, window
+
+
+def split_sensor_roof():
+    """Thicken the sensor cover above the enlarged underside pocket."""
+    roof = rnd(10.05, -6.5, 10.25, 18.9, 10.0, 13.45, 1.6)
+    return roof.makeFillet(0.85, [e for e in roof.Edges if e.BoundBox.ZMin > 13.44])
+
+
 def axle(r, w):
     return Part.makeCylinder(r, 2 * w, V(ar, -w, az), Y)
 
@@ -228,7 +295,7 @@ def reinforce_split(tray):
     return tray.removeSplitter()
 
 
-def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
+def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False, legacy_sensor=True):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
@@ -333,20 +400,21 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False):
     channel = sensor(11.2, y0 - 0.22, -3.27, 17.25, y1 + 0.22, 3.27)
     edge = sensor(13.7, y0 - 0.22, -3.9, 15.1, y1 + 0.22, 3.9)
     window = sensor(6, -3.8, -2.7, 12, 3.8, 2.7)
-    # Vertical insertion: sweep the leftmost corners upward in the tray
-    # and the rightmost corners downward in the lid, retaining the inclined seats.
-    angle = math.radians(tilt)
-    for r0, r1, half in [(11.2, 17.25, 3.27), (13.7, 15.1, 3.9)]:
-        dx = r0 * math.cos(angle) - half * math.sin(angle)
-        dz = h - r0 * math.sin(angle) - half * math.cos(angle)
-        ux = r1 * math.cos(angle) + half * math.sin(angle)
-        uz = h - r1 * math.sin(angle) + half * math.cos(angle)
-        tray = tray.cut(box(dx, y0 - 0.22, dz, dx + 1.4, y1 + 0.22, split + 0.1))
-        cover = cover.cut(box(ux - 1.4, y0 - 0.22, split - 0.1, ux, y1 + 0.22, uz))
     cable = box(11.0, 7.9, 2.0, 18.0, 11.4, 9.95)
-    for p in [channel, edge, window, cable]:
-        tray = tray.cut(p)
-        cover = cover.cut(p)
+    if legacy_sensor:
+        # Vertical insertion: sweep the leftmost corners upward in the tray
+        # and the rightmost corners downward in the lid, retaining the inclined seats.
+        angle = math.radians(tilt)
+        for r0, r1, half in [(11.2, 17.25, 3.27), (13.7, 15.1, 3.9)]:
+            dx = r0 * math.cos(angle) - half * math.sin(angle)
+            dz = h - r0 * math.sin(angle) - half * math.cos(angle)
+            ux = r1 * math.cos(angle) + half * math.sin(angle)
+            uz = h - r1 * math.sin(angle) + half * math.cos(angle)
+            tray = tray.cut(box(dx, y0 - 0.22, dz, dx + 1.4, y1 + 0.22, split + 0.1))
+            cover = cover.cut(box(ux - 1.4, y0 - 0.22, split - 0.1, ux, y1 + 0.22, uz))
+        for p in [channel, edge, window, cable]:
+            tray = tray.cut(p)
+            cover = cover.cut(p)
     if sloped:
         # Plane across the full right shoulder, down to a rounded outer lip.
         # Clip before drilling so the screw retains a horizontal bearing face.
@@ -445,12 +513,17 @@ def build(src, out):
     pcb = local(src.right_PCB_reference)
     out.mkdir(exist_ok=True)
     parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
-            insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
-            window, cable, sensorpack, bearing) = fixed_mount(
-                tray, insert_recess=0.50, cover_relief=0.20, sloped=True)
-    parts["Tray"] = reinforce_split(parts["Tray"])
-    common_cover = parts["Cover"]
-    parts["Cover"] = reinforce_split_cover(common_cover)
+            insert_r, relief_r, insert_top, pilot_floor, slot, _channel, _edge,
+            _window, cable, _sensorpack, bearing) = fixed_mount(
+                tray, insert_recess=0.50, cover_relief=0.20, sloped=True, legacy_sensor=False)
+    fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window = split_sensor_fit()
+    parts["Tray"] = reinforce_split(parts["Tray"]).cut(tray_cut).removeSplitter()
+    parts.update(fitted_sensor)
+    sensorpack = Part.makeCompound(list(fitted_sensor.values()))
+    sensor_roof = split_sensor_roof()
+    common_cover = parts["Cover"].fuse(sensor_roof).cut(cover_cut).removeSplitter()
+    parts["Cover"] = (reinforce_split_cover(parts["Cover"]).fuse(sensor_roof)
+                      .cut(cover_cut).removeSplitter())
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
     tray, cover, ball, races, shafts, carriers = (
         parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
@@ -535,6 +608,18 @@ def build(src, out):
         checks[f"missing_bearing_wall_{a}"] = strip.cut(tray).Volume
         check(f"bearing_slot_{a}", tray, rot(slot.copy(), a))
     check("sensor_exit", tray, box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
+    check("tray_ffc_entry", tray, cable_entry)
+    check("cover_ffc_entry", cover, cable_entry)
+    check("cover_sensor_insertion", cover, cover_cut)
+    check("tray_optical_window", tray, optical_window)
+    check("cover_optical_window", cover, optical_window)
+    # A freely moving board could be shifted through an edge of the seat.
+    # Check both sides of each axis with the cover fully seated.
+    assembled = tray.fuse(cover)
+    for axis in (V(1, 0, 0), V(0, 1, 0), Z):
+        for direction in (-1, 1):
+            displaced = shift(fitted_sensor["SensorPCB"], axis * (direction * 0.45))
+            assert assembled.common(displaced).Volume > 1e-5, (axis, direction)
     checks["missing_legacy_wall"] = box(24.65, 11.95, 1.5, 28.1, 13.75, 6.1).cut(tray).Volume
     check("joint", tray, cover)
     check("cover_screws", cover, parts["Screws"])
@@ -554,7 +639,7 @@ def build(src, out):
         plate=plate,
         pcb=pcb,
         cable=cable,
-        sensor_groove=Part.makeCompound([channel, edge, window]),
+        sensor_groove=tray_cut.common(box(-20, -20, 0, 30, 20, split)),
         bearing_pockets=Part.makeCompound(
             [rot(slot.copy(), a) for a in (60, 180, 300)]
         ),
