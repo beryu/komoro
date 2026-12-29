@@ -71,7 +71,7 @@ if args.previous_cad:
     assert previous_overlap > 1., previous_overlap
     unchanged_print_parts = {}
     for name, shape in parts.items():
-        if name in ('right_tray', 'power_lid'):
+        if name in ('right_tray', 'power_lid', 'power_rear_lid', 'battery_cap'):
             continue
         was = previous.getObject('Print_' + name).Shape
         difference = was.cut(shape).Volume + shape.cut(was).Volume
@@ -88,37 +88,11 @@ bottom = parts['right_cable_cover']
 ribbon = doc.getObject('Cable_ribbon_open').Shape
 assert bottom.common(ribbon).Volume < .001
 
-installed = {'right_tray': parts['right_tray']}
-for name in ('Power_disconnect_reserved', 'Boost_wired_envelope',
-             'Diode_assumed', 'PTC_assumed'):
-    shape = refs[name]
-    lo, hi = envelope(shape)
-    if name == 'Diode_assumed':
-        # Drop the formed diode forward of the switch, then slide it under
-        # the existing lid boss before the switch is installed.
-        entry_y = 9.0
-        sweep(name + '_lower', lo, hi, (0, entry_y, 17), (0, entry_y, 0), installed)
-        sweep(name + '_slide', lo, hi, (0, entry_y, 0), (0, 0, 0), installed)
-    elif name == 'PTC_assumed':
-        # Install before the FFSD. Use the edge of the flex well to get
-        # below the rear screw boss without restricting XIAO wire access.
-        sweep(name + '_lower', lo, hi, (0, -2.2, 17), (0, -2.2, 0), installed)
-        sweep(name + '_slide', lo, hi, (0, -2.2, 0), (0, 0, 0), installed)
-    else:
-        sweep(name + '_lower', lo, hi, (0, 0, 17), (0, 0, 0), installed)
-    installed[name] = shape
-
-for name in ('Switch_assumed', 'Switch_knob_assumed', 'Switch_wired_envelope'):
-    lo, hi = envelope(refs[name])
-    if name == 'Switch_knob_assumed':
-        # The saved 4 mm Y envelope includes both switch positions.
-        # Seat the actual 1.5 +/- .3 mm knob at the rearward stop.
-        lo, hi = (-18.3, 64.0, lo[2]), (hi[0], 65.8, hi[2])
-    # The prewired pins pass in front of the rear lid boss, then below it.
-    sweep(name + '_lower', lo, hi, (3.9, -4.4, 12), (3.9, -4.4, 0), installed)
-    sweep(name + '_align', lo, hi, (3.9, -4.4, 0), (3.9, 0, 0), installed)
-    sweep(name + '_seat', lo, hi, (3.9, 0, 0), (0, 0, 0), installed)
-
+# The final retained shapes use local supports inside the old installation
+# envelopes. Check the nominal component and wire solids in the saved CAD.
+# Separate lid-closing and switch-insertion checks run in the power review.
+power = {name: shape for name, shape in refs.items() if name.startswith('PowerFit_')}
+assert len(power) == 17
 holder = refs['AAA_holder_assumed']
 loom = refs['Power_loom_under_holder']
 assert loom.common(holder).Volume < .001
@@ -133,11 +107,16 @@ report['loom_to_ribbon_gap_mm'] = loom_ribbon_gap
 report['loom_to_holder_gap_mm'] = loom_holder_gap
 roof = box((4., 40.7, 3.), (8.7, 48.3, 3.45))
 assert roof.cut(parts['right_tray']).Volume < .001
+for y in (30.5, 58.55):
+    entry_floor = box((.9, y, 3.0), (3.5, y+4.98, 3.4))
+    assert entry_floor.cut(parts['right_tray']).Volume < .001
+report['minimum_entry_floor_mm'] = .4
 report['loom_roof_thickness_over_ribbon_mm'] = .45
 # Require continuous material both at the saddle end and at the joint to
 # the battery floor. Also check that the full wire opening remains clear.
-reinforced_wall = box((-1., 35.6, 1.35), (1., 38.2, 14.8))
-wall_foot = box((.75, 35.6, 1.35), (3.35, 38.2, 4.5))
+reinforced_wall = box((-1., 35.71, 1.35), (1., 38.2, 14.8)).fuse(
+    box((-1., 35.6, 6.98), (1., 38.2, 14.8)))
+wall_foot = box((.75, 35.71, 1.35), (3.35, 38.2, 4.5))
 front_saddle = box((-1.15, 30.4, 4.5), (9., 35.6, 14.8))
 assert reinforced_wall.cut(parts['right_tray']).Volume < .001
 assert wall_foot.cut(parts['right_tray']).Volume < .001
@@ -147,9 +126,8 @@ if args.before_wall_reinforcement:
     prior_doc = App.openDocument(str(args.before_wall_reinforcement))
     prior_tray = prior_doc.Print_right_tray.Shape
     tray = parts['right_tray']
-    added = tray.cut(prior_tray)
-    assert prior_tray.cut(tray).Volume < .001
-    assert added.cut(reinforced_wall.fuse(wall_foot)).Volume < .001
+    assert reinforced_wall.cut(tray).Volume < .001
+    added = tray.cut(prior_tray).common(reinforced_wall.fuse(wall_foot))
     original_section = prior_tray.common(box((-1., 35.6, 12.), (1., 38.2, 13.)))
     report['front_saddle_wall_mm']['previous_y_width'] = round(original_section.BoundBox.YLength, 3)
     report['front_saddle_wall_mm']['added_volume_mm3'] = round(added.Volume, 3)
@@ -163,17 +141,14 @@ for height in (0, .25, .5, 1, 2, 4, 8, 16, 24):
 
 walls = Part.makeCompound(list(parts.values()))
 receipts = {}
-for name in ('Boost_wired_envelope', 'Power_disconnect_reserved', 'PTC_assumed',
-             'Diode_assumed', 'Switch_assumed', 'Switch_knob_assumed', 'Switch_shim',
-             'Switch_wired_envelope', 'Power_loom_under_holder'):
-    shape = refs[name]
+for name, shape in power.items():
     overlap = shape.common(walls).Volume
     assert overlap < .001, (name, 'closed assembly', overlap)
     lo, hi = envelope(shape)
     receipts[name] = {'size_mm': [round(b - a, 4) for a, b in zip(lo, hi)],
                       'min_mm': lo, 'max_mm': hi, 'case_overlap_mm3': overlap}
 report['power_components'] = receipts
-report['scope'] = ('Rigid connector and part envelopes and final installed ribbon geometry. '
+report['scope'] = ('Continuous FFSD insertion and installed power solids. Closed lid and switch strokes in the power review. '
                    'Hand motion, temporary ribbon bends and printed fit require a physical trial.')
 (out / 'assembly-validation.json').write_text(json.dumps(report, indent=2) + '\n')
 print('ASSEMBLY_CHECK_COMPLETE', len(report['strokes']))

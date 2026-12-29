@@ -1,0 +1,173 @@
+{
+  "source_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
+  "unchanged_print_parts_mm3": {
+    "left_tray": 0.0,
+    "left_plate": 0.0,
+    "right_plate": 0.0,
+    "latch_cap": 0.0,
+    "latch_slider": 0.0,
+    "right_cable_cover": 0.0,
+    "trackball_cover": 0.0
+  },
+  "baseline_sha256": "8b9ee54344e43aeea02cb22a807a8c358673ed77aedecdcce1b468e290be78ce",
+  "body_overlaps_mm3": {},
+  "wire_checks": {
+    "J1_to_XIAO_5V": {
+      "length_mm": 75.52,
+      "minimum_centerline_radius_mm": 0.65,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "J1_to_XIAO_GND": {
+      "length_mm": 72.22,
+      "minimum_centerline_radius_mm": 0.35,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "XIAO_GND": {
+      "length_mm": 88.78,
+      "minimum_centerline_radius_mm": 1.65,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "XIAO_5V": {
+      "length_mm": 89.24,
+      "minimum_centerline_radius_mm": 1.65,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "D1_to_U1_VIN": {
+      "length_mm": 72.17,
+      "minimum_centerline_radius_mm": 0.4,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "U1_to_SW1_EN": {
+      "length_mm": 64.85,
+      "minimum_centerline_radius_mm": 1.22,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "U1_to_SW1_GND": {
+      "length_mm": 61.02,
+      "minimum_centerline_radius_mm": 0.39,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "U1_to_J1_5V": {
+      "length_mm": 16.81,
+      "minimum_centerline_radius_mm": 0.83,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "U1_to_J1_GND": {
+      "length_mm": 20.05,
+      "minimum_centerline_radius_mm": 0.46,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "BT1_to_F1": {
+      "length_mm": 20.19,
+      "minimum_centerline_radius_mm": 0.78,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "F1_to_D1": {
+      "length_mm": 11.02,
+      "minimum_centerline_radius_mm": 0.55,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    },
+    "BT1_to_U1_GND": {
+      "length_mm": 37.94,
+      "minimum_centerline_radius_mm": 0.7,
+      "overlaps_mm3": {},
+      "bounds_mm": {}
+    }
+  },
+  "unrelated_wire_overlaps_mm3": {},
+  "cover_overlap_mm3": {
+    "right_tray/battery_cap": 0.0,
+    "right_tray/power_lid": 0.0,
+    "right_tray/power_rear_lid": 0.0,
+    "battery_cap/power_lid": 0.0,
+    "battery_cap/power_rear_lid": 0.0
+  },
+  "switch_travel_max_overlap_mm3": 0.0,
+  "switch_insertion_max_overlap_mm3": 0.0,
+  "component_insertion_max_overlap_mm3": {
+    "U1": 0.0,
+    "J1": 0.0,
+    "D1": 0.0,
+    "F1": 0.0
+  },
+  "cover_closure_max_overlap_mm3": {
+    "power_lid": 0,
+    "power_rear_lid": 0
+  },
+  "folding_checks": {
+    "0": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "30": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "60": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "90": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "120": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "150": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "170": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "175": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    },
+    "180": {
+      "additions_vs_FFSD_mm3": 0.0,
+      "harness_vs_FFSD_mm3": 0.0,
+      "additions_vs_left_half_mm3": 0.0,
+      "harness_vs_left_half_mm3": 0.0
+    }
+  },
+  "pilot_changes_mm3": {
+    "-13.2,15.85": 0.0,
+    "-2.5,15.85": 0.0,
+    "-13.2,56.5": 0.0,
+    "-2.5,65": 0.0
+  },
+  "entry_roof_thickness_mm": 0.4,
+  "holder_uplift_mm": 0.2,
+  "right_tray_outside_power_bay_difference_mm3": 0.0
+}

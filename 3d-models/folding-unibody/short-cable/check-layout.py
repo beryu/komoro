@@ -18,9 +18,8 @@ for i,(n,s) in enumerate(parts.items()):
   assert overlap<.001,('print pair',n,m,overlap)
 left=union([s for n,s in parts.items() if n.startswith('left_')])
 right=union([s for n,s in parts.items() if not n.startswith('left_') and n!='latch_slider'])
-power_names = ('Boost_wired_envelope', 'PTC_assumed', 'Diode_assumed', 'Switch_assumed',
-               'Switch_knob_assumed', 'Switch_wired_envelope', 'Switch_shim',
-               'Power_disconnect_reserved', 'Power_loom_under_holder')
+power_names = tuple(name for name in refs if name.startswith('PowerFit_'))
+assert len(power_names) == 17
 for n in power_names:
  v=refs[n].common(right).Volume;report['component_overlaps'][n]=v
  assert v<.001,('power component blocked',n,v)

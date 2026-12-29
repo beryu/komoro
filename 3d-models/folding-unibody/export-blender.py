@@ -83,7 +83,15 @@ for name in PRINTS:
     MESH[name] = welded_mesh(name, vertices, [range(i * 3, i * 3 + 3) for i in range(count)])
 
 for name, item in PREVIEW.items():
-    if name not in MESH:
+    if name.startswith('PowerFit_'):
+        # Nominal electronics use separate contacting shells; welding them
+        # would join contacts and package faces that should stay independent.
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata([tuple(coord * MM for coord in v) for v in item['vertices']],
+                        [], item['triangles'])
+        mesh.update()
+        MESH[name] = mesh
+    elif name not in MESH:
         MESH[name] = welded_mesh(name, item['vertices'], item['triangles'])
 
 
@@ -252,6 +260,12 @@ def build_scene(name, closed=False, service=False, battery_service=False):
         obj = object_for(assumed, name + ' / ' + source, MESH[source], MAT['reference'])
         obj.display_type = 'WIRE'
         obj['purpose'] = 'Assumed envelope, not manufacturing geometry'
+    power_parts = [n for n in MESH if n.startswith('PowerFit_')]
+    if power_parts:
+        power_review = collection(scene, 'Internal power / nominal models', hidden=True)
+        for source in power_parts:
+            obj = object_for(power_review, name + ' / ' + source, MESH[source], MAT['reference'])
+            obj['purpose'] = 'Nominal installed power component or insulated lead'
     for source in ('Power_wire_GND_nominal', 'Power_wire_VBUS_nominal'):
         if source in MESH:
             model.append(object_for(visible, name+' / '+source, MESH[source], MAT['black'] if 'GND' in source else MAT['red']))

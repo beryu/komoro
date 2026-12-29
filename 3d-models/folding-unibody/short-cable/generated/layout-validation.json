@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "8b9ee54344e43aeea02cb22a807a8c358673ed77aedecdcce1b468e290be78ce",
+  "CAD_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
   "sweep": [
     {
       "angle_deg": 0,
@@ -226,15 +226,23 @@
   ],
   "part_overlaps": {},
   "component_overlaps": {
-    "Boost_wired_envelope": 0.0,
-    "PTC_assumed": 0.0,
-    "Diode_assumed": 0.0,
-    "Switch_assumed": 0.0,
-    "Switch_knob_assumed": 0.0,
-    "Switch_wired_envelope": 0.0,
-    "Switch_shim": 0.0,
-    "Power_disconnect_reserved": 0.0,
-    "Power_loom_under_holder": 0.0
+    "PowerFit_U1": 0.0,
+    "PowerFit_F1": 0.0,
+    "PowerFit_D1": 0.0,
+    "PowerFit_SW1": 0.0,
+    "PowerFit_J1": 0.0,
+    "PowerFit_wire_J1_to_XIAO_5V": 0.0,
+    "PowerFit_wire_J1_to_XIAO_GND": 0.0,
+    "PowerFit_wire_XIAO_GND": 0.0,
+    "PowerFit_wire_XIAO_5V": 0.0,
+    "PowerFit_wire_D1_to_U1_VIN": 0.0,
+    "PowerFit_wire_U1_to_SW1_EN": 0.0,
+    "PowerFit_wire_U1_to_SW1_GND": 0.0,
+    "PowerFit_wire_U1_to_J1_5V": 0.0,
+    "PowerFit_wire_U1_to_J1_GND": 0.0,
+    "PowerFit_wire_BT1_to_F1": 0.0,
+    "PowerFit_wire_F1_to_D1": 0.0,
+    "PowerFit_wire_BT1_to_U1_GND": 0.0
   },
   "power_route_overlap_mm3": 0.0,
   "bottom_screw_centers_mm": [
