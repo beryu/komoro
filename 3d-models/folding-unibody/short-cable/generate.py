@@ -21,15 +21,9 @@ refs={n[10:]:o.Shape.copy() for o in old.Objects if (n:=o.Name).startswith('Refe
 def mirror(s):
     return s.mirror(V(1.75,0,0),V(1,0,0))
 def battery(s):return mirror(s).translated(V(0,0,1))
-# Align the two connectors in Y using the same unmodified PCBs.
-# Shift the right PCB-shaped outer shell and plate 6 mm toward the rear.
-outer_clip=box(20.05,-20,-2,180,125,60)
-outer=parts['right_tray'].common(outer_clip).translated(V(0,6,0))
-inner=parts['right_tray'].cut(outer_clip)
-parts['right_tray']=union([inner,outer,box(18,4,0,8,78,3.5)])
-parts['right_plate']=parts['right_plate'].translated(V(0,6,0))
-for n in ('right_PCB_reference','right_SplitHeader_reference','right_XIAO_reference','Keys_right','Trackball_reserved_envelope','Trackball_visual_only'):
-    if n in refs:refs[n]=refs[n].translated(V(0,6,0))
+# Keep the source PCB transforms. The switch rows register in Y while
+# the unmodified right connector sits 6 mm ahead of the left connector.
+# Keep the hinge and latch at the existing assembly coordinates.
 # Remove the old central service region while retaining hinge end lands,
 # latch mechanism, PCB-shaped shells and the previously hidden power route.
 parts['right_tray']=parts['right_tray'].cut(box(-16.01,13.8,-.01,35.52,56.2,25))
@@ -53,10 +47,10 @@ base=union([base,battery(rails)])
 parts['right_tray']=union([parts['right_tray'],base])
 # Right lead drops around the unmodified PCB edge, then goes straight west
 # below the battery; no 90-degree turn in the ribbon's own plane.
-slot=box(16.,40.2,1.9,4.5,8.6,12.)
+slot=box(16.,34.2,1.9,4.5,8.6,12.)
 for p in ('right_tray','right_plate'):
     parts[p]=parts[p].cut(slot)
-# Clear the cradle rail and stationary latch after the PCB shift.
+# Clear the cradle rail and stationary latch beside the right plate.
 parts['right_plate']=parts['right_plate'].cut(box(17.8,13.8,5.9,2.,54.4,4.5))
 parts['right_plate']=parts['right_plate'].cut(box(17.8,3.8,5.9,2.2,9.9,8.4))
 parts['right_plate']=parts['right_plate'].cut(box(17.8,69.8,5.9,.5,4.4,2.))
@@ -88,7 +82,7 @@ for name,yy in (('power_lid',17.),('power_rear_lid',65.)):
 parts['battery_cap']=battery(parts['battery_cap'])
 # Open-bottom notch frees the fixed lead beneath the side rail. The upper
 # 2.3 mm rail stays continuous and the cover can lift off without unplugging.
-parts['battery_cap']=parts['battery_cap'].cut(box(18.2,40.2,10.8,2.3,8.6,2.9))
+parts['battery_cap']=parts['battery_cap'].cut(box(18.2,34.05,10.8,2.3,14.75,2.9))
 for n in ('AAA_holder_assumed','AAA_contact_keepout_assumed','AAA_cell_reference'):
     refs[n]=battery(refs[n])
 refs['AAA_holder_visual_only']=refs['AAA_holder_assumed']
@@ -111,19 +105,19 @@ c_design=runpy.run_path(str(HERE/'c-design.py'))
 c_receipt=c_design['apply'](parts,refs,ns)
 
 # Actual female body envelope, separate from the existing header references.
-for side,cx,cy in (('left',-33.85,44.5),('right',34.25,44.5)):
+for side,cx,cy in (('left',-33.85,44.5),('right',34.25,38.5)):
     refs[side+'_socket_assumed']=box(cx-1.525,cy-5.905,8.12,3.05,11.81,5.08)
 # Keep the original folding tray, hinge and wiring. Only the local
 # trackball features are shared with the split design.
 mount_file=BASE.parent/'FreeCAD/fixed19.py'
 fixed=runpy.run_path(str(mount_file))
-anchor=V(20.05,6,0)+fixed['C']
+anchor=V(20.05,0,0)+fixed['C']
 mount, _, _ = fixed['configured_fixed_mount'](parts['right_tray'].translated(-anchor))
 parts['right_tray'] = mount.pop('Tray').translated(anchor)
 parts['trackball_cover'] = mount.pop('Cover').translated(anchor)
 # With the bottom cover off, pass the two FFSD ends upward before fitting
 # the battery holder. The left end uses the open hinge well.
-right_service=box(13.7,37.8,-.1,5.8,13.4,24)
+right_service=box(13.7,31.8,-.1,5.8,19.4,24)
 left_service=box(-15,36.4,-.1,6,13,24)
 boost_seat=box(-13,27.9,3.4,11.8,7.75,.8)
 # Anchor the switch casing to the side wall with an insulating adhesive shim.
@@ -141,9 +135,14 @@ for saddle in loom_saddles:
 # The front saddle ends at Y=35.6. The old chamber wall ended at 35.8,
 # leaving a 0.2 mm strip. Extend it toward the flex well and tie its foot
 # into the adjacent battery floor. Keep the full lay-in opening.
-wall_end=box(-1,35.6,1.35,2,2.6,13.45)
-wall_foot=box(.75,35.6,1.35,2.6,2.6,3.15)
+wall_end=box(-1,35.6,3.25,2,2.6,11.55)
+wall_foot=box(.75,35.6,3.25,2.6,2.6,1.25)
 parts['right_tray']=union([parts['right_tray'],wall_end,wall_foot])
+# Open the low passage where the ribbon starts crossing toward the shifted
+# socket. Over the loom the relief stops below the original Z3 roof.
+for clearance in (box(-2.2,35.72,1.72,5.05,8.43,1.53),
+                  box(-2.2,34.9,1.72,7.07,9.25,1.25)):
+    parts['right_tray']=parts['right_tray'].cut(clearance)
 refs['Power_loom_under_holder']=box(4.0,30.6,3.50,4.7,33.9,.88)
 refs.pop('Trackball_reserved_envelope',None)
 refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)
@@ -162,13 +161,17 @@ for group in ('U1', 'F1', 'D1', 'SW1', 'J1'):
         [s for n,s in power['geometry'].items() if power['groups'][n] == group])
 for name in power['wires']:
     refs['PowerFit_wire_'+name] = power['geometry'][name]
+key_positions = {side: {(round(abs(s.CenterOfMass.x), 4), round(s.CenterOfMass.y, 4))
+                        for s in refs[f'Keys_{side}'].Solids} for side in ('left', 'right')}
+common_switch_sites = len(key_positions['left'] & key_positions['right'])
+assert common_switch_sites == oldcheck['key_counts']['right'], key_positions
 print('FIXED19',anchor,flush=True)
 
 doc=App.newDocument('Folding101Layout')
 check={'revision':'101.6 mm cable layout study / unprinted','axis_z_mm':18.5,'key_counts':oldcheck['key_counts'],'parts':{},
  'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (mount_file,Path(__file__),HERE/'c-design.py',HERE/'power-retention.py',HERE/'power-fit/model.py',BASE/'generated/folding-unibody-rev-a.FCStd',BASE.parent/'FreeCAD/generate-keyboard-case.py')},
  'battery_service':{'cell_center_x_mm':10.,'cell_center_z_mm':12.,'cover_top_z_mm':19.},
- 'right_PCB_translation_y_mm':6., 'ball_center_mm':[anchor.x,anchor.y,fixed['h']],
+ 'right_PCB_translation_y_mm':0., 'aligned_switch_sites':common_switch_sites, 'ball_center_mm':[anchor.x,anchor.y,fixed['h']],
  'c_design':c_receipt,
  'unverified':['mated connector height','real solder joints and USB plug','wire insulation and bend durability','ribbon strain and fatigue','printed fit']}
 preview={}

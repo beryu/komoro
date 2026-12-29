@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
+  "CAD_sha256": "96f61aef34dfbf11acaa99afa770df462a0da0764fe3a2320b657107a93a6228",
   "sweep": [
     {
       "angle_deg": 0,
@@ -221,7 +221,7 @@
       "angle_deg": 180,
       "ribbon_overlap_mm3": 0.0,
       "moving_case_overlap_mm3": 0.0,
-      "key_press_max_mm": 0.5
+      "key_press_max_mm": 0.3
     }
   ],
   "part_overlaps": {},
@@ -243,6 +243,14 @@
     "PowerFit_wire_BT1_to_F1": 0.0,
     "PowerFit_wire_F1_to_D1": 0.0,
     "PowerFit_wire_BT1_to_U1_GND": 0.0
+  },
+  "switch_registration": {
+    "matched_right_sites": 22,
+    "switch_y_offset_mm": 0.0,
+    "socket_y_mm": {
+      "left": 44.49999999999999,
+      "right": 38.49999999999999
+    }
   },
   "power_route_overlap_mm3": 0.0,
   "bottom_screw_centers_mm": [
@@ -271,8 +279,8 @@
         14.5,
         13.85
       ],
-      "press_mm": 0.5
+      "press_mm": 0.3
     }
   ],
-  "maximum_key_press_mm": 0.5
+  "maximum_key_press_mm": 0.3
 }

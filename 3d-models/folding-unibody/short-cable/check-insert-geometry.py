@@ -18,10 +18,11 @@ def expected_part(name, shape):
             shape = shape.cut(cylinder(x, y, 2.5, 6.15, 6.35))
     return shape
 
-def check_mounts(shapes, split_cover, sensor_clearance):
+def check_mounts(shapes, split_cover, sensor_clearance, y_delta=0):
     tray, cover = shapes['Tray'], shapes['Cover']
     results = []
-    for x, y in centres:
+    for x, nominal_y in centres:
+        y = nominal_y + y_delta
         def disc(r, low, high):
             return cylinder(x, y, r, low, high)
         def ring(inner, outer, low, high):
@@ -33,7 +34,7 @@ def check_mounts(shapes, split_cover, sensor_clearance):
             (tray, ring(2.5, 3.2, 5.65, 6.15)),
             # The lower land stops at the ball cavity and the sensor seat.
             (cover, ring(2.5, 2.85, 6.15, 6.35).cut(
-                cylinder(81.55, 11, 9.99, 6.1, 6.4)).cut(sensor_clearance)),
+                cylinder(81.55, 11+y_delta, 9.99, 6.1, 6.4)).cut(sensor_clearance)),
             (cover, ring(1.15, 2, 6.35, 7.35)),
         ]:
             assert material.cut(body).Volume < 1e-5, (x, y, material.BoundBox)

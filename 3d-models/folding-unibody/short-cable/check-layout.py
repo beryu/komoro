@@ -12,6 +12,16 @@ shape=lambda n:doc.getObject(n).Shape.copy()
 parts={o.Name[6:]:o.Shape.copy() for o in doc.Objects if o.Name.startswith('Print_')}
 refs={o.Name[10:]:o.Shape.copy() for o in doc.Objects if o.Name.startswith('Reference_')}
 report={'CAD_sha256':hashlib.sha256((OUT/'folding-unibody-rev-a.FCStd').read_bytes()).hexdigest(),'sweep':[],'part_overlaps':{},'component_overlaps':{}}
+# Use corresponding switch sites, excluding the intentionally absent
+# right-side sites occupied by other components on the stock PCB.
+sites = {side: {(round(abs(k.CenterOfMass.x), 4), round(k.CenterOfMass.y, 4))
+                for k in refs['Keys_'+side].Solids} for side in ('left','right')}
+assert len(sites['right']) == 22 and sites['right'] <= sites['left'], sites
+socket_y = {side: refs[side+'_socket_assumed'].CenterOfMass.y for side in sites}
+for side, endpoint in (('left',0),('right',-1)):
+ assert abs(socket_y[side]-cable['points'](0)[endpoint][1]) < 1e-6, (side,socket_y)
+report['switch_registration'] = {'matched_right_sites': len(sites['right']),
+                                 'switch_y_offset_mm': 0., 'socket_y_mm': socket_y}
 for i,(n,s) in enumerate(parts.items()):
  for m,t in list(parts.items())[i+1:]:
   overlap=s.common(t).Volume
