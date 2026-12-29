@@ -1,5 +1,7 @@
 # 折りたたみC案 — 101.6 mm FFSDと内部給電
 
+現行のC案には、電源配線の逃げとM2ねじ留めの部品押さえを反映済み。旧版からは[右トレー、前後の電源ふた、電池カバーの4点](power-fit/retained/README.md#差し替える印刷部品)をセットで交換する。
+
 手持ちの101.6 mm品を基準に、既存PCBを加工せず、電池下を通る連続したリボンケーブルをモデル化した。元の前端迂回案は親ディレクトリへ残し、この案のCAD・Blender・画像・検証をここへ分離している。端子通過口を追加した版の試し刷り、実ケーブルでの嵌合、耐久は未確認。
 
 [Blenderモデル](generated/komoro-folding-101mm.blend) ／ [FreeCAD](generated/folding-unibody-rev-a.FCStd) ／ [開状態](generated/open-render.png) ／ [閉状態](generated/folded-render.png)
@@ -8,7 +10,7 @@
 
 ## はんだ付け後の組み立て
 
-端子通過口の追加前の版からは、[右トレー](generated/right_tray.stl)と[手前の電源ふた](generated/power_lid.stl)を交換する。[組み立て手順と電源部品の寸法・固定方法](ASSEMBLY.md)を参照。
+ケースの外ではんだ付けして絶縁した後、FFSDと給電線を[組み立て手順](ASSEMBLY.md)に沿って配置する。電源部品の押さえには絶縁パッドを貼り、前後のふたを既存のねじで固定する。
 
 ## ケーブル底ぶたの4点固定
 
@@ -31,7 +33,7 @@
 
 ![固定式の開状態](generated/open-render.png)
 
-**旧版から再印刷するのは[右トレー](generated/right_tray.stl)と[トラックボールカバー](generated/trackball_cover.stl)の2点。** 分割型と同じ41°のセンサー受けを採用し、基板の上下の縁をトレーとカバーで保持する。カバーの光学窓は下側を合わせ面まで開け、球の遊びを調整する右のシム座とベアリングホルダーの浮き止めを設けた。分割型と同じベアリングホルダー・ベアリング・ねじを使う。
+**固定式トラックボール対応前の版から交換するトラックボール部品は[右トレー](generated/right_tray.stl)と[トラックボールカバー](generated/trackball_cover.stl)の2点。** 分割型と同じ41°のセンサー受けを採用し、基板の上下の縁をトレーとカバーで保持する。カバーの光学窓は下側を合わせ面まで開け、球の遊びを調整する右のシム座とベアリングホルダーの浮き止めを設けた。分割型と同じベアリングホルダー・ベアリング・ねじを使う。
 
 センサー直上の高さ13.45 mmの面から右端まで、分割型と同じ約34°の一続きの斜面にした。φ4.4 mmの座ぐりの底面は水平で、Z=7.35 mm。[分割型の同形状の拡大図](../../FreeCAD/generated/fixed19/slope.png)も参照。
 
@@ -92,13 +94,13 @@
 
 ## 見方と再生成
 
-Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_covers_hidden` は右の底ぶたを隠し、`04_Battery_cover_removed` は独立した電池カバーを隠す。リボンは灰色。配線確認画像は同じモデルのケースと電池を透過し、キーを隠してリボンだけをオレンジ色にした説明用画像で、印刷色の指定ではない。
+Blenderの `01_Open` と `02_Folded` が通常の開閉状態。`03_Underside_covers_hidden` は右の底ぶたを隠し、`04_Battery_cover_removed` は独立した電池カバーを隠す。リボンは灰色。Blenderの「Internal power / nominal models」を表示すると、電源部品と被覆線を確認できる。配線確認画像は同じモデルのケースと電池を透過し、キーを隠してリボンだけをオレンジ色にした説明用画像で、印刷色の指定ではない。
 
 再生成の順番：
 
 1. 親ディレクトリの `generate.py` で元のCADを生成する。
 2. 通常のPython（NumPy/SciPy）で `solve-cable.py`、`check-cable.py` を順に実行する。37姿勢の経路と公称長・自己接触の検証を保存する。
-3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-assembly.py`、`check-layout.py`、`check-fixed19.py`、`check-mounts.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。
+3. FreeCADのPythonで、このディレクトリの `generate.py`、`check-assembly.py`、`check-layout.py`、`check-fixed19.py`、`check-mounts.py`、`check-battery.py`、`check-c-design.py`、`check-exports.py` を順に実行する。電源部品の詳細モデルと検証は [電源室の再生成](power-fit/retained/README.md#再生成)を参照。
 4. 環境変数 `FOLD_MODEL_DIR` にこのディレクトリの絶対パスを指定し、Blenderで親の `export-blender.py` を実行する。
 5. Blenderで `check-blender.py` を実行する。親の `render-open-folded.py` は同じ環境変数と `FOLD_REVIEW_FILE=komoro-folding-101mm.blend` を指定する。配線確認画像は `render-cable.py` で生成し、通常のPython（Pillow）で `compose-routing.py` を実行して比較画像を更新する。
 

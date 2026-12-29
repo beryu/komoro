@@ -48,7 +48,8 @@ assert p['right_cable_cover'].cut(box(-16.01,13.79,-1.21,35.52,56.22,1.22)).Volu
 assert set(p)=={'left_tray','left_plate','right_tray','right_plate','right_cable_cover','latch_cap','latch_slider','power_lid','power_rear_lid','battery_cap','trackball_cover'}
 wires=[r['Power_wire_GND_nominal'],r['Power_wire_VBUS_nominal']]
 wire=Part.makeCompound(wires)
-fixed_names=['right_socket_assumed','right_SplitHeader_reference','right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Boost_module_assumed','PTC_assumed','Diode_assumed','Switch_assumed','Switch_knob_assumed','Power_disconnect_reserved','Trackball_visual_only']
+fixed_names=['right_socket_assumed','right_SplitHeader_reference','right_PCB_reference','right_XIAO_reference','Keys_right','AAA_cell_reference','AAA_holder_assumed','AAA_contact_keepout_assumed','Hinge_hardware_front','Hinge_hardware_rear','Closure_magnets_right','Trackball_visual_only']
+fixed_names += [n for n in r if n.startswith('PowerFit_') and not n.startswith('PowerFit_wire_')]
 fixed=Part.makeCompound([r[n] for n in fixed_names]+[s for n,s in p.items() if not n.startswith('left_')])
 assert wire.common(fixed).Volume<.001,'wire hits stationary parts'
 report['fixed_clearances_mm']={n:wire.distToShape(r[n])[0] for n in fixed_names}
@@ -81,11 +82,11 @@ roof = clear.common(box(1.15,50,8.5,45,25,.85)).translated(App.Vector(0,0,.85))
 assert roof.Volume > 90 and roof.cut(plate).Volume < 1e-6, roof.cut(plate).BoundBox
 # Check the upper access using the complete XY footprint of the vertical
 # runs and the bay. Include the free ends, independently of plate lift.
-# The low approach to the bay is narrower beside the rear lid screw.
+# The approach runs alongside the switch shelf and the rear lid screw.
 # Project the actual groove through the full height of the tray.
 footprint = next(f for f in clear.Faces if f.BoundBox.ZMax < 6.001)
 access = footprint.extrude(App.Vector(0,0,20)).translated(App.Vector(0,0,.1))
-access = access.fuse(box(-10.3,66.8,6.1,5.5,2.9,20))
+access = access.fuse(box(-10.1,66.8,6.1,5.3,2.9,20))
 access = access.fuse(box(-5,67.95,6.1,6.15,1.75,20))
 assert wire.cut(access).Volume < 1e-6, wire.cut(access).BoundBox
 assert access.common(tray).Volume < 1e-6, access.common(tray).BoundBox

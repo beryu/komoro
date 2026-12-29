@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "8b9ee54344e43aeea02cb22a807a8c358673ed77aedecdcce1b468e290be78ce",
-  "checker_sha256": "ac51c475700def07985ab9001bfd1c781229c04a7aa9d21dc2580c54195e484e",
+  "CAD_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
+  "checker_sha256": "64c4700b7fb46a1d210e22f4a579a8a712ffabedd24767147a5cb0e1876b6960",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -313,13 +313,12 @@
     "Hinge_hardware_front": 53.081591240473145,
     "Hinge_hardware_rear": 7.847739824384529,
     "Closure_magnets_right": 6.870549504616329,
-    "Boost_module_assumed": 31.190253448346787,
-    "PTC_assumed": 2.6159950539547334,
-    "Diode_assumed": 8.637342137514455,
-    "Switch_assumed": 0.5499999999999989,
-    "Switch_knob_assumed": 4.717758139277824,
-    "Power_disconnect_reserved": 35.89293626943115,
-    "Trackball_visual_only": 46.87397037007208
+    "Trackball_visual_only": 46.87397037007208,
+    "PowerFit_U1": 31.20034958199129,
+    "PowerFit_F1": 5.0632413717400215,
+    "PowerFit_D1": 9.909140301362145,
+    "PowerFit_SW1": 0.5499999999999989,
+    "PowerFit_J1": 38.27914326324513
   },
   "wire_surface_gap_mm": 0.45000000000000107,
   "minimum_moving_gap_mm": 0.47999999999998977,

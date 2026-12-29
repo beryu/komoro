@@ -149,11 +149,24 @@ refs.pop('Trackball_reserved_envelope',None)
 refs['Trackball_visual_only']=mount.pop('Ball').translated(anchor)
 for name,solid in mount.items():
     refs['Fixed19_'+name]=solid.translated(anchor)
+retention = runpy.run_path(str(HERE/'power-retention.py'))
+parts.update(retention['apply'](parts))
+cable=runpy.run_path(str(HERE/'cable.py'))
+power_source = {f'Print_{n}': s for n, s in parts.items()}
+power_source.update({f'Reference_{n}': s for n, s in refs.items()})
+power_source['Cable_ribbon_open'] = cable['solid'](0)
+power = runpy.run_path(str(HERE/'power-fit/model.py'),
+                       init_globals={'RETAINED': True, 'SOURCE_SHAPES': power_source})
+for group in ('U1', 'F1', 'D1', 'SW1', 'J1'):
+    refs['PowerFit_'+group] = Part.makeCompound(
+        [s for n,s in power['geometry'].items() if power['groups'][n] == group])
+for name in power['wires']:
+    refs['PowerFit_wire_'+name] = power['geometry'][name]
 print('FIXED19',anchor,flush=True)
 
 doc=App.newDocument('Folding101Layout')
 check={'revision':'101.6 mm cable layout study / unprinted','axis_z_mm':18.5,'key_counts':oldcheck['key_counts'],'parts':{},
- 'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (mount_file,Path(__file__),HERE/'c-design.py',BASE/'generated/folding-unibody-rev-a.FCStd',BASE.parent/'FreeCAD/generate-keyboard-case.py')},
+ 'sources_sha256':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in (mount_file,Path(__file__),HERE/'c-design.py',HERE/'power-retention.py',HERE/'power-fit/model.py',BASE/'generated/folding-unibody-rev-a.FCStd',BASE.parent/'FreeCAD/generate-keyboard-case.py')},
  'battery_service':{'cell_center_x_mm':10.,'cell_center_z_mm':12.,'cover_top_z_mm':19.},
  'right_PCB_translation_y_mm':6., 'ball_center_mm':[anchor.x,anchor.y,fixed['h']],
  'c_design':c_receipt,
@@ -170,7 +183,7 @@ for n,s in parts.items():
     s=s.removeSplitter();parts[n]=s
     assert s.isValid() and len(s.Solids)==1,(n,'invalid/disconnected',len(s.Solids))
     o=feature('Print_'+n,s)
-    if n in ('right_tray','trackball_cover'):
+    if n in ('right_tray','trackball_cover','battery_cap','power_lid','power_rear_lid'):
         import MeshPart
         m=MeshPart.meshFromShape(Shape=s,LinearDeflection=.025,AngularDeflection=.11,Relative=False)
     else:
@@ -204,7 +217,6 @@ for n in ('AAA_holder_assumed','AAA_cell_reference','AAA_contact_keepout_assumed
     overlap=refs[n].common(right).Volume
     assert overlap<.001,(n,'battery blocked',overlap)
 # Validate the actual, continuous ribbon, not disconnected lead boxes.
-cable=runpy.run_path(str(HERE/'cable.py'))
 check['interconnect']={'assembly_length_nominal_mm':101.6,'connector_body_length_total_mm':6.1,
  'ribbon_width_max_mm':cable['WIDTH'],'ribbon_thickness_max_mm':cable['THICKNESS'],
  'minimum_bend_radius_design_assumption_mm':3.,'mated_exit_z_assumption_mm':12.5,

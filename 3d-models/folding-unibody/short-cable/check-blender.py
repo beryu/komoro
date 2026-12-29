@@ -24,6 +24,9 @@ for name in ('01_Open','02_Folded','03_Underside_covers_hidden','04_Battery_cove
  assert all(n==2 for n in edges.values()),('open ribbon mesh',name)
  assert sum(abs(v) for v in cable.rotation_euler)<1e-8,('double fold transform',name)
  assert len([o for o in s.objects if 'Power_wire_' in o.name and '_nominal' in o.name])==2
+ power_review=s.collection.children.get(s.name+' / Internal power / nominal models')
+ assert power_review and len(power_review.objects)==17 and power_review.hide_render
+
  for obj in [o for o in s.objects if 'CAD_part' in o]:
   counts={}
   for poly in obj.data.polygons:
