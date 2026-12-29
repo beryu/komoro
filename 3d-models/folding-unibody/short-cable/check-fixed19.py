@@ -1,6 +1,7 @@
 """Compare the saved folding mount with the split assembly and sample final closure."""
 from pathlib import Path
 import json
+import math
 import runpy
 import FreeCAD as App
 import Part
@@ -36,13 +37,17 @@ report["installed_key_mm"] = dict(
 # From 90 to 180, Z = axis - x*sin(theta) + (axis-z)*abs(cos(theta)).
 # For objects entirely left and below the axis, sin + abs(cos) >= 1.
 axis = base["AXIS_Z"]
-shoulder = cover.common(Part.makeBox(7, 21, 20, V(center.x+18, center.y-10, 0)))
-assert shoulder.Volume > 0 and abs(shoulder.BoundBox.ZMax - 11.75) < 1e-5
-def sweep_clearances(region):
+shoulder = cover.common(Part.makeBox(11, 21, 20, V(center.x+14.6, center.y-10, 0)))
+assert shoulder.Volume > 0 and abs(shoulder.BoundBox.ZMax - 13.45) < 1e-5
+
+
+def sweep_clearances(region, names=None):
     bounds = {}
     for obj in doc.Objects:
         if not obj.Name.startswith(("Print_left_", "Reference_left_", "Reference_Keys_left",
                                     "Reference_Closure_magnets_left")):
+            continue
+        if names is not None and obj.Name not in names:
             continue
         bb = obj.Shape.BoundBox
         dx = region.XMin - max(bb.XMax, 0) - max(bb.ZMax-axis, 0)
@@ -58,26 +63,60 @@ def sweep_clearances(region):
 
 
 ramp = shoulder.BoundBox
-bounds = sweep_clearances(ramp)
-assert bounds["Reference_Keys_left"] >= 8.65
+bounds = sweep_clearances(ramp, {"Reference_Keys_left"})
+assert bounds["Reference_Keys_left"] >= 6.9
 report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bounds)
+report["cover_key_sweep_lower_bound_mm"] = sweep_clearances(
+    cover.BoundBox, {"Reference_Keys_left"}
+)["Reference_Keys_left"]
+
+
+def cover_sweep_lower_bound(shape):
+    # Rotation preserves the distance to the Y axis. Exclude the part of
+    # the moving tray near the hinge that can never reach the cover's X.
+    bb = shape.BoundBox
+    cb = cover.BoundBox
+    early = cb.XMin - max(bb.XMax, 0) - max(bb.ZMax - axis, 0)
+    dz = max(abs(bb.ZMin - axis), abs(bb.ZMax - axis))
+    reach_x = math.sqrt(cb.XMin**2 - dz**2)
+    assert bb.XMax < reach_x and early > 0
+    slab = Part.makeBox(-reach_x - bb.XMin + 1, cb.YLength, bb.ZLength + 2,
+                        V(bb.XMin - 1, cb.YMin, bb.ZMin - 1))
+    reachable = shape.common(slab).BoundBox
+    assert reachable.ZMax < axis
+    late = axis + min(-reachable.XMax, axis - reachable.ZMax) - cb.ZMax
+    assert late > 0
+    return min(early, late)
+
+
+report["cover_left_case_sweep_lower_bounds_mm"] = {
+    name: round(cover_sweep_lower_bound(doc.getObject("Print_" + name).Shape), 5)
+    for name in ("left_tray", "left_plate")
+}
 # Compare the complete printed holder area, including all three walls,
 # directly against the split CAD. The full trays have different perimeters.
 mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
 anchor = mount["C"] + offset
-split_sensor, _, _, _, _ = mount["split_sensor_fit"]()
-sensor_region = mount["box"](5, -7.6, 0, 20.5, 13, 15).translated(anchor)
+_, ffc, _, sensor_clearance, window = mount["split_sensor_fit"]()
+for label, envelope in (("optical_window", window), ("ffc_entry", ffc)):
+    probe = envelope.translated(anchor)
+    report[label + "_overlap_mm3"] = {}
+    for name, solid in (("cover", cover), ("tray", tray)):
+        overlap = solid.common(probe).Volume
+        assert overlap < 1e-5, (name, label, overlap)
+        report[label + "_overlap_mm3"][name] = round(overlap, 7)
 sample = Part.makeBox(39, 25.95, 7, V(anchor.x-14, anchor.y-14, 0))
 # Bound all backing material through the full rotation by the three uncut
 # pads. This also checks that the slot and the retaining lip remain clear.
 pocket, slot = mount["bearing_cutters"]()
 relief = mount["bearing_relief"](pocket)
+retainers = Part.makeCompound(mount["split_holder_stops"]()).translated(anchor)
 report["bearing_walls"] = {}
 for angle in (60, 180, 300):
     def place(s):
         return mount["rot"](s.copy(), angle).translated(anchor)
     assert tray.common(place(slot)).Volume < 1e-5
-    assert cover.common(place(relief)).Volume < 1e-5
+    assert cover.common(place(relief).cut(retainers)).Volume < 1e-5
     x = mount["ar"] + 2.33
     for part, lo, hi in [(tray, 0, 6.1), (cover, 6.15, 7.57)]:
         strip = place(mount["box"](x,-1.27,lo,x+1.2,1.27,hi))
@@ -90,18 +129,13 @@ shapes = dict(Tray=tray, Cover=cover, Ball=ball)
 shapes.update({o.Name[18:]:o.Shape for o in doc.Objects if o.Name.startswith("Reference_Fixed19_")})
 assert len(shapes)==12, list(shapes)
 audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
-report['cover_mounts'] = audit['check_mounts'](shapes, split.Cover.Shape.translated(offset))
+report['cover_mounts'] = audit['check_mounts'](
+    shapes, split.Cover.Shape.translated(offset), sensor_clearance.translated(anchor),
+)
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)
     if name == "Tray":
         expected, actual = expected.common(sample), actual.common(sample)
-    if name in ("Tray", "Cover"):
-        # The split assembly has its own sensor seat and optical window.
-        expected, actual = expected.cut(sensor_region), actual.cut(sensor_region)
-    if name in split_sensor:
-        # The split assembly uses the updated envelope. Check the folding
-        # assembly's own sensor against its tray and cover in the loop below.
-        actual = split_sensor[name].translated(anchor)
     delta = actual.cut(expected).Volume + expected.cut(actual).Volume
     assert abs(delta) < 1e-4, (name, delta)
     report["adjusted_split_difference_mm3"][name] = delta
@@ -114,7 +148,7 @@ for name, obj in shapes.items():
         for fixed in (doc.Print_right_plate,doc.Reference_right_PCB_reference,doc.Reference_Keys_right):
             assert abs(obj.common(fixed.Shape).Volume)<1e-5,(name,fixed.Name)
 # Exact distance to the ball centre with a conservative full-height key box.
-# The highest point of any other mount component is the keeper at Z19.
+# The keeper is the highest part of the cover.
 for i in range(51):
     angle = 175 + i/10
     presses = []

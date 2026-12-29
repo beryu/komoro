@@ -248,19 +248,26 @@
     "unpressed_closed_z": 20.400000000000002,
     "ball_top_z": 20.825000000000003,
     "ball_overlap": 0.4250000000000007,
-    "cover_vertical_clearance": 1.3995762134592056
+    "cover_vertical_clearance": 0.6399999999999295
   },
   "shoulder": {
-    "top_z_mm": 11.75,
+    "top_z_mm": 13.45,
     "sweep_lower_bounds_mm": {
-      "Print_left_tray": 0.75,
-      "Print_left_plate": 14.35,
-      "Reference_Keys_left": 8.65,
-      "Reference_left_PCB_reference": 19.15,
-      "Reference_left_SplitHeader_reference": 13.65,
-      "Reference_Closure_magnets_left": 6.35,
-      "Reference_left_socket_assumed": 12.05
+      "Reference_Keys_left": 6.95
     }
+  },
+  "cover_key_sweep_lower_bound_mm": 0.64,
+  "cover_left_case_sweep_lower_bounds_mm": {
+    "left_tray": 11.14,
+    "left_plate": 9.64
+  },
+  "optical_window_overlap_mm3": {
+    "cover": 0.0,
+    "tray": 0.0
+  },
+  "ffc_entry_overlap_mm3": {
+    "cover": 0.0,
+    "tray": 0.0
   },
   "bearing_walls": {
     "60": {

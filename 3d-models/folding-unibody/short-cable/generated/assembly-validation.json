@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "072c83e81620fca21ed73925ba5a7b96ca80b4f1d11e55ef4f09809cab300054",
+  "CAD_sha256": "8b9ee54344e43aeea02cb22a807a8c358673ed77aedecdcce1b468e290be78ce",
   "strokes": {
     "left_through_tray": {
       "box_size_mm": [
@@ -447,30 +447,13 @@
     12.5,
     5.5
   ],
-  "baseline": {
-    "CAD_sha256": "948d44ad552e81f6eef13c3a621d82fc8889001cf77cafd8472be2877dd87c96",
-    "right_FFSD_path_overlap_mm3": 73.76899999999999,
-    "unchanged_print_part_difference_mm3": {
-      "left_tray": 0.0,
-      "left_plate": 0.0,
-      "right_plate": 0.0,
-      "battery_cap": 0.0,
-      "latch_cap": 0.0,
-      "latch_slider": 0.0,
-      "right_cable_cover": 0.0,
-      "power_rear_lid": 0.0,
-      "trackball_cover": 0.0
-    }
-  },
   "loom_to_ribbon_gap_mm": 0.7317,
   "loom_to_holder_gap_mm": 0.1200000000000001,
   "loom_roof_thickness_over_ribbon_mm": 0.45,
   "front_saddle_wall_mm": {
     "x_width": 2.0,
     "y_width": 2.6,
-    "open_y_width": 5.2,
-    "previous_y_width": 0.2,
-    "added_volume_mm3": 82.502
+    "open_y_width": 5.2
   },
   "holder_insertion_overlap_mm3": {
     "0": 0.0,

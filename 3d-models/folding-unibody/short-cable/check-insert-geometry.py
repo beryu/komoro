@@ -18,7 +18,7 @@ def expected_part(name, shape):
             shape = shape.cut(cylinder(x, y, 2.5, 6.15, 6.35))
     return shape
 
-def check_mounts(shapes, old_cover):
+def check_mounts(shapes, split_cover, sensor_clearance):
     tray, cover = shapes['Tray'], shapes['Cover']
     results = []
     for x, y in centres:
@@ -31,16 +31,16 @@ def check_mounts(shapes, old_cover):
             (tray, disc(3.2, 0, 1.65)),
             (tray, ring(1.6, 3.2, 1.65, 5.65)),
             (tray, ring(2.5, 3.2, 5.65, 6.15)),
-            # The two left lands already terminate at the ball cavity.
+            # The lower land stops at the ball cavity and the sensor seat.
             (cover, ring(2.5, 2.85, 6.15, 6.35).cut(
-                cylinder(81.55, 11, 9.99, 6.1, 6.4))),
+                cylinder(81.55, 11, 9.99, 6.1, 6.4)).cut(sensor_clearance)),
             (cover, ring(1.15, 2, 6.35, 7.35)),
         ]:
             assert material.cut(body).Volume < 1e-5, (x, y, material.BoundBox)
-        # Compare the entire previously supported face, excluding the
-        # existing tray recess. The insert and head bear on separate planes.
+        # Transfer the split design's supported face to the folding tray.
+        # The insert and head bear on separate planes.
         land = ring(2.5, 3.2, 6.15, 6.16)
-        prior = land.common(old_cover)
+        prior = land.common(split_cover)
         assert prior.cut(cover).Volume < 1e-6
         assert prior.translated(App.Vector(0, 0, -.01)).cut(tray).Volume < 1e-6
         assert prior.Volume / .01 > 5.4
