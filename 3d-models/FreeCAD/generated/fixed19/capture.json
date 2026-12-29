@@ -3,5 +3,12 @@
   "max_face_disk_radius_mm": 9.235363071029948,
   "radial_margin_mm": 0.28963692897005267,
   "material_points": 19,
-  "supporting_triangles": 38
+  "supporting_triangles": 38,
+  "travel_to_cover_mm": {
+    "right": 0.09389,
+    "left": 0.15267,
+    "upward": 0.17621,
+    "up_right": 0.08662,
+    "right_with_0_04_mm_shims": 0.04694
+  }
 }

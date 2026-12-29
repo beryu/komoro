@@ -118,10 +118,9 @@ for side,cx,cy in (('left',-33.85,44.5),('right',34.25,44.5)):
 mount_file=BASE.parent/'FreeCAD/fixed19.py'
 fixed=runpy.run_path(str(mount_file))
 anchor=V(20.05,6,0)+fixed['C']
-mount,_=fixed['fixed_mount'](parts['right_tray'].translated(-anchor),
-                             insert_recess=0.50, cover_relief=0.20, sloped=True)
-parts['right_tray']=fixed['reinforce_split'](mount.pop('Tray')).translated(anchor)
-parts['trackball_cover']=fixed['reinforce_split_cover'](mount.pop('Cover')).translated(anchor)
+mount, _, _ = fixed['configured_fixed_mount'](parts['right_tray'].translated(-anchor))
+parts['right_tray'] = mount.pop('Tray').translated(anchor)
+parts['trackball_cover'] = mount.pop('Cover').translated(anchor)
 # With the bottom cover off, pass the two FFSD ends upward before fitting
 # the battery holder. The left end uses the open hinge well.
 right_service=box(13.7,37.8,-.1,5.8,13.4,24)

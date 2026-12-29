@@ -100,16 +100,103 @@ def split_sensor_fit():
     tray_cut = window.multiFuse([
         cable_space, *(sweep(bounds, margins[name], True) for name, bounds in dimensions.items())
     ]).removeSplitter()
+    # Open the bottom of the optical window through the cover's mating
+    # plane while keeping the window's side edges and the PCB seat.
+    lower_face = min(window.Faces, key=lambda face: face.normalAt(0, 0).z)
+    window_underside = lower_face.extrude(V(0, 0, -window.BoundBox.ZMax))
     cover_cut = window.multiFuse([
-        cable_space, *(sweep(bounds, margins[name], False) for name, bounds in dimensions.items())
+        window_underside, cable_space,
+        *(sweep(bounds, margins[name], False) for name, bounds in dimensions.items())
     ]).removeSplitter()
     return fitted, cable_entry, tray_cut, cover_cut, window
 
 
-def split_sensor_roof():
-    """Thicken the sensor cover above the enlarged underside pocket."""
-    roof = rnd(10.05, -6.5, 10.25, 18.9, 10.0, 13.45, 1.6)
-    return roof.makeFillet(0.85, [e for e in roof.Edges if e.BoundBox.ZMin > 13.44])
+def ball_guide_direction(yaw, pitch):
+    azimuth, elevation = map(math.radians, (yaw, pitch))
+    return V(
+        math.cos(elevation) * math.cos(azimuth),
+        math.cos(elevation) * math.sin(azimuth),
+        math.sin(elevation),
+    )
+
+
+right_shim_axes = ((-17, 27), (26, 25))
+right_shim_gap = 0.08
+right_shim_seat_radius = 1.15
+
+
+def split_right_shims(thickness):
+    """Model a thin adhesive shim on each circular adjustment seat."""
+    shims = []
+    for angles in right_shim_axes:
+        direction = ball_guide_direction(*angles)
+        start = origin + direction * (R + right_shim_gap - thickness)
+        shims.append(Part.makeCylinder(1.05, thickness, start, direction))
+    return shims
+
+
+def split_ball_guides():
+    """Make two shim seats and keep the other three rounded contacts."""
+    approach = cyl(0, 0, R + 0.10, split, h)
+    backing = Part.makeSphere(10.40, origin)
+    guides = []
+    # The two flat 2.3 mm faces carry replaceable adhesive shims.
+    for angles in right_shim_axes:
+        direction = ball_guide_direction(*angles)
+        start = origin + direction * (R + right_shim_gap)
+        radius = 1.80
+        center = start + direction * math.sqrt(radius**2 - right_shim_seat_radius**2)
+        behind_face = Part.makeCylinder(3.5, 4, start, direction)
+        pad = Part.makeSphere(radius, center).common(behind_face)
+        guides.append(pad.common(Part.makeSphere(10.60, origin)).removeSplitter())
+    # One upper stop and two opposing left stops.
+    for yaw, pitch, gap, radius in (
+        (16, 44, 0.14, 1.60),
+        (149, -6.5, 0.095, 1.85),
+        (211, -6.5, 0.095, 1.85),
+    ):
+        direction = ball_guide_direction(yaw, pitch)
+        center = origin + direction * (R + gap + radius)
+        bump = Part.makeSphere(radius, center).common(backing).cut(approach)
+        if pitch < 0:
+            # Keep the left bumps below the guide tops so they print into
+            # the wall instead of extending above it as a thin edge.
+            top = 10.85
+            bump = bump.common(box(-20, -20, split, 20, 20, top)).removeSplitter()
+            top_edges = [edge for edge in bump.Edges if edge.BoundBox.ZMin > top - 0.0001]
+            bump = bump.makeFillet(0.12, top_edges)
+        guides.append(bump.removeSplitter())
+    return guides
+
+
+def split_keeper_crest():
+    """Back the upper bump with a rounded local rise in the keeper wall."""
+    top = rim_top + 0.76
+    blank = rnd(6.25, -2.40, 17.70, 8.65, 2.40, top, 0.50)
+    top_edges = [edge for edge in blank.Edges if edge.BoundBox.ZMin > top - 0.0001]
+    rounded = rot(blank.makeFillet(0.72, top_edges), 16)
+    return rounded.cut(Part.makeSphere(clear_radius, origin)).removeSplitter()
+
+
+def split_holder_stops():
+    """Limit lift at both cheeks of each existing bearing holder."""
+    return [
+        rot(box(ar + 0.8, y0, 6.75, ar + 1.58, y1, 7.35), a)
+        for a in (60, 180, 300)
+        for y0, y1 in ((-2.0, -1.4), (1.4, 2.8))
+    ]
+
+
+def travel_to_cover(cover, direction):
+    lo, hi = 0.0, 1.0
+    for _ in range(20):
+        mid = (lo + hi) / 2
+        center = Part.Vertex(origin + direction * mid)
+        if center.distToShape(cover)[0] < R:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
 
 
 def axle(r, w):
@@ -143,7 +230,7 @@ def shift(p, v):
     return q
 
 
-def verify_capture(tray, cover, out):
+def verify_capture(tray, cover, out, travel):
     """Fixed material points enclose the ball center. Every hull face must
     fit in a disk smaller than the ball, so no center path can cross it."""
     from itertools import combinations
@@ -182,6 +269,7 @@ def verify_capture(tray, cover, out):
                 radial_margin_mm=R - max(radii),
                 material_points=len(points),
                 supporting_triangles=len(radii),
+                travel_to_cover_mm=travel,
             ),
             indent=2,
         )
@@ -295,7 +383,8 @@ def reinforce_split(tray):
     return tray.removeSplitter()
 
 
-def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False, legacy_sensor=True):
+def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
+                legacy_sensor=True, shoulder_height=11.75):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
@@ -313,8 +402,10 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False, leg
     # Circular apron projects slightly beyond the old straight edge.
     base = outline(0, split, boss_radius)
     cover = outline(split, 8.85, 2.85)
-    tower = rnd(9.3, -7.5, 8.8, 24.5, 10.7, 11.75, 2.5)
-    tower = tower.makeFillet(1.1, [e for e in tower.Edges if e.BoundBox.ZMin > 11.7])
+    tower = rnd(9.3, -7.5, 8.8, 24.5, 10.7, shoulder_height, 2.5)
+    tower = tower.makeFillet(
+        1.1, [e for e in tower.Edges if e.BoundBox.ZMin > shoulder_height - 0.05]
+    )
     cover = cover.fuse(tower).removeSplitter()
     base = base.cut(Part.makeSphere(10.04, origin))
     # Only the sector on the right has an overhang. Leave the other
@@ -418,9 +509,11 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False, leg
     if sloped:
         # Plane across the full right shoulder, down to a rounded outer lip.
         # Clip before drilling so the screw retains a horizontal bearing face.
+        slope_start = 18.9 - (shoulder_height - 11.75) * 5.6 / 3.8
+        keeper_limit = min(16, slope_start - 1.8)
         profile = [V(x, -12, z) for x, z in [
-            (-20, -1), (24.5, -1), (24.5, 7.95), (18.9, 11.75),
-            (16, 11.75), (16, 22), (-20, 22), (-20, -1)]]
+            (-20, -1), (24.5, -1), (24.5, 7.95), (slope_start, shoulder_height),
+            (keeper_limit, shoulder_height), (keeper_limit, 22), (-20, 22), (-20, -1)]]
         limit = Part.Face(Part.makePolygon(profile)).extrude(V(0, 26, 0))
         for point, radius in [(profile[3], 1.6), (profile[2], .6)]:
             edge, = [e for e in limit.Edges if e.BoundBox.YLength > 25
@@ -498,6 +591,29 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False, leg
                    window, cable, sensorpack, bearing)
 
 
+def configured_fixed_mount(tray):
+    """Apply the same cover and sensor seat to either right tray in ball coordinates."""
+    parts, hardware = fixed_mount(
+        tray, insert_recess=0.50, cover_relief=0.20, sloped=True,
+        legacy_sensor=False, shoulder_height=13.45,
+    )
+    fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window = split_sensor_fit()
+    parts["Tray"] = reinforce_split(parts["Tray"]).cut(tray_cut).removeSplitter()
+    parts.update(fitted_sensor)
+    crest = split_keeper_crest()
+    common_cover = parts["Cover"].fuse(crest).cut(cover_cut).removeSplitter()
+    unstopped_cover = (reinforce_split_cover(parts["Cover"]).fuse(crest)
+                       .cut(cover_cut).removeSplitter())
+    guides = split_ball_guides()
+    holder_stops = split_holder_stops()
+    for part in guides + holder_stops:
+        assert unstopped_cover.common(part).Volume > 0.1
+    parts["Cover"] = unstopped_cover.multiFuse(guides + holder_stops).removeSplitter()
+    fit = (fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window,
+           common_cover, unstopped_cover, guides)
+    return parts, hardware, fit
+
+
 def build(src, out):
     """Use the freshly constructed split base, never a previous fixed tray."""
 
@@ -512,18 +628,12 @@ def build(src, out):
     plate = local(src.right_TopPlate)
     pcb = local(src.right_PCB_reference)
     out.mkdir(exist_ok=True)
-    parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
-            insert_r, relief_r, insert_top, pilot_floor, slot, _channel, _edge,
-            _window, cable, _sensorpack, bearing) = fixed_mount(
-                tray, insert_recess=0.50, cover_relief=0.20, sloped=True, legacy_sensor=False)
-    fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window = split_sensor_fit()
-    parts["Tray"] = reinforce_split(parts["Tray"]).cut(tray_cut).removeSplitter()
-    parts.update(fitted_sensor)
+    parts, hardware, fit = configured_fixed_mount(tray)
+    (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
+     insert_r, relief_r, insert_top, pilot_floor, slot, _channel, _edge,
+     _window, cable, _sensorpack, bearing) = hardware
+    fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window, common_cover, unstopped_cover, guides = fit
     sensorpack = Part.makeCompound(list(fitted_sensor.values()))
-    sensor_roof = split_sensor_roof()
-    common_cover = parts["Cover"].fuse(sensor_roof).cut(cover_cut).removeSplitter()
-    parts["Cover"] = (reinforce_split_cover(parts["Cover"]).fuse(sensor_roof)
-                      .cut(cover_cut).removeSplitter())
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
     tray, cover, ball, races, shafts, carriers = (
         parts[n] for n in ("Tray", "Cover", "Ball", "Bearings", "BearingScrews", "Holders")
@@ -585,13 +695,13 @@ def build(src, out):
             ("pcb", pcb),
         ]:
             check(name + "_" + label, p, q)
-    added = cover.cut(common_cover)
+    added = unstopped_cover.cut(common_cover)
     checks["cover_removed"] = common_cover.cut(cover).Volume
     check("cover_inside_ball_guides", added, cyl(0, 0, 11.65, 6, 20))
     check("cover_above_base", added, box(-20, -20, 8.85, 30, 20, 20))
     relief = bearing_relief(bearing_cutters()[0])
     for a in (60, 180, 300):
-        check(f"cover_bearing_relief_{a}", cover, rot(relief.copy(), a))
+        check(f"cover_bearing_relief_{a}", unstopped_cover, rot(relief.copy(), a))
         # A continuous 1.2 mm strip over the entire outer race opening.
         x = ar + 2.33
         # At the rear the last 0.05 mm steps down at the plate seat.
@@ -705,7 +815,12 @@ def build(src, out):
     check("bearing_into_holder", box(ar - 2, -1, az - 2, ar + 2, 1, 12), holder)
     check("outer_race_rotation", axle(2.10, 1.14).cut(axle(1.0, 1.2)), holder)
     check("tray_ball_margin", tray, Part.makeSphere(R + 0.4, origin))
-    check("cover_ball_margin", cover, Part.makeSphere(R + 0.4, origin))
+    check("cover_ball_margin", unstopped_cover, Part.makeSphere(R + 0.4, origin))
+    check("cover_guide_ball_margin", cover, Part.makeSphere(R + 0.075, origin))
+    check("cover_guide_optical_window", Part.makeCompound(guides), optical_window)
+    for i, carrier in enumerate(carriers.Solids):
+        check(f"holder_lift_{i}", cover, shift(carrier, V(0, 0, 0.08)))
+        assert cover.common(shift(carrier, V(0, 0, 0.12))).Volume > 1e-5, i
     for a in (60, 180, 300):
         check(
             "bearing_drop_" + str(a),
@@ -727,10 +842,24 @@ def build(src, out):
             sensorpack,
             rot(box(ar - 1.4, -3.15, 1.65, ar + 1.4, 3.05, 16), a),
         )
-    check("lid_over_ball", cover, cyl(0, 0, R + 0.4, 5, h))
-    check("inverted_free_travel", cover, shift(ball, V(0, 0, 0.60)))
-    assert cover.common(shift(ball, V(0, 0, 0.8))).Volume > 0
-    verify_capture(tray, cover, out)
+    check("lid_over_ball", cover, cyl(0, 0, R + 0.10, 5, h))
+    directions = dict(right=V(1, 0, 0), left=V(-1, 0, 0), upward=Z, up_right=V(1, 0, 1).normalize())
+    travel = {name: round(travel_to_cover(cover, direction), 5)
+              for name, direction in directions.items()}
+    assert 0.08 < travel["right"] < 0.11
+    assert 0.12 < travel["left"] < 0.16
+    assert 0.16 < travel["upward"] < 0.22
+    assert 0.08 < travel["up_right"] < 0.12
+    check("inverted_free_travel", cover, shift(ball, V(0, 0, 0.16)))
+    assert cover.common(shift(ball, V(0, 0, 0.23))).Volume > 0
+    shims = split_right_shims(0.04)
+    shimmed = cover.multiFuse(shims).removeSplitter()
+    assert len(shimmed.Solids) == 1
+    check("shimmed_ball_margin", shimmed, Part.makeSphere(R + 0.035, origin))
+    check("shimmed_optical_window", shimmed, optical_window)
+    travel["right_with_0_04_mm_shims"] = round(travel_to_cover(shimmed, directions["right"]), 5)
+    assert 0.04 < travel["right_with_0_04_mm_shims"] < 0.06
+    verify_capture(tray, cover, out, travel)
     for i in range(1, 21):
         check("module_drop_" + str(i), tray, shift(sensorpack, V(0, 0, i * 0.25)))
         check("lid_drop_" + str(i), cover, shift(sensorpack, V(0, 0, -i * 0.5)))

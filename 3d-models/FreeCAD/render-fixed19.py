@@ -1,5 +1,6 @@
 """Render the temporary CAD meshes written by fixed19.py with Blender 5."""
 from pathlib import Path
+import json
 import bpy as b
 
 out = Path(__file__).resolve().parent / "generated/fixed19"
@@ -137,13 +138,12 @@ parts["Ball"].hide_render = False
 s.render.resolution_y = 650
 shot("section", (5, -65, 10), (5, 0, 10), 48)
 
-# Centered ball at the first contact with the right retaining edge.
+# Centered ball at the first upward contact with the cover.
 import math
 from mathutils import Quaternion
 
-parts["Ball"].location.z = math.sqrt(9.99**2 - 7.15**2) - math.sqrt(
-    9.525**2 - 7.15**2
-)
+capture = json.loads((out / "capture.json").read_text())
+parts["Ball"].location.z = capture["travel_to_cover_mm"]["upward"]
 cam.rotation_euler = (
     cam.rotation_euler.to_quaternion() @ Quaternion((0, 0, 1), math.pi)
 ).to_euler()
