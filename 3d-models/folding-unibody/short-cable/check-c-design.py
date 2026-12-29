@@ -17,7 +17,7 @@ for n,s in p.items():
  report['solids'][n]={'valid_closed_single_solid':True,'closed_STL':True}
 # Compare each reconstructed flat split floor only where those trays survive.
 # The difference excludes mounting holes, USB and hardware recesses by design.
-for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6,0))]:
+for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,0,0))]:
  d0=App.newDocument('Before');d1=App.newDocument('Flat')
  old,_=lib['_make_side'](d0,c['ROOT'],side)
  flat,_=lib['_make_side'](d1,c['ROOT'],side,legacy_bottom_features=False,legacy_ffc_opening=False)
@@ -37,8 +37,8 @@ for side,offset in [('left',App.Vector(-148.55,0,0)),('right',App.Vector(20.05,6
   report['floor_pockets'][side+str(i)]=gap
  App.closeDocument(d0.Name);App.closeDocument(d1.Name)
 # Check the full width of the fixed sensor exit and the old straight wall.
-exit_slot=box(93.45,22.3,1.5,6.6,3.7,4.6)
-old_slot=box(106.2,22.95,1.5,3.45,1.8,4.6)
+exit_slot=box(93.45,16.3,1.5,6.6,3.7,4.6)
+old_slot=box(106.2,16.95,1.5,3.45,1.8,4.6)
 assert exit_slot.common(p['right_tray']).Volume<.001,'sensor FFC blocked'
 assert old_slot.cut(p['right_tray']).Volume<.001,'unused FFC slit still open'
 report['sensor_FFC']={'open_width_mm':6.6,'closed_legacy_width_mm':3.45}
@@ -78,7 +78,7 @@ assert plate.BoundBox.ZMin >= 6.1 - 1e-6
 assert clear.common(plate).Volume < 1e-6
 leads = wire.common(box(1.15,0,6.1,160,100,30))
 assert leads.Volume > 100 and leads.cut(clear).Volume < 1e-6
-roof = clear.common(box(1.15,50,8.5,45,25,.85)).translated(App.Vector(0,0,.85))
+roof = clear.common(box(1.15,44,8.5,45,31,.85)).translated(App.Vector(0,0,.85))
 assert roof.Volume > 90 and roof.cut(plate).Volume < 1e-6, roof.cut(plate).BoundBox
 # Check the upper access using the complete XY footprint of the vertical
 # runs and the bay. Include the free ends, independently of plate lift.
@@ -91,14 +91,14 @@ access = access.fuse(box(-5,67.95,6.1,6.15,1.75,20))
 assert wire.cut(access).Volume < 1e-6, wire.cut(access).BoundBox
 assert access.common(tray).Volume < 1e-6, access.common(tray).BoundBox
 # The VBUS jacket passes above the outer portion of the GND termination.
-gnd = box(41.5,69.63,6.1,3.15,1.70,1.75)
-vbus = box(41.5,72.17,6.1,3.15,1.70,2.95)
+gnd = box(41.5,63.63,6.1,3.15,1.70,1.75)
+vbus = box(41.5,66.17,6.1,3.15,1.70,2.95)
 joints = Part.makeCompound([gnd,vbus])
 assert joints.cut(clear).Volume < 1e-6 and joints.common(tray).Volume < 1e-6
 assert wires[1].distToShape(gnd)[0] >= .199
-assert plate.common(box(45.95,62.5,6.1,14.2,14,8)).Volume < 1e-6
-assert plate.common(box(41,80.06,6,6,2,7)).Volume < 1e-6
-assert tray.common(box(41,80.06,0,6,2,6)).Volume < 1e-6
+assert plate.common(box(45.95,56.5,6.1,14.2,14,8)).Volume < 1e-6
+assert plate.common(box(41,74.06,6,6,2,7)).Volume < 1e-6
+assert tray.common(box(41,74.06,0,6,2,6)).Volume < 1e-6
 report['vertical_service'] = dict(
  wire_OD_mm=1, groove_width_mm=1.6, groove_height_mm=3.25, roof_min_mm=.85,
  joint_height_mm=dict(GND=1.75,VBUS=2.95), joint_footprint_mm=[3.15,1.70],

@@ -54,15 +54,25 @@ chassis.update({n: refs[n] for n in ('left_PCB_reference', 'right_PCB_reference'
 # drawing tolerance and the listed cable protrusion. Extra X is a design allowance.
 lo, hi = (-1.75, -6.25, -2.75), (1.75, 6.25, 2.75)
 report['FFSD_gauge_mm'] = [3.5, 12.5, 5.5]
-for side, throat_x, throat_y, pcb_x in (
-        ('left', -12., 42.9, -33.85), ('right', 16.6, 44.5, 34.25)):
+for side, throat_x, throat_y, pcb_x, pcb_y in (
+        ('left', -12., 42.9, -33.85, 44.5), ('right', 16.6, 38.5, 34.25, 38.5)):
     sweep(side + '_through_tray', lo, hi,
           (throat_x, throat_y, -5), (throat_x, throat_y, 19), chassis)
-    if throat_y != 44.5:
+    if throat_y != pcb_y:
         sweep(side + '_align_row', lo, hi,
-              (throat_x, throat_y, 19), (throat_x, 44.5, 19), chassis)
-    sweep(side + '_above_board', lo, hi, (throat_x, 44.5, 19), (pcb_x, 44.5, 19), chassis)
-    sweep(side + '_lower_to_header', lo, hi, (pcb_x, 44.5, 19), (pcb_x, 44.5, 10.66), chassis)
+              (throat_x, throat_y, 19), (throat_x, pcb_y, 19), chassis)
+    sweep(side + '_above_board', lo, hi, (throat_x, pcb_y, 19), (pcb_x, pcb_y, 19), chassis)
+    sweep(side + '_lower_to_header', lo, hi, (pcb_x, pcb_y, 19), (pcb_x, pcb_y, 10.66), chassis)
+
+# Check the SW70 nylon lobe and underside solder land as separate gauges.
+# The sweep catches upper lips that would trap an already-soldered PCB.
+layout = json.loads((out / 'validation.json').read_text())
+sx, sy = layout['c_design']['sw70_socket_relief']['center_xy_mm']
+for tag, lo, hi in (
+        ('SW70_socket_lobe', (-7.31, -6.0, 2.50), (2.30, -1.35, 4.50)),
+        ('SW70_pad_1', (-9.975, -5.45, 2.50), (-6.975, -1.95, 4.50))):
+    sweep(tag, lo, hi, (sx, sy, 12), (sx, sy, 0),
+          {'right_tray': parts['right_tray']})
 
 if args.previous_cad:
     previous = App.openDocument(str(args.previous_cad))
@@ -114,9 +124,9 @@ report['minimum_entry_floor_mm'] = .4
 report['loom_roof_thickness_over_ribbon_mm'] = .45
 # Require continuous material both at the saddle end and at the joint to
 # the battery floor. Also check that the full wire opening remains clear.
-reinforced_wall = box((-1., 35.71, 1.35), (1., 38.2, 14.8)).fuse(
+reinforced_wall = box((-1., 35.71, 3.25), (1., 38.2, 14.8)).fuse(
     box((-1., 35.6, 6.98), (1., 38.2, 14.8)))
-wall_foot = box((.75, 35.71, 1.35), (3.35, 38.2, 4.5))
+wall_foot = box((.75, 35.71, 3.25), (3.35, 38.2, 4.5))
 front_saddle = box((-1.15, 30.4, 4.5), (9., 35.6, 14.8))
 assert reinforced_wall.cut(parts['right_tray']).Volume < .001
 assert wall_foot.cut(parts['right_tray']).Volume < .001

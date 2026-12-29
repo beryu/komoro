@@ -32,4 +32,4 @@ CADではスイッチの公称2 mmの操作範囲、4部品とスイッチの差
 
 ## 再生成
 
-リポジトリのルートで、出力先を環境変数 POWER_FIT_OUTPUT に設定し、FreeCAD Pythonで [build.py](build.py)、続いてBlender Pythonで [render.py](render.py) を実行する。先に現行C案の組立CADを生成する。改良前の形状との比較も行う場合は、旧組立CADのパスを POWER_FIT_BASELINE に指定する。比較記録にはPR #91の組立CADを使用した。
+リポジトリのルートで、出力先を環境変数 POWER_FIT_OUTPUT に設定し、FreeCAD Pythonで [build.py](build.py)、続いてBlender Pythonで [render.py](render.py) を実行する。先に現行C案の組立CADを生成する。押さえを追加する前後の同じ基板配置を比較する場合は、変更前の組立CADのパスを POWER_FIT_BASELINE に指定する。

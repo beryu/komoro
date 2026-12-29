@@ -1,6 +1,6 @@
 {
-  "CAD_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
-  "checker_sha256": "64c4700b7fb46a1d210e22f4a579a8a712ffabedd24767147a5cb0e1876b6960",
+  "CAD_sha256": "96f61aef34dfbf11acaa99afa770df462a0da0764fe3a2320b657107a93a6228",
+  "checker_sha256": "f4c9db5cef7b630dcd98e8118f72d350c7b5cc18343cd4158a8f2dbbf22cc8a3",
   "solids": {
     "left_tray": {
       "valid_closed_single_solid": true,
@@ -310,15 +310,15 @@
     "AAA_cell_reference": 5.099999999999994,
     "AAA_holder_assumed": 1.8499999999999943,
     "AAA_contact_keepout_assumed": 3.6499999999999915,
-    "Hinge_hardware_front": 53.081591240473145,
+    "Hinge_hardware_front": 47.88638721552216,
     "Hinge_hardware_rear": 7.847739824384529,
     "Closure_magnets_right": 6.870549504616329,
     "Trackball_visual_only": 46.87397037007208,
-    "PowerFit_U1": 31.20034958199129,
+    "PowerFit_U1": 28.21526439872707,
     "PowerFit_F1": 5.0632413717400215,
     "PowerFit_D1": 9.909140301362145,
     "PowerFit_SW1": 0.5499999999999989,
-    "PowerFit_J1": 38.27914326324513
+    "PowerFit_J1": 34.30292340814382
   },
   "wire_surface_gap_mm": 0.45000000000000107,
   "minimum_moving_gap_mm": 0.47999999999998977,
@@ -336,7 +336,7 @@
       1.7
     ],
     "VBUS_to_GND_joint_mm": 0.20000000000000107,
-    "wire_clearance_mm": 0.29999999999997584,
+    "wire_clearance_mm": 0.2999999999999899,
     "tray_clearance_mm": 0.44999999999998863,
     "joint_clearance_mm": 0.20000000000000284,
     "method": "Open from above in the tray and below in the plate, with a continuous roof over the entire groove."

@@ -47,7 +47,7 @@ report = dict(
 zmax = top + lib["TOP_THICKNESS"] + 0.3
 centres = {}
 latch = base["latch_parts"]()
-for side, shift in [("left", V(-148.55, 0, 0)), ("right", V(20.05, 6, 0))]:
+for side, shift in [("left", V(-148.55, 0, 0)), ("right", V(20.05, 0, 0))]:
     data = lib["_board_data"](design["ROOT"] / "pcb" / lib["PCB_FILENAMES"][side])
     tray, plate, pcb = (
         parts[side + "_tray"],

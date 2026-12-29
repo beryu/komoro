@@ -1,15 +1,7 @@
 {
-  "source_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
-  "unchanged_print_parts_mm3": {
-    "left_tray": 0.0,
-    "left_plate": 0.0,
-    "right_plate": 0.0,
-    "latch_cap": 0.0,
-    "latch_slider": 0.0,
-    "right_cable_cover": 0.0,
-    "trackball_cover": 0.0
-  },
-  "baseline_sha256": "8b9ee54344e43aeea02cb22a807a8c358673ed77aedecdcce1b468e290be78ce",
+  "source_sha256": "96f61aef34dfbf11acaa99afa770df462a0da0764fe3a2320b657107a93a6228",
+  "unchanged_print_parts_mm3": {},
+  "baseline_sha256": null,
   "body_overlaps_mm3": {},
   "wire_checks": {
     "J1_to_XIAO_5V": {
@@ -25,13 +17,13 @@
       "bounds_mm": {}
     },
     "XIAO_GND": {
-      "length_mm": 88.78,
+      "length_mm": 94.78,
       "minimum_centerline_radius_mm": 1.65,
       "overlaps_mm3": {},
       "bounds_mm": {}
     },
     "XIAO_5V": {
-      "length_mm": 89.24,
+      "length_mm": 95.24,
       "minimum_centerline_radius_mm": 1.65,
       "overlaps_mm3": {},
       "bounds_mm": {}

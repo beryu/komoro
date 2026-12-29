@@ -13,7 +13,7 @@ folded = base["folded"]
 doc = App.openDocument(str(out / "folding-unibody-rev-a.FCStd"))
 split = App.openDocument(str(here.parents[1] / "FreeCAD/generated/fixed19/Komoro-Fixed19.FCStd"))
 V = App.Vector
-offset = V(20.05, 6, 0)
+offset = V(20.05, 0, 0)
 ball = doc.Reference_Trackball_visual_only.Shape
 cover = doc.Print_trackball_cover.Shape
 tray = doc.Print_right_tray.Shape
@@ -130,7 +130,7 @@ shapes.update({o.Name[18:]:o.Shape for o in doc.Objects if o.Name.startswith("Re
 assert len(shapes)==12, list(shapes)
 audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
 report['cover_mounts'] = audit['check_mounts'](
-    shapes, split.Cover.Shape.translated(offset), sensor_clearance.translated(anchor),
+    shapes, split.Cover.Shape.translated(offset), sensor_clearance.translated(anchor), y_delta=-6,
 )
 for name, actual in shapes.items():
     expected = split.getObject(name).Shape.translated(offset)

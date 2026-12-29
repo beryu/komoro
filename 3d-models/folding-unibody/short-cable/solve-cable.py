@@ -1,10 +1,18 @@
 from pathlib import Path
-import numpy as np, math,json
+import numpy as np, math,json,runpy
 HERE=Path(__file__).resolve().parent
-from scipy.optimize import minimize
-P1=np.array([0.,2.4]); Tf=np.array([1.,0.]);beta=math.acos(1-1.8/6)
-EXTRA=1.8+6*(beta-math.sin(beta))
-L=101.6-6.1-12.325-(10.425+math.pi*3+4.1+16.3)-EXTRA
+from scipy.optimize import minimize,brentq
+P1=np.array([0.,2.4]); Tf=np.array([1.,0.])
+cable=runpy.run_path(str(HERE/'cable.py'))
+crest=cable['RIGHT_CREST']
+beta=math.acos(1-(crest-cable['TERMINAL_Z'])/6)
+fixed_length=10.425+math.pi*3+(crest-8.4)+6*(beta-math.sin(beta))
+nominal=101.6-6.1-12.325-fixed_length
+fractions=np.linspace(0,1,2401)
+offsets=np.array([cable['lateral_offset'](t) for t in fractions])
+span=brentq(lambda size: np.hypot(size*np.diff(fractions),np.diff(offsets)).sum()-nominal,
+            nominal-6,nominal)
+L=span-cable['LOW_RUN']
 T=np.linspace(0,1,121)[:,None]
 def cubic(p):
  a,b,c,d=p;t=T
@@ -48,7 +56,7 @@ if __name__=='__main__':
  seed=None
  # Continuation selects the simple loop branch, avoiding a folded-back
  # stationary point of the cubic. Every final pose is independently checked.
- for initial_length in (40.35095,40.4,40.45,40.5,40.55,40.6,target):
+ for initial_length in np.linspace(40.35095,target,5):
   L=initial_length
   err,res,q,l,k=setup(0,seed)
   assert err<.001,('initial path',initial_length,err)

@@ -78,7 +78,7 @@ add('Chassis', 'FFSD', original('Cable_ribbon_open'), 'a6a0bb')
 add('Chassis', 'Trackball_sensor', original('Reference_Fixed19_SensorPCB'), '407563')
 add('Chassis', 'Trackball', original('Reference_Trackball_visual_only'), '354959')
 add('Recipient', 'XIAO_nRF52840_Plus', original('Reference_right_XIAO_reference'), '253532')
-for pad, y, z in (('GND', 70.48, 7.1), ('5V', 73.02, 8.55)):
+for pad, y, z in (('GND', 64.48, 7.1), ('5V', 67.02, 8.55)):
     add('Recipient', f'XIAO_{pad}_joint_reference',
         cylinder(.51, 1, (43, y, z), (1, 0, 0)), GOLD)
 

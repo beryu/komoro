@@ -12,12 +12,12 @@
   "right_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "c1bd978b68ed37fe5c27015892f92aa873a8eab40bad99a4b46da1c2f3d9f247"
+    "sha256": "36ec1bee1e76d42be4e273d798da995989fdbd0005766186e0ad93e8ef1215a2"
   },
   "right_plate": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "544192d88de752343f18e428f72b41197cbfb4e9058d72596a0b38f5ba30417c"
+    "sha256": "33e5d591d4dbb0dadb372160d09f2f2193e1fe4faceed2b60f1d7a156d91c8ef"
   },
   "power_lid": {
     "valid_closed_single_solid": true,
@@ -27,7 +27,7 @@
   "battery_cap": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "32a8d5cf783557d960796c30a0a1b5f267a36012e5635d9dfa06bd5511560b87"
+    "sha256": "9443f33968623fafab85dc01ab0e0fce8be7ddd91079a2addc3d930b2ec7182d"
   },
   "latch_cap": {
     "valid_closed_single_solid": true,
@@ -52,6 +52,6 @@
   "trackball_cover": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "bac7ea720e199c96dbdf4100e1dd13077548f859fa9518f42e1cb8284a4e6ad8"
+    "sha256": "4c435a171a763ccfce4ec87d712ca4c450b53f16f81fe1b15e82cfb8207bb37f"
   }
 }

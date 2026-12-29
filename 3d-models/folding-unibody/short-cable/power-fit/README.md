@@ -33,7 +33,7 @@ U1は10×7.5 mmの基板、F1はMF-R050の上限、D1はφ2.6×3.5 mm、SW1はSS
 
 ## 再生成
 
-改良前の比較画像を再生成する場合は、PR #91の組立CADを取り出し、環境変数 POWER_FIT_SOURCE にその絶対パスを設定する。リポジトリ直下からFreeCADとBlenderで実行する。
+改良前の比較画像を再生成する場合は、当時の版のスクリプトを使い、PR #91の組立CADを環境変数 POWER_FIT_SOURCE で指定する。リポジトリ直下からFreeCADとBlenderで実行する。
 
 ```sh
 export POWER_FIT_OUTPUT="$(mktemp -d)"

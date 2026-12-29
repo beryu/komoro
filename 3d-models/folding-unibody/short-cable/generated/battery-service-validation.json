@@ -1,5 +1,5 @@
 {
-  "CAD_sha256": "50319fe77fbf8350c1bab22fcc80d1cbbea81bed449a8a93b86da0913441d618",
+  "CAD_sha256": "96f61aef34dfbf11acaa99afa770df462a0da0764fe3a2320b657107a93a6228",
   "scope": "Snap hooks released; assumed trimmed holder, fixed ribbon and nominal power wires; physical snap force unverified",
   "lift_overlap_mm3": {
     "0": 0.0,

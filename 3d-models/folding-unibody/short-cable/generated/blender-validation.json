@@ -3,31 +3,31 @@
   "units": "metres, displayed as millimetres",
   "source_sha256": {
     "../export-blender.py": "2552b496a01efb8befc58af0ce0c981541109ec910bcbb31ab6a278500b76e18",
-    "generated/preview-mesh.json": "3ca312fae8ac534b69f3e0cda0f6068ed676446a6405f272626112d7e1d3e4ef",
-    "generated/validation.json": "efaa0149f38dde1061b1a27e464e001b0a5055856d92ca4b67278ef64c9d1ee9",
+    "generated/preview-mesh.json": "3f09ddd91958efb706fc81d0ed85f36fa776edf833b296dcaa5666ae831f2a3c",
+    "generated/validation.json": "4b5ec7190e0bd8eedc5d0bb57c338f838423951b22fa337204a466ff3532ca3d",
     "generated/left_tray.stl": "f951fc83ceccd123c37521959fc5e32900dcd8771d39c0fd892a4a8f539494a0",
     "generated/left_plate.stl": "dfd567a2c5d96c4c926a195fa26ef8591143d8194562c12704a806dd861336b2",
-    "generated/right_tray.stl": "05c1891d8efda7c961845f57247189ce10d35919a601fe92c69d856901820ab7",
-    "generated/right_plate.stl": "bbd7f4e6e939b32abb2b2b4755573ce68ea88234220730b7c2d9886d4da380d3",
+    "generated/right_tray.stl": "82b7b11e63b0af35e22d6b75356fe5212e901bb33058c7b266966da10cf93fc5",
+    "generated/right_plate.stl": "b32d679b500fee261d2c49cb17c50c279e6270ac239e5b9ad741d069cfc68c22",
     "generated/power_lid.stl": "0b0afd284e1683871e467c92ffb6ff98a81504a1590fd8c465bfc750c4af4bd3",
-    "generated/battery_cap.stl": "fb6bc8225c0a4a1ae5c91cc9ca7c0f4c914034715034d8a0149cf418e412fedb",
+    "generated/battery_cap.stl": "12bb1f83123b916371c577a2de18f619beb1a732b5551e5e0f103dd91acc4dab",
     "generated/latch_cap.stl": "7871a78d57d8771e1550316e43e09e54092057af3ed720c3dea2a34ba8f7edd6",
     "generated/latch_slider.stl": "9ca878150235f13f9c8102f248fe7579965060a8dba0be30245fe9a06539d3a4",
     "generated/right_cable_cover.stl": "5e02d5b60f432f10b1f6cb80a6446eafa7e67281477f801276d6e6fadb5ffcc8",
     "generated/power_rear_lid.stl": "2efc385daf693ecf118983f148c522df00cad4e054e5da1945a896635e1272c7",
-    "generated/trackball_cover.stl": "5051915817bc8bac1f000837d827d20fcb46fb9ddd9be146fb102d7a0b049475"
+    "generated/trackball_cover.stl": "724a6015c720fe8ca1ab50d36aad358bec20f24e06ebab1f410774a35c62874f"
   },
   "scenes": {
     "01_Open": {
       "mesh_objects": 85,
       "mesh_dimensions_mm": [
         301.2000024318695,
-        90.19980067387223,
+        86.43459621816874,
         22.699499735608697
       ],
       "CAD_BRep_bounds_mm": [
         301.20000000000005,
-        90.19981000289897,
+        86.43460467048945,
         22.699520804972213
       ],
       "within_CAD_BRep_bounds": true
@@ -36,12 +36,12 @@
       "mesh_objects": 85,
       "mesh_dimensions_mm": [
         166.60000197589397,
-        90.19980067387223,
+        86.43459621816874,
         38.2000005338341
       ],
       "CAD_BRep_bounds_mm": [
         166.60000000000002,
-        90.19999867784949,
+        86.43460599263996,
         38.200000000000024
       ],
       "within_CAD_BRep_bounds": true
