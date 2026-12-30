@@ -37,31 +37,7 @@
         4.1
       ],
       [
-        0.5,
-        3.269
-      ],
-      [
-        1.0,
-        2.437
-      ],
-      [
-        2.5,
-        -0.056
-      ],
-      [
-        3.0,
-        -0.888
-      ],
-      [
         4.0,
-        -2.55
-      ],
-      [
-        6.5,
-        -2.55
-      ],
-      [
-        7.0,
         -4.5
       ],
       [
@@ -227,94 +203,23 @@
     ]
   },
   "keyboard_fit": {
-    "Split": {
-      "right_pcb_top_z_mm": 6.1,
-      "xiao_usb_c_mouth_xyz_mm": [
-        14.1,
-        71.7,
-        9.1
-      ],
-      "tray_and_power_case_bottom_z_mm": 0.0,
-      "desk_z_mm": 0.0,
-      "matched_reference_feet_effective_height_mm": 0.0,
-      "keyboard_lowest_rigid_z_mm": 0.0,
-      "xiao_port_and_plug_axis_from_desk_mm": 9.1,
-      "port_axis_height_difference_mm": 0.0,
-      "housing_to_keyboard_mm": 0.65,
-      "plug_moulding_to_keyboard_mm": 0.4,
-      "unplug_offsets_mm": [
-        0.5,
-        2,
-        4,
-        8,
-        12
-      ]
-    },
-    "Folding": {
-      "right_pcb_top_z_mm": 6.1,
-      "xiao_usb_c_mouth_xyz_mm": [
-        34.15,
-        71.7,
-        9.1
-      ],
-      "tray_and_power_case_bottom_z_mm": 0.0,
-      "desk_z_mm": -2.0,
-      "matched_reference_feet_effective_height_mm": 2.0,
-      "keyboard_lowest_rigid_z_mm": -1.5,
-      "xiao_port_and_plug_axis_from_desk_mm": 11.1,
-      "port_axis_height_difference_mm": 0.0,
-      "housing_to_keyboard_mm": 0.65,
-      "plug_moulding_to_keyboard_mm": 0.4,
-      "unplug_offsets_mm": [
-        0.5,
-        2,
-        4,
-        8,
-        12
-      ],
-      "folded_angles_checked_deg": [
-        0,
-        5,
-        10,
-        15,
-        20,
-        25,
-        30,
-        35,
-        40,
-        45,
-        50,
-        55,
-        60,
-        65,
-        70,
-        75,
-        80,
-        85,
-        90,
-        95,
-        100,
-        105,
-        110,
-        115,
-        120,
-        125,
-        130,
-        135,
-        140,
-        145,
-        150,
-        155,
-        160,
-        165,
-        170,
-        175,
-        176,
-        177,
-        178,
-        179,
-        180
-      ]
-    }
+    "right_pcb_top_z_mm": 6.1,
+    "xiao_usb_c_mouth_xyz_mm": [
+      14.1,
+      71.7,
+      9.1
+    ],
+    "tray_and_power_case_bottom_z_mm": 0.0,
+    "xiao_port_and_plug_axis_from_desk_mm": 9.1,
+    "port_axis_height_difference_mm": 0.0,
+    "housing_to_keyboard_mm": 0.65,
+    "plug_moulding_to_keyboard_mm": 0.4,
+    "unplug_offsets_mm": [
+      0.5,
+      2,
+      4,
+      8,
+      12
+    ]
   }
 }

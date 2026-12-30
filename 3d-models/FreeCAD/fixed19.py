@@ -14,7 +14,6 @@ R = 9.525
 az = 5.25
 ar = math.sqrt((R + 2) ** 2 - (h - az) ** 2)
 split = 6.15
-tilt = 22
 rim_top = 19.0
 throat = 7.15
 clear_radius = 9.99
@@ -39,13 +38,6 @@ def rnd(x, y, z, a, b, c, r):
 
 def rot(p, ang):
     p.rotate(V(), Z, ang)
-    return p
-
-
-def sensor(x, y, z, a, b, c):
-    p = box(x, y, z, a, b, c)
-    p.rotate(V(), Y, tilt)
-    p.translate(origin)
     return p
 
 
@@ -289,7 +281,7 @@ def verify_capture(tray, cover, out, travel):
     )
 
 
-def soften_edges(shape, sloped=False):
+def soften_edges(shape):
     # Local points on the middle of exposed edges, independent of edge numbering.
     # Round the crest and the ends separately from the load-bearing throat.
     groups = [
@@ -322,11 +314,6 @@ def soften_edges(shape, sloped=False):
                 (-9.0693, 4.189, 11.25),
             ],
         ),
-        # Shoulder over the sensor, then the exposed screw tabs and left rim.
-        *([] if sloped else [
-            (0.60, [(18.9, 1.6, 11.75)]),
-            (0.35, [(24.5, 1.15, 7.35)]),
-        ]),
         (0.13, [(-12.5768, 8.8958, 7.35), (-12.5768, -8.8958, 7.35)]),
         (0.14, [(-11.85, 0, 8.85)]),
         (0.16, [(-8.7825, -5.611, 11.35), (-8.7825, 5.611, 11.35)]),
@@ -395,9 +382,11 @@ def reinforce_split(tray):
     return tray.removeSplitter()
 
 
-def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
-                legacy_sensor=True, shoulder_height=11.75, slope_offset=0.0):
-    """Apply the common mount in the frame of the ball's XY projection."""
+def fixed_mount(tray):
+    """Build the fixed mount in the frame of the ball's XY projection."""
+    insert_recess = 0.50
+    cover_relief = 0.20
+    shoulder_height = cover_shoulder_height
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
     tray = tray.cut(box(11.9, 11.3, 1.5, 18.5, 15, 6.5))
@@ -497,41 +486,19 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
         holders.append(rot(holder.copy(), a))
         fasteners.append(rot(fastener.copy(), a))
         bearing.append(rot(race.copy(), a))
-    # The lens end is toward -Y, connector toward +Y. Keep narrow grooves
-    # only at the two PCB edges. Relief in between accepts both packages.
-    y0, y1 = -4.65, 8.75
-    channel = sensor(11.2, y0 - 0.22, -3.27, 17.25, y1 + 0.22, 3.27)
-    edge = sensor(13.7, y0 - 0.22, -3.9, 15.1, y1 + 0.22, 3.9)
-    window = sensor(6, -3.8, -2.7, 12, 3.8, 2.7)
-    cable = box(11.0, 7.9, 2.0, 18.0, 11.4, 9.95)
-    if legacy_sensor:
-        # Vertical insertion: sweep the leftmost corners upward in the tray
-        # and the rightmost corners downward in the lid, retaining the inclined seats.
-        angle = math.radians(tilt)
-        for r0, r1, half in [(11.2, 17.25, 3.27), (13.7, 15.1, 3.9)]:
-            dx = r0 * math.cos(angle) - half * math.sin(angle)
-            dz = h - r0 * math.sin(angle) - half * math.cos(angle)
-            ux = r1 * math.cos(angle) + half * math.sin(angle)
-            uz = h - r1 * math.sin(angle) + half * math.cos(angle)
-            tray = tray.cut(box(dx, y0 - 0.22, dz, dx + 1.4, y1 + 0.22, split + 0.1))
-            cover = cover.cut(box(ux - 1.4, y0 - 0.22, split - 0.1, ux, y1 + 0.22, uz))
-        for p in [channel, edge, window, cable]:
-            tray = tray.cut(p)
-            cover = cover.cut(p)
-    if sloped:
-        # Plane across the full right shoulder, down to a rounded outer lip.
-        # Clip before drilling so the screw retains a horizontal bearing face.
-        slope_start = 18.9 - (shoulder_height - 11.75) * 5.6 / 3.8 + slope_offset
-        keeper_limit = min(16, slope_start - 1.8)
-        profile = [V(x, -12, z) for x, z in [
-            (-20, -1), (24.5, -1), (24.5, 7.95), (slope_start, shoulder_height),
-            (keeper_limit, shoulder_height), (keeper_limit, 22), (-20, 22), (-20, -1)]]
-        limit = Part.Face(Part.makePolygon(profile)).extrude(V(0, 26, 0))
-        for point, radius in [(profile[3], 1.6), (profile[2], .6)]:
-            edge, = [e for e in limit.Edges if e.BoundBox.YLength > 25
-                     and e.distToShape(Part.Vertex(point))[0] < 1e-6]
-            limit = limit.makeFillet(radius, [edge])
-        cover = cover.common(limit).removeSplitter()
+    # Plane across the full right shoulder, down to a rounded outer lip.
+    # Clip before drilling so the screw retains a horizontal bearing face.
+    slope_start = 18.9 - (shoulder_height - 11.75) * 5.6 / 3.8 + 0.75
+    keeper_limit = min(16, slope_start - 1.8)
+    profile = [V(x, -12, z) for x, z in [
+        (-20, -1), (24.5, -1), (24.5, 7.95), (slope_start, shoulder_height),
+        (keeper_limit, shoulder_height), (keeper_limit, 22), (-20, 22), (-20, -1)]]
+    limit = Part.Face(Part.makePolygon(profile)).extrude(V(0, 26, 0))
+    for point, radius in [(profile[3], 1.6), (profile[2], .6)]:
+        edge, = [e for e in limit.Edges if e.BoundBox.YLength > 25
+                 and e.distToShape(Part.Vertex(point))[0] < 1e-6]
+        limit = limit.makeFillet(radius, [edge])
+    cover = cover.common(limit).removeSplitter()
     # Same FX-0235EB low-profile M2 screw at all three cover seats.
     screws = []
     seat = split + 1.20
@@ -555,32 +522,22 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
             )
         )
         cover = cover.cut(cyl(x, y, 1.15, 5, 22)).cut(cyl(x, y, 2.2, seat, 22))
-        # Leave the right counterbore enclosed on the sloping split cover.
-        # Keep the folding cover open for its original low profile.
         if x < 0:
             outer = cyl(x, y, 3.10, seat, 14).cut(cyl(0, 0, 11.65, 6, 15))
             cover = cover.cut(outer)
-        elif not sloped:
-            cover = cover.cut(box(18.90, -10, seat, 26, 12, 14))
         head = cyl(x, y, 2, seat, head_top)
         for ang in (0, 90):
             recess = box(-1.05, -0.20, head_top - 0.16, 1.05, 0.20, head_top + 0.1)
             head = head.cut(shift(rot(recess, ang), V(x, y, 0)))
         screws.append(head.fuse(cyl(x, y, 1, tip, seat)))
     tray = tray.removeSplitter()
-    cover = soften_edges(cover.removeSplitter(), sloped)
-    if cover_relief:
-        # Keep the outer seating land and the full head bearing diameter.
-        for x, y in holes:
-            cover = cover.cut(cyl(x, y, relief_r, split - 0.1, split + cover_relief))
-        cover = cover.removeSplitter()
+    cover = soften_edges(cover.removeSplitter())
+    # Keep the outer seating land and the full head bearing diameter.
+    for x, y in holes:
+        cover = cover.cut(cyl(x, y, relief_r, split - 0.1, split + cover_relief))
+    cover = cover.removeSplitter()
     cover.check(True)
     ball = Part.makeSphere(R, origin)
-    board = sensor(14, y0, -3.7, 14.8, y1, 3.7)
-    lens = sensor(11.5, y0 + 0.35, -3.05, 14, 4.15, 3.05)
-    socket = sensor(11.95, 4.5, -2.95, 14, 8.65, 2.95)
-    chip = sensor(14.8, -3.8, -2.95, 16.95, 3.6, 2.95)
-    sensorpack = Part.makeCompound([board, lens, socket, chip])
     races = Part.makeCompound(bearing)
     shafts = Part.makeCompound(fasteners)
     carriers = Part.makeCompound(holders)
@@ -591,27 +548,18 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
         "Bearings": races,
         "BearingScrews": shafts,
         "Holders": carriers,
-        "SensorPCB": board,
-        "Lens": lens,
-        "Connector": socket,
-        "Chip": chip,
         "Screws": Part.makeCompound(screws),
         "Inserts": Part.makeCompound(inserts),
     }
     return parts, (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
-                   insert_r, relief_r, insert_top, pilot_floor, slot, channel, edge,
-                   window, cable, sensorpack, bearing)
+                   insert_r, relief_r, insert_top, pilot_floor, slot, bearing)
 
 
 def configured_fixed_mount(tray):
-    """Apply the same cover and sensor seat to either right tray in ball coordinates."""
-    parts, hardware = fixed_mount(
-        tray, insert_recess=0.50, cover_relief=0.20, sloped=True,
-        legacy_sensor=False, shoulder_height=cover_shoulder_height, slope_offset=0.75,
-    )
+    """Fit the optical assembly and reinforced cover to the right tray."""
+    parts, hardware = fixed_mount(tray)
     fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window = split_sensor_fit()
     parts["Tray"] = reinforce_split(parts["Tray"]).cut(tray_cut).removeSplitter()
-    del parts["Chip"]
     parts.update(fitted_sensor)
     crest = split_keeper_crest()
     common_cover = parts["Cover"].fuse(crest).cut(cover_cut).removeSplitter()
@@ -643,8 +591,7 @@ def build(src, out, right_tray_stl):
     out.mkdir(exist_ok=True)
     parts, hardware, fit = configured_fixed_mount(tray)
     (holder, fastener, race, holes, boss_radius, seat, tip, pilot_r,
-     insert_r, relief_r, insert_top, pilot_floor, slot, _channel, _edge,
-     _window, cable, _sensorpack, bearing) = hardware
+     insert_r, relief_r, insert_top, pilot_floor, slot, bearing) = hardware
     fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window, common_cover, unstopped_cover, guides = fit
     sensorpack = Part.makeCompound(list(fitted_sensor.values()))
     parts.update(TopPlate=plate, KeyboardPCB=pcb)
@@ -764,7 +711,7 @@ def build(src, out, right_tray_stl):
         module=sensorpack,
         plate=plate,
         pcb=pcb,
-        cable=cable,
+        cable=box(11.0, 7.9, 2.0, 18.0, 11.4, 9.95),
         sensor_groove=tray_cut.common(box(-20, -20, 0, 30, 20, split)),
         bearing_pockets=Part.makeCompound(
             [rot(slot.copy(), a) for a in (60, 180, 300)]

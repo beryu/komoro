@@ -1,4 +1,4 @@
-"""Render the direct-dock enclosure and the three keyboard arrangements."""
+"""Render the direct-dock enclosure and the split keyboard assembly."""
 import json
 import os
 from pathlib import Path
@@ -47,8 +47,8 @@ palette = {
     "Boost":material("Boost module",(.065,.38,.22)), "Diode":dark,
     "PlugBody":dark, "PlugTip":metal, "PlugTail":dark, "Switch":dark, "Actuator":metal,
     "LeftBase":shell, "RightBase":shell, "LeftTop":cover, "RightTop":cover,
-    "Keys":keys, "LeftKeys":keys, "FrontLid":cover, "RearLid":cover, "PowerCover":cover,
-    "BallCover":cover, "Ball":material("Ball",(.57,.65,.72),.58), "CableCover":shell, "KeyboardFeet":dark, "PowerFeet":dark,
+    "Keys":keys, "LeftKeys":keys,
+    "BallCover":cover, "Ball":material("Ball",(.57,.65,.72),.58),
 }
 
 
@@ -118,23 +118,13 @@ for obj in parts.values():
     obj.location = (0,0,0)
 parts["Cell"].location.z = 11
 shot("battery-access",(49,9,9),(24,-107,174),128,(1400,900))
-views = json.loads((VIEW/"scenes.json").read_text())
-for variant, setup in views.items():
-    floor.location.z = setup["desk_z"] - 0.03
-    for obj in parts.values():
-        obj.location=setup["offset"]
-    keyboard = []
-    for name in setup["names"]:
-        source = variant
-        if variant=="Closed" and name not in ("LeftBase","LeftTop","LeftKeys"):
-            source="Folding"
-        keyboard.append(load(f"{source}-{name}",name))
-    if variant == "Closed":
-        shot("folded",(73,44,12),(79,110,160),225,(1300,890))
-    else:
-        shot(variant.lower(),(-3,44,5),(21,-96,210),344,(1400,850))
-        if variant == "Folding":
-            shot("rear-fit",(69,78,8),(0,-35,245),128,(1400,750))
-            shot("desktop-fit",(65,75,7),(-105,-22,12),105,(1400,700))
-    for obj in keyboard:
-        b.data.objects.remove(obj,do_unlink=True)
+setup = json.loads((VIEW/"scene.json").read_text())
+floor.location.z = setup["desk_z"] - 0.03
+for obj in parts.values():
+    obj.location = setup["offset"]
+for name in setup["names"]:
+    load(f"Split-{name}",name)
+
+shot("split",(-3,44,5),(21,-96,210),344,(1400,850))
+shot("rear-fit",(50,78,8),(0,-35,245),128,(1400,750))
+shot("desktop-fit",(47,75,7),(95,40,17),105,(1400,700))

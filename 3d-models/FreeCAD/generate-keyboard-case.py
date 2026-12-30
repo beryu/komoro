@@ -34,23 +34,12 @@ PCB_THICKNESS = 1.6
 PCB_CLEARANCE = 0.25
 WALL_THICKNESS = 1.8
 
-# The PCB is pressed against the underside of the top plate by a perimeter
-# foam strip. A 1 mm-high rib can therefore reinforce a 1 mm-deep underside
-# cable groove without meeting the PCB. Its path follows the gap between the
-# two rows of Choc sockets nearest the split-cable connector.
-CABLE_RIB_WIDTH = 9.0
-CABLE_RIB_HEIGHT = 1.0
-CABLE_GROOVE_WIDTH = 7.0
-CABLE_GROOVE_DEPTH = 1.0
-CABLE_GROOVE_EDGE_CHAMFER = 0.4
-CABLE_GROOVE_TURN_RADIUS = 2.0
 # The back-side socket outline in the 17 mm Choc footprint extends from
 # local Y=1.35 to 8.25 mm and local X=-7.3 to +2.3 mm in the board file.
 SOCKET_LOCAL_Y_NEAR = 1.35
 SOCKET_LOCAL_Y_FAR = 8.25
 SOCKET_LOCAL_X_MIN = -7.3
 SOCKET_LOCAL_X_MAX = 2.3
-SOCKET_COLUMN_PITCH = 17.0
 
 # The tray wall height beyond the 1.6 mm PCB thickness. The PCB reference is
 # now placed against the plate underside, supported by compressed perimeter
@@ -96,10 +85,6 @@ XIAO_USB_OPENING_HEIGHT = 5.5
 XIAO_USB_OPENING_LENGTH = 24.0
 XIAO_USB_INWARD_OVERLAP = 1.0
 XIAO_USB_CENTER_HEIGHT = 3.0
-# The XIAO PCB raises the receptacle above the module mounting datum. The
-# bottom-tray wall therefore only needs to be opened from this height upward;
-# the taller top-cover cutter remains centred on the connector shell.
-XIAO_USB_BOTTOM_ABOVE_DATUM = 0.9
 # The split PCB sits against the plate. A 6 mm plug body centred 3 mm
 # above it reaches the seam. Leave three 0.2 mm layers below that edge.
 SPLIT_USB_TRAY_RECESS = 0.6
@@ -193,11 +178,9 @@ MOUNT_CENTERS = {
     "left": ((95.5, 41.5), (10.5, 45.5), (134.0, 115.5), (10.5, 115.5)),
     "right": ((79.3, 116.5), (164.3, 190.5), (40.8, 190.5), (164.3, 120.5)),
 }
-SCREW_BOSS_DIAMETER = 4.6  # original geometry shared with folding designs
 SPLIT_BOSS_DIAMETER = 6.4
 SPLIT_MOUNT_SHIFT = 1.9
 MELT_DIAMETER = 5.0
-MELT_DEPTH = 0.30  # intermediate tray used by the folding generator
 SPLIT_INSERT_RECESS = 0.50
 SPLIT_PLATE_RELIEF = 0.20
 SPLIT_HEAD_RECESS = 0.20
@@ -462,94 +445,6 @@ def _local_point(footprint, offset):
     )
 
 
-def _cable_track_face(data, split_header, outer_face, width):
-    """Build a strip centred between adjacent back-side socket rows."""
-    columns = {}
-    for fp in data["footprints"]:
-        if "CHOC_V2_SOCKET_HANDSOLDERING_17mm" not in fp["name"]:
-            continue
-        if fp["layer"] != "B.Cu" or abs(fp["cad_angle"]) > 0.001:
-            raise ValueError("cable track requires unrotated back-side Choc sockets")
-        columns.setdefault(round(fp["cad_x"], 4), []).append(fp["cad_y"])
-
-    # The two magnet rows bound the usable central band. A path closer to the
-    # connector would run into the upper magnets at the short edges.
-    magnet_radius = MAGNET_POCKET_DIAMETER / 2
-    lower_magnets = [y for _, y in LEFT_MAGNET_POCKET_CENTERS if y < 30]
-    upper_magnets = [y for _, y in LEFT_MAGNET_POCKET_CENTERS if y > 30]
-    safe_min = max(lower_magnets) + magnet_radius + width / 2 + 0.5
-    safe_max = min(upper_magnets) - magnet_radius - width / 2 - 0.5
-
-    candidates = []
-    for x, rows in columns.items():
-        rows = sorted(rows, reverse=True)
-        for high, low in zip(rows, rows[1:]):
-            if abs(high - low - SOCKET_COLUMN_PITCH) > 0.05:
-                continue
-            # In CAD Y, the mirrored back-side socket occupies
-            # [row_y - 8.25, row_y - 1.35].
-            near_edge = low - SOCKET_LOCAL_Y_NEAR
-            far_edge = high - SOCKET_LOCAL_Y_FAR
-            center_y = (near_edge + far_edge) / 2
-            if safe_min <= center_y <= safe_max:
-                candidates.append((x, center_y))
-
-    if not candidates:
-        raise ValueError("no magnet-clear socket corridor for the cable track")
-    _, anchor_y = min(
-        candidates,
-        key=lambda item: (abs(item[0] - split_header["cad_x"]),
-                          abs(item[1] - split_header["cad_y"])),
-    )
-    centers = []
-    for x in sorted(columns):
-        options = [y for column_x, y in candidates if column_x == x]
-        if options:
-            y = min(options, key=lambda value: abs(value - anchor_y))
-            if abs(y - anchor_y) <= 7.5:
-                centers.append((x, y))
-    if len(centers) < 3:
-        raise ValueError("too few socket columns to define cable track")
-
-    # Hold each centre within its socket column and change Y only in the
-    # between-column space. Both halves must use the same track when one is
-    # mirrored bottom-to-bottom, so include the socket's X envelope and its
-    # mirrored envelope at every column.
-    x_min = outer_face.BoundBox.XMin - 1.0
-    x_max = outer_face.BoundBox.XMax + 1.0
-    socket_half_span = max(abs(SOCKET_LOCAL_X_MIN), abs(SOCKET_LOCAL_X_MAX))
-    path = [(x_min, centers[0][1])]
-    for x, y in centers:
-        path.extend(((x - socket_half_span, y),
-                     (x + socket_half_span, y)))
-    path.append((x_max, centers[-1][1]))
-    if any(b[0] <= a[0] for a, b in zip(path, path[1:])):
-        raise ValueError("socket columns do not define an increasing cable path")
-    lower = [App.Vector(x, y - width / 2, 0) for x, y in path]
-    upper = [App.Vector(x, y + width / 2, 0) for x, y in reversed(path)]
-    return Part.Face(Part.makePolygon(lower + upper + [lower[0]]))
-
-
-def _chamfer_cable_groove_edges(shape, track):
-    """Cut straight bevels at the cable-contacting groove mouth."""
-    tolerance = 0.005
-    y_min = track.BoundBox.YMin - tolerance
-    y_max = track.BoundBox.YMax + tolerance
-    edges = []
-    for edge in shape.Edges:
-        box = edge.BoundBox
-        if box.YMin < y_min or box.YMax > y_max:
-            continue
-        if abs(box.ZMax) < tolerance:
-            edges.append(edge)
-    if not edges:
-        raise ValueError("could not find the cable groove edges to round")
-    chamfered = shape.makeChamfer(CABLE_GROOVE_EDGE_CHAMFER, edges)
-    if not chamfered.isValid() or len(chamfered.Solids) != 1:
-        raise ValueError("cable groove edge chamfer is not a valid solid")
-    return chamfered
-
-
 def _local_profile_prism(footprint, start_x, end_x, profile):
     """Extrude a local Y/Z connector section along the footprint's X axis."""
     points = []
@@ -573,7 +468,7 @@ def _add_feature(doc, group, name, label, shape, color):
     return obj
 
 
-def _add_dimension_properties(obj, reinforced, insert_recess, cable_track):
+def _add_dimension_properties(obj):
     properties = {
         "BottomThickness": BOTTOM_THICKNESS,
         "TopThickness": TOP_THICKNESS,
@@ -581,12 +476,12 @@ def _add_dimension_properties(obj, reinforced, insert_recess, cable_track):
         "PcbClearance": PCB_CLEARANCE,
         "WallThickness": WALL_THICKNESS,
         "TopPlateGap": TOP_PLATE_GAP,
-        "CableRibWidth": CABLE_RIB_WIDTH if cable_track else 0,
-        "CableRibHeight": CABLE_RIB_HEIGHT if cable_track else 0,
-        "CableGrooveWidth": CABLE_GROOVE_WIDTH if cable_track else 0,
-        "CableGrooveDepth": CABLE_GROOVE_DEPTH if cable_track else 0,
-        "CableGrooveEdgeChamfer": CABLE_GROOVE_EDGE_CHAMFER if cable_track else 0,
-        "CableGrooveTurnRadius": CABLE_GROOVE_TURN_RADIUS if cable_track else 0,
+        "CableRibWidth": 0,
+        "CableRibHeight": 0,
+        "CableGrooveWidth": 0,
+        "CableGrooveDepth": 0,
+        "CableGrooveEdgeChamfer": 0,
+        "CableGrooveTurnRadius": 0,
         "SwitchWindowX": SWITCH_WINDOW_X,
         "SwitchWindowY": SWITCH_WINDOW_Y,
         "XiaoAssemblyHeight": XIAO_ASSEMBLY_HEIGHT,
@@ -594,7 +489,7 @@ def _add_dimension_properties(obj, reinforced, insert_recess, cable_track):
         "XiaoVerticalClearance": XIAO_VERTICAL_CLEARANCE,
         "XiaoUsbOpeningWidth": XIAO_USB_OPENING_WIDTH,
         "XiaoUsbOpeningHeight": XIAO_USB_OPENING_HEIGHT,
-        "XiaoUsbBottomAboveDatum": XIAO_USB_BOTTOM_ABOVE_DATUM,
+        "XiaoUsbBottomAboveDatum": TOP_PLATE_GAP - SPLIT_USB_TRAY_RECESS,
         "XiaoUsbSeatingClearance": XIAO_USB_SEATING_CLEARANCE,
         "XiaoUsbHoodBaseWidth": XIAO_USB_HOOD_BASE_WIDTH,
         "XiaoUsbHoodTopWidth": XIAO_USB_HOOD_TOP_WIDTH,
@@ -618,10 +513,10 @@ def _add_dimension_properties(obj, reinforced, insert_recess, cable_track):
         "TrackballScrewHeadDiameter": TRACKBALL_SCREW_HEAD_DIAMETER,
         "TrackballHeadRecessDepth": TRACKBALL_SCREW_HEAD_RECESS_DEPTH,
         "FfcWallOpeningWidth": FFC_WALL_OPENING_WIDTH,
-        "ScrewBossDiameter": SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER,
-        "MountShift": SPLIT_MOUNT_SHIFT if reinforced else 0,
-        "MeltPocketDiameter": MELT_DIAMETER if reinforced else 0,
-        "MeltPocketDepth": insert_recess if reinforced else 0,
+        "ScrewBossDiameter": SPLIT_BOSS_DIAMETER,
+        "MountShift": SPLIT_MOUNT_SHIFT,
+        "MeltPocketDiameter": MELT_DIAMETER,
+        "MeltPocketDepth": SPLIT_INSERT_RECESS,
         "CaseScrewLength": CASE_SCREW_LENGTH,
         "M2InsertPilotDiameter": M2_INSERT_PILOT_DIAMETER,
         "M2InsertPilotDepth": M2_INSERT_PILOT_DEPTH,
@@ -659,15 +554,10 @@ def _close_stl_roundoff(path: Path):
         raise ValueError(f"STL mesh is not closed: {path}")
 
 
-def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, reinforced=False, mount_offsets=None,
-               legacy_ffc_opening=True, split_recesses=False, usb_tray_recess=None,
-               cable_track=True):
-    # The split trays retain their magnet pockets independently of the
-    # underside track. The folding generator still needs its legacy baseline.
-    cable_track = legacy_bottom_features and cable_track
-    insert_recess = SPLIT_INSERT_RECESS if split_recesses else MELT_DEPTH
-    plate_relief = SPLIT_PLATE_RELIEF if split_recesses else 0
-    head_recess = SPLIT_HEAD_RECESS if split_recesses else 0
+def _make_side(doc, repo_root: Path, side: str):
+    insert_recess = SPLIT_INSERT_RECESS
+    plate_relief = SPLIT_PLATE_RELIEF
+    head_recess = SPLIT_HEAD_RECESS
     pcb_path = repo_root / "pcb" / PCB_FILENAMES[side]
     data = _board_data(pcb_path)
     pcb_wire = _wire_from_records(data["records"])
@@ -691,14 +581,9 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
     mounting_holes = [{"cad_x": data["transform"](center)[0],
                        "cad_y": data["transform"](center)[1]}
                       for center in MOUNT_CENTERS[side]]
-    # The original hinge frame still uses the legacy screw pattern.
-    boss_radius = (SPLIT_BOSS_DIAMETER if reinforced else SCREW_BOSS_DIAMETER) / 2
-    if reinforced:
-        for hole in mounting_holes:
-            hole["cad_y"] += math.copysign(SPLIT_MOUNT_SHIFT, hole["cad_y"])
-    for index, (dx, dy) in (mount_offsets or {}).items():
-        mounting_holes[index]["cad_x"] += dx
-        mounting_holes[index]["cad_y"] += dy
+    boss_radius = SPLIT_BOSS_DIAMETER / 2
+    for hole in mounting_holes:
+        hole["cad_y"] += math.copysign(SPLIT_MOUNT_SHIFT, hole["cad_y"])
     case_outer_face = outer_face
     case_cavity_face = cavity_face
     top_z = BOTTOM_THICKNESS + PCB_THICKNESS + TOP_PLATE_GAP
@@ -749,28 +634,6 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
     )
     wall_ring.translate(App.Vector(0, 0, BOTTOM_THICKNESS))
 
-    if cable_track:
-        rib_track = _cable_track_face(data, split_header, case_outer_face,
-                                      CABLE_RIB_WIDTH)
-        groove_track = _cable_track_face(data, split_header, case_outer_face,
-                                         CABLE_GROOVE_WIDTH)
-        cable_rib = rib_track.common(case_cavity_face).extrude(
-            App.Vector(0, 0, CABLE_RIB_HEIGHT))
-        cable_rib.translate(App.Vector(0, 0, BOTTOM_THICKNESS))
-        cable_groove = groove_track.extrude(
-            App.Vector(0, 0, CABLE_GROOVE_DEPTH + 0.01))
-        cable_groove.translate(App.Vector(0, 0, -0.01))
-        groove_corners = [
-            edge for edge in cable_groove.Edges
-            if edge.BoundBox.ZLength > CABLE_GROOVE_DEPTH
-            and edge.BoundBox.XLength < 0.005
-            and edge.BoundBox.YLength < 0.005
-        ]
-        cable_groove = cable_groove.makeFillet(
-            CABLE_GROOVE_TURN_RADIUS, groove_corners)
-        if not cable_groove.isValid() or len(cable_groove.Solids) != 1:
-            raise ValueError("rounded cable groove is not a valid solid")
-
     if xiao:
         xiao_usb_center = _local_point(xiao, (
             XIAO_ASSEMBLY_BODY[0] / 2 + XIAO_ASSEMBLY_CENTER_OFFSET[0]
@@ -780,11 +643,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
             xiao_usb_center[0], xiao_usb_center[1], xiao["cad_angle"],
             BOTTOM_THICKNESS + PCB_THICKNESS + XIAO_USB_CENTER_HEIGHT
             - XIAO_USB_OPENING_HEIGHT / 2, XIAO_USB_OPENING_HEIGHT)
-        # Preserve the original wall cut for the folding generators.
-        if usb_tray_recess is None:
-            xiao_usb_bottom_z = BOTTOM_THICKNESS + PCB_THICKNESS + XIAO_USB_BOTTOM_ABOVE_DATUM
-        else:
-            xiao_usb_bottom_z = top_z - usb_tray_recess
+        xiao_usb_bottom_z = top_z - SPLIT_USB_TRAY_RECESS
         wall_ring = wall_ring.cut(_rotated_box(
             XIAO_USB_OPENING_LENGTH, XIAO_USB_OPENING_WIDTH,
             xiao_usb_center[0], xiao_usb_center[1], xiao["cad_angle"],
@@ -954,16 +813,13 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         )
 
     bottom_shape = bottom_shape.fuse(wall_ring)
-    if cable_track:
-        bottom_shape = bottom_shape.fuse(cable_rib).cut(cable_groove)
     if trackball_mount_floor is not None:
         bottom_shape = bottom_shape.fuse(trackball_mount_floor)
         bottom_shape = bottom_shape.cut(trackball_mount_slot)
         bottom_shape = bottom_shape.cut(trackball_head_recess)
         # Apply the notch after adding the floor, at z >= its top surface, so
         # the wall is open and the bottom retains its full 1.5 mm thickness.
-        if legacy_ffc_opening:
-            bottom_shape = bottom_shape.cut(ffc_wall_opening)
+        bottom_shape = bottom_shape.cut(ffc_wall_opening)
 
     for mounting_hole in mounting_holes:
         # The routed relief leaves part of each boss outside the floor outline.
@@ -977,7 +833,7 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
                 0,
             ),
         )
-        insert_z = top_z - insert_recess if reinforced else top_z
+        insert_z = top_z - insert_recess
         pilot_hole = Part.makeCylinder(
             M2_INSERT_PILOT_DIAMETER / 2,
             M2_INSERT_PILOT_DEPTH + 0.1,
@@ -988,26 +844,22 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
             ),
         )
         bottom_shape = bottom_shape.fuse(boss).cut(pilot_hole)
-        if reinforced:
-            bottom_shape = bottom_shape.cut(Part.makeCylinder(
-                MELT_DIAMETER / 2, insert_recess + 0.1,
-                App.Vector(mounting_hole["cad_x"], mounting_hole["cad_y"], insert_z)))
+        bottom_shape = bottom_shape.cut(Part.makeCylinder(
+            MELT_DIAMETER / 2, insert_recess + 0.1,
+            App.Vector(mounting_hole["cad_x"], mounting_hole["cad_y"], insert_z)))
 
     # Open the magnet pockets from the PCB side, leaving 0.5 mm of floor.
     magnet_centers = (
         LEFT_MAGNET_POCKET_CENTERS if side == "left" else
         tuple((MAGNET_MIRROR_X - x, y) for x, y in LEFT_MAGNET_POCKET_CENTERS)
     )
-    for x, y in (magnet_centers if legacy_bottom_features else ()):
+    for x, y in magnet_centers:
         pocket = Part.makeCylinder(
             MAGNET_POCKET_DIAMETER / 2,
             MAGNET_POCKET_DEPTH + 0.1,
             App.Vector(x, y, BOTTOM_THICKNESS - MAGNET_POCKET_DEPTH),
         )
         bottom_shape = bottom_shape.cut(pocket)
-
-    if cable_track:
-        bottom_shape = _chamfer_cable_groove_edges(bottom_shape, groove_track)
 
     bottom_obj = _add_feature(
         doc,
@@ -1017,8 +869,8 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         bottom_shape,
         (0.18, 0.32, 0.72),
     )
-    _add_dimension_properties(bottom_obj, reinforced, insert_recess, cable_track)
-    if xiao and usb_tray_recess is not None:
+    _add_dimension_properties(bottom_obj)
+    if xiao:
         bottom_obj.XiaoUsbBottomAboveDatum = xiao_usb_bottom_z - BOTTOM_THICKNESS - PCB_THICKNESS
         bottom_obj.addProperty("App::PropertyLength", "UsbTrayRecess", "Dimensions")
         bottom_obj.UsbTrayRecess = top_z - xiao_usb_bottom_z
@@ -1160,13 +1012,12 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
             ),
         )
         top_shape = top_shape.fuse(screw_pad).cut(screw_clearance)
-        if split_recesses:
-            x, y = mounting_hole["cad_x"], mounting_hole["cad_y"]
-            top_shape = top_shape.cut(Part.makeCylinder(
-                MELT_DIAMETER / 2, plate_relief + .1, App.Vector(x, y, top_z - .1)))
-            top_shape = top_shape.cut(Part.makeCylinder(
-                SPLIT_HEAD_RADIUS, head_recess + .1,
-                App.Vector(x, y, top_z + TOP_THICKNESS - head_recess)))
+        x, y = mounting_hole["cad_x"], mounting_hole["cad_y"]
+        top_shape = top_shape.cut(Part.makeCylinder(
+            MELT_DIAMETER / 2, plate_relief + .1, App.Vector(x, y, top_z - .1)))
+        top_shape = top_shape.cut(Part.makeCylinder(
+            SPLIT_HEAD_RADIUS, head_recess + .1,
+            App.Vector(x, y, top_z + TOP_THICKNESS - head_recess)))
 
     top_obj = _add_feature(
         doc,
@@ -1176,16 +1027,15 @@ def _make_side(doc, repo_root: Path, side: str, *, legacy_bottom_features=True, 
         top_shape,
         (0.82, 0.82, 0.86),
     )
-    _add_dimension_properties(top_obj, reinforced, insert_recess, cable_track)
-    if reinforced:
-        _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
-                      data, top_z, boss_radius, insert_recess=insert_recess,
-                      plate_relief=plate_relief, head_recess=head_recess, head_radius=SPLIT_HEAD_RADIUS)
+    _add_dimension_properties(top_obj)
+    _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
+                  data, top_z, boss_radius, insert_recess=insert_recess,
+                  plate_relief=plate_relief, head_recess=head_recess, head_radius=SPLIT_HEAD_RADIUS)
     return bottom_obj, top_obj
 
 
 def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
-                  insert_recess=MELT_DEPTH, plate_relief=0, head_recess=0, head_radius=2.2):
+                  insert_recess, plate_relief, head_recess, head_radius):
     # Check the actual routed PCB, plus underside socket bounding boxes.
     # B.SilkS steps inward at local y=6.0. The far lobe extends to
     # y=8.25 only on the right of x=-3.75 (not at the -7.3 corner).
@@ -1290,13 +1140,9 @@ def main():
     doc.Label = "torabo-tsuki-om keyboard case"
     generated = {}
     for side in SIDES:
-        generated[side] = _make_side(
-            doc, repo_root, side, reinforced=True, split_recesses=True,
-            usb_tray_recess=SPLIT_USB_TRAY_RECESS, cable_track=False)
+        generated[side] = _make_side(doc, repo_root, side)
 
     doc.recompute()
-    # Only the split export consumes the fixed mount. Folding callers
-    # still use _make_side directly and install their own mount.
     fixed_dir = output_dir / "fixed19"
     fixed = runpy.run_path(str(script_path.with_name("fixed19.py")))
     right_tray = generated["right"][0]
