@@ -12,7 +12,7 @@
   "right_tray": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "36ec1bee1e76d42be4e273d798da995989fdbd0005766186e0ad93e8ef1215a2"
+    "sha256": "ec4d6a00c1fe28d69f5612f38a32974eb2119cc0b9644e77ebba05db52625d8f"
   },
   "right_plate": {
     "valid_closed_single_solid": true,
@@ -52,6 +52,6 @@
   "trackball_cover": {
     "valid_closed_single_solid": true,
     "symmetric_difference_mm3": 0.0,
-    "sha256": "4c435a171a763ccfce4ec87d712ca4c450b53f16f81fe1b15e82cfb8207bb37f"
+    "sha256": "6c523162cedd15e75b71121bce488b10efee57cf9949691e6f986799d616cd11"
   }
 }

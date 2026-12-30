@@ -246,6 +246,7 @@ def build_scene(name, closed=False, service=False, battery_service=False):
         model.append(obj)
     for source in (n for n in MESH if n.startswith('Fixed19_')):
         finish = {'Holders':'shell', 'SensorPCB':'pcb', 'Chip':'black',
+                  'LensMountA':'shell', 'LensMountB':'shell',
                   'Connector':'black', 'Lens':'black'}.get(source[8:], 'metal')
         model.append(object_for(visible, name+' / '+source, MESH[source], MAT[finish]))
     for source in ('AAA_holder_assumed', 'AAA_contact_keepout_assumed',

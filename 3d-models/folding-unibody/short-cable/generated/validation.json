@@ -27,7 +27,7 @@
       "closed_STL": true
     },
     "right_tray": {
-      "volume_mm3": 31178.994869608545,
+      "volume_mm3": 31016.105699346044,
       "size_mm": [
         166.60000000000002,
         86.43460467048945,
@@ -107,7 +107,7 @@
       "closed_STL": true
     },
     "trackball_cover": {
-      "volume_mm3": 1691.7141976280075,
+      "volume_mm3": 1886.861918885708,
       "size_mm": [
         37.88933866272339,
         25.634605992639955,
@@ -118,7 +118,7 @@
     }
   },
   "sources_sha256": {
-    "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/FreeCAD/fixed19.py": "48f3754d34d49894f8207e2cd61a5c2a45ed1777a40cc5effa736a7d83950882",
+    "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/FreeCAD/fixed19.py": "76e29f922fc8cc1042563b36f73c8fd544defabfa6be8d2bdf52f12895fb8a90",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/generate.py": "d9ece91f65ee0be2d77f95e0771ae520253f5a9d38285427a34852ca9c9acc3f",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/c-design.py": "6d88c6ebdca6dc906cab59a7bdbcadb2b70ed13bd8505fc4aeb023f6dfbf4d21",
     "/Users/beryu/ghq/github.com/beryu/komoro/3d-models/folding-unibody/short-cable/power-retention.py": "83ab9d676e6f9c9387a32b3045428be12555c81b7c50963d1bd79da2df704a2f",

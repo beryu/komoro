@@ -12,6 +12,7 @@ base = runpy.run_path(str(here.parent / "generate.py"), run_name="library")
 folded = base["folded"]
 doc = App.openDocument(str(out / "folding-unibody-rev-a.FCStd"))
 split = App.openDocument(str(here.parents[1] / "FreeCAD/generated/fixed19/Komoro-Fixed19.FCStd"))
+mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
 V = App.Vector
 offset = V(20.05, 0, 0)
 ball = doc.Reference_Trackball_visual_only.Shape
@@ -38,7 +39,7 @@ report["installed_key_mm"] = dict(
 # For objects entirely left and below the axis, sin + abs(cos) >= 1.
 axis = base["AXIS_Z"]
 shoulder = cover.common(Part.makeBox(11, 21, 20, V(center.x+14.6, center.y-10, 0)))
-assert shoulder.Volume > 0 and abs(shoulder.BoundBox.ZMax - 13.45) < 1e-5
+assert shoulder.Volume > 0 and abs(shoulder.BoundBox.ZMax - mount["cover_shoulder_height"]) < 1e-5
 
 
 def sweep_clearances(region, names=None):
@@ -64,7 +65,7 @@ def sweep_clearances(region, names=None):
 
 ramp = shoulder.BoundBox
 bounds = sweep_clearances(ramp, {"Reference_Keys_left"})
-assert bounds["Reference_Keys_left"] >= 6.9
+assert bounds["Reference_Keys_left"] >= closed_z - mount["cover_shoulder_height"] - 1e-5
 report["shoulder"] = dict(top_z_mm=round(ramp.ZMax, 5), sweep_lower_bounds_mm=bounds)
 report["cover_key_sweep_lower_bound_mm"] = sweep_clearances(
     cover.BoundBox, {"Reference_Keys_left"}
@@ -95,7 +96,6 @@ report["cover_left_case_sweep_lower_bounds_mm"] = {
 }
 # Compare the complete printed holder area, including all three walls,
 # directly against the split CAD. The full trays have different perimeters.
-mount = runpy.run_path(str(here.parents[1] / "FreeCAD/fixed19.py"))
 anchor = mount["C"] + offset
 _, ffc, _, sensor_clearance, window = mount["split_sensor_fit"]()
 for label, envelope in (("optical_window", window), ("ffc_entry", ffc)):
@@ -127,7 +127,19 @@ for angle in (60, 180, 300):
     report["bearing_walls"][angle] = dict(sweep_lower_bounds_mm=gaps)
 shapes = dict(Tray=tray, Cover=cover, Ball=ball)
 shapes.update({o.Name[18:]:o.Shape for o in doc.Objects if o.Name.startswith("Reference_Fixed19_")})
-assert len(shapes)==12, list(shapes)
+assert len(shapes) == 13, list(shapes)
+lens_face = min(shapes["Lens"].Faces, key=lambda face: face.normalAt(0, 0).x)
+optical_axis = lens_face.normalAt(0, 0)
+lens_center = lens_face.CenterOfMass
+ray = Part.makeLine(lens_center, lens_center + optical_axis * 10)
+hit, = ball.section(ray).Vertexes
+surface_gap = (lens_center - hit.Point).Length
+hit_drop = center.z - hit.Point.z
+assert abs(surface_gap - mount["sensor_standoff"]) < 1e-5
+assert abs(hit_drop - mount["sensor_hit_drop"]) < 1e-5
+report["optical_geometry"] = dict(
+    surface_gap_mm=round(surface_gap, 5), hit_below_ball_center_mm=round(hit_drop, 5),
+)
 audit = runpy.run_path(str(here / 'check-insert-geometry.py'))
 report['cover_mounts'] = audit['check_mounts'](
     shapes, split.Cover.Shape.translated(offset), sensor_clearance.translated(anchor), y_delta=-6,
