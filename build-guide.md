@@ -61,9 +61,9 @@
 
 [JLC3DP](https://jlc3dp.com/jp/3d-printing-quote)にアクセスします。
 
-使用する構成に合わせて、必要なSTLだけをアップロードします。
+下の一覧が、左右分割型の現行STLです。左右のボトムケースは旧ケーブル溝をなくした平底で、右のUSB-C用切り欠きは深さ0.6 mmです。
 
-**左右ともボトムケースとトッププレートは同じ版を使ってください。** ボス径を4.6 mmから6.4 mmに広げ、ねじ中心を手前側は手前へ、奥側は奥へ各1.9 mm移動しました。旧版とはねじ穴が合いません。メイン基板はそのまま使えます。
+**左右ともボトムケースとトッププレートは同じ版を使ってください。** インサート圧入時の樹脂の膨らみに備えてボス径を6.4 mmに広げ、ねじ中心を手前側は手前へ、奥側は奥へ各1.9 mm移動しました。圧入部には樹脂の逃げも設けています。メイン基板はそのまま使えます。
 
 | 部品 | 印刷ファイル | 数 |
 | --- | --- | ---: |
@@ -74,9 +74,9 @@
 | トラックボールカバー | [Cover.stl](3d-models/FreeCAD/generated/fixed19/Cover.stl) | 1 |
 | ベアリングホルダー | [BearingHolder.stl](3d-models/FreeCAD/generated/fixed19/BearingHolder.stl) | 3 |
 
-右ボトムケースは[19.05 mm固定式](3d-models/FreeCAD/generated/fixed19/README.md)です。`fixed19/Tray.stl` と同一なので、どちらか1個を印刷します。センサーの基板を上下の溝で保持するため、右トレーとトラックボールカバーは同じ版を組み合わせてください。電子部品の取り付け前にカバー用のインサート3個も圧入します。
+右ボトムケースは[19.05 mm固定式](3d-models/FreeCAD/generated/fixed19/README.md)です。センサーの基板を上下の溝で保持するため、右トレーとトラックボールカバーは同じ版を組み合わせてください。電子部品の取り付け前にカバー用のインサート3個も圧入します。
 
-PCB製プレートを使う場合は、トラックボールケースのみ印刷します。トラックボールケースは[trackball-case-19mm-open-Body.stl](3d-models/STL/trackball-case-19mm-open-Body.stl)を使用してください。`3d-models/STL/`に残る旧コントローラーカバーは、上記の現行3Dプリント外装には使用しません。本体ケースの詳細は[本体ケースの設計・組立説明](3d-models/FreeCAD/KEYBOARD-CASE.md)を確認してください。
+PCB製プレートを使う場合は、トラックボールケースのみ印刷します。トラックボールケースは[trackball-case-19mm-open-Body.stl](3d-models/STL/trackball-case-19mm-open-Body.stl)を使用してください。本体ケースの詳細は[本体ケースの設計・組立説明](3d-models/FreeCAD/KEYBOARD-CASE.md)を確認してください。
 
 以下の画面写真は発注操作の参考です。選択肢や料金は発注時の画面で確認してください。
 

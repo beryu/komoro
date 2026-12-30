@@ -39,8 +39,7 @@ the left/right halves, bottom trays, top plates, and hidden PCB references.
 The standard right bottom tray includes the fixed 19.05 mm trackball mount.
 The generator builds it once from the current PCB geometry, runs the
 [fixed mount checks](generated/fixed19/README.md), and exports the same
-solid in the case document and STEP. The print files
-`right-bottom-tray.stl` and `fixed19/Tray.stl` are identical. Print one.
+solid in the case document, STEP, and [right-bottom-tray.stl](generated/right-bottom-tray.stl).
 The standalone `fixed19.py` command runs this same generation process.
 
 ## Assembly hardware
