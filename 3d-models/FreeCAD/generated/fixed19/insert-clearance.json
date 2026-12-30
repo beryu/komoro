@@ -24,11 +24,11 @@
       "holders": 0.6,
       "bearing_screws": 0.8,
       "bearings": 2.65,
-      "module": 16.59718,
+      "module": 16.25773,
       "plate": 6.31859,
       "pcb": 8.36859,
       "cable": 22.49761,
-      "sensor_groove": 16.21577,
+      "sensor_groove": 13.50992,
       "bearing_pockets": 0.45
     },
     "1": {
@@ -38,11 +38,11 @@
       "holders": 1.5,
       "bearing_screws": 0.5,
       "bearings": 2.65,
-      "module": 16.61055,
+      "module": 16.25773,
       "plate": 1.7,
       "pcb": 3.75,
       "cable": 17.65994,
-      "sensor_groove": 16.22813,
+      "sensor_groove": 13.50992,
       "bearing_pockets": 0.28
     },
     "2": {
@@ -52,11 +52,11 @@
       "holders": 11.70974,
       "bearing_screws": 11.60974,
       "bearings": 13.75974,
-      "module": 0.33119,
+      "module": 1.4305,
       "plate": 2.45,
       "pcb": 4.5,
       "cable": 4.9235,
-      "sensor_groove": 0.10757,
+      "sensor_groove": 1.15836,
       "bearing_pockets": 11.38974
     }
   }

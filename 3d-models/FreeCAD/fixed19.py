@@ -18,6 +18,10 @@ tilt = 22
 rim_top = 19.0
 throat = 7.15
 clear_radius = 9.99
+split_sensor_roof_lift = 0.50
+sensor_hit_drop = 3.25
+sensor_standoff = 1.98
+cover_shoulder_height = 14.65
 
 
 def box(x, y, z, a, b, c):
@@ -46,12 +50,12 @@ def sensor(x, y, z, a, b, c):
 
 
 def split_sensor_fit():
-    """Locate the sensor by the PCB edges at the pose observed with the clear ball."""
-    # The photos give the optical face center relative to the ball projection
-    # and the tray bottom. The reference point is between the two lenslets.
-    angle = 41
+    """Locate the optical face from the validated low position on the ball."""
+    pitch = math.asin(sensor_hit_drop / R)
+    angle = math.degrees(pitch)
+    standoff = R + sensor_standoff
+    lens_center = origin + V(standoff * math.cos(pitch), 0, -standoff * math.sin(pitch))
     rotation = A.Rotation(Y, angle)
-    lens_center = V(12.20, 0.05, 8.75)
     shoulder = lens_center - rotation.multVec(V(11.5, 0, 0))
 
     def locate(x, y, z):
@@ -63,16 +67,21 @@ def split_sensor_fit():
         part.translate(shoulder)
         return part
 
+    # Approximate the assembly in IMG_7309–7311. Keep the lens face
+    # datum, with the PCB behind it and the FFC on the lens side.
     dimensions = {
-        "SensorPCB": (14, -4.65, -3.7, 14.8, 8.75, 3.7),
-        "Lens": (11.5, -4.65, -3.7, 14, 4.45, 3.7),
-        "Connector": (12.8, 4.45, -2.65, 14, 8.8, 2.65),
-        "Chip": (14.8, -3.8, -2.95, 16.95, 3.6, 2.95),
+        "SensorPCB": (15.2, -4.75, -3.9, 16.8, 9.75, 3.9),
+        "Lens": (11.5, -4.75, -4.0, 15.2, 4.75, 4.0),
+        "Connector": (13.65, 4.65, -2.85, 15.2, 9.4, 2.85),
+        "LensMountA": (16.8, 1.5, -3.6, 17.35, 4.4, -1.0),
+        "LensMountB": (16.8, -4.5, 0.5, 17.35, -2.2, 3.7),
     }
+    connector_entry = (13.65, 9.2, -2.05, 15.0, 12.4, 2.05)
+    cable_bounds = (12.5, 9.0, -2.6, 16.0, 13.5, 2.6)
     fitted = {name: place(bounds) for name, bounds in dimensions.items()}
-    cable_entry = place((12.8, 8.5, -2.05, 14, 11.7, 2.05))
+    cable_entry = place(connector_entry)
     window = place((6, -3.4, -2.65, 11.8, 3.4, 2.65))
-    cable_space = place((11.7, 8.35, -2.55, 15.4, 12.8, 2.55))
+    cable_space = place(cable_bounds)
 
     def sweep(bounds, margin, upward):
         x0, y0, z0, x1, y1, z1 = bounds
@@ -88,15 +97,18 @@ def split_sensor_fit():
             end = 20
         else:
             corner = locate(x0, y, z1)
+            lift = V(0, 0, split_sensor_roof_lift)
+            left, corner, right = left + lift, corner + lift, right + lift
             end = 0
         outline = [V(left.x, left.y, end), left, corner, right, V(right.x, right.y, end)]
         return Part.Face(Part.makePolygon(outline + [outline[0]])).extrude(
             V(0, y1 - y + margin, 0)
         )
 
-    # The long edges make the two stops for pitch. Keep them tighter than
-    # the component pockets and leave the connector end free for the cable.
-    margins = {"SensorPCB": 0.15, "Lens": 0.25, "Connector": 0.25, "Chip": 0.25}
+    # Keep the PCB edge fit tighter than the component pockets and
+    # leave the connector end free for the cable.
+    margins = {name: 0.25 for name in dimensions}
+    margins["SensorPCB"] = 0.15
     tray_cut = window.multiFuse([
         cable_space, *(sweep(bounds, margins[name], True) for name, bounds in dimensions.items())
     ]).removeSplitter()
@@ -384,7 +396,7 @@ def reinforce_split(tray):
 
 
 def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
-                legacy_sensor=True, shoulder_height=11.75):
+                legacy_sensor=True, shoulder_height=11.75, slope_offset=0.0):
     """Apply the common mount in the frame of the ball's XY projection."""
     # Close the slide and its underside rebate, and widen the cable exit.
     tray = tray.fuse(box(-19.1, -8.3, 0, 27.3, -3.7, 1.5)).removeSplitter()
@@ -509,7 +521,7 @@ def fixed_mount(tray, *, insert_recess=0.30, cover_relief=0.0, sloped=False,
     if sloped:
         # Plane across the full right shoulder, down to a rounded outer lip.
         # Clip before drilling so the screw retains a horizontal bearing face.
-        slope_start = 18.9 - (shoulder_height - 11.75) * 5.6 / 3.8
+        slope_start = 18.9 - (shoulder_height - 11.75) * 5.6 / 3.8 + slope_offset
         keeper_limit = min(16, slope_start - 1.8)
         profile = [V(x, -12, z) for x, z in [
             (-20, -1), (24.5, -1), (24.5, 7.95), (slope_start, shoulder_height),
@@ -595,10 +607,11 @@ def configured_fixed_mount(tray):
     """Apply the same cover and sensor seat to either right tray in ball coordinates."""
     parts, hardware = fixed_mount(
         tray, insert_recess=0.50, cover_relief=0.20, sloped=True,
-        legacy_sensor=False, shoulder_height=13.45,
+        legacy_sensor=False, shoulder_height=cover_shoulder_height, slope_offset=0.75,
     )
     fitted_sensor, cable_entry, tray_cut, cover_cut, optical_window = split_sensor_fit()
     parts["Tray"] = reinforce_split(parts["Tray"]).cut(tray_cut).removeSplitter()
+    del parts["Chip"]
     parts.update(fitted_sensor)
     crest = split_keeper_crest()
     common_cover = parts["Cover"].fuse(crest).cut(cover_cut).removeSplitter()
@@ -728,7 +741,10 @@ def build(src, out):
     assembled = tray.fuse(cover)
     for axis in (V(1, 0, 0), V(0, 1, 0), Z):
         for direction in (-1, 1):
-            displaced = shift(fitted_sensor["SensorPCB"], axis * (direction * 0.45))
+            limit = 0.45
+            if axis == Z and direction == 1:
+                limit += split_sensor_roof_lift
+            displaced = shift(fitted_sensor["SensorPCB"], axis * (direction * limit))
             assert assembled.common(displaced).Volume > 1e-5, (axis, direction)
     checks["missing_legacy_wall"] = box(24.65, 11.95, 1.5, 28.1, 13.75, 6.1).cut(tray).Volume
     check("joint", tray, cover)

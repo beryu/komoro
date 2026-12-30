@@ -45,7 +45,8 @@ for n, m in dict(
     SensorPCB=mat((0.05, 0.44, 0.22)),
     Lens=mat((0.025, 0.055, 0.09), 0.35, 0.16),
     Connector=mat((0.9, 0.74, 0.39)),
-    Chip=mat((0.06, 0.06, 0.06)),
+    LensMountA=ivory,
+    LensMountB=ivory,
     TopPlate=ivory,
     KeyboardPCB=mat((0.08, 0.14, 0.19)),
 ).items():
