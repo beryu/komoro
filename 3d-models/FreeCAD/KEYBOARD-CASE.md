@@ -112,18 +112,17 @@ regenerated from those boards.
   The metal shell extends 1.51 mm beyond the XIAO PCB and reaches 4.41 mm
   above the underside solder-pad plane. The pocket clears the complete STEP
   assembly with the bare XIAO held against the inverted top plate, and its
-  roof remains 1.5 mm thick. Both the standard and fixed 19 mm split trays have
-  a 12 mm wide USB-C recess extending 0.6 mm below the PCB surface.
+  roof remains 1.5 mm thick. The right tray has a 12 mm wide USB-C recess
+  extending 0.6 mm below the PCB surface.
   Its floor is 5.5 mm above the print bed. A centred 6 mm thick plug
   housing leaves 0.6 mm below it at the nominal 3 mm connector height.
-  Check the actual cable before assembly. Folding trays retain the
-  original 2.1 mm recess. The top plate also has a 12 mm wide, full-height notch starting
-  at local X=11.5 mm, 0.8 mm before the STEP receptacle mouth, so the raised
+  Check the actual cable before assembly. The top plate also has a 12 mm wide,
+  full-height notch starting at local X=11.5 mm, 0.8 mm before the STEP mouth, so the raised
   roof does not protrude in front of the port or block the plug housing.
 - Each split half has four 6.4 mm bosses for SL-M2-3.0 inserts. Each
   screw centre moves 1.9 mm outward along Y from the PCB relief centre,
   toward the front or rear edge. Use matching trays and top plates. The PCB
-  stays unchanged. Folding variants retain their original pattern.
+  stays unchanged.
   The bosses extend to the bed. Each has a 5.0 mm diameter melt pocket
   0.50 mm deep. Set the insert flush with the pocket floor. The 3.2 mm
   pilot extends another 4.0 mm below that floor. A 3.6 mm insert leaves

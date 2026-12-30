@@ -26,8 +26,6 @@ CLAMP_POINTS = [(6.6, 5), (21.6, 5)]
 ELECTRONICS_POINTS = [(4.9, 10.4), (32.6, 9.1)]
 # See the XIAO STEP measurements in FreeCAD/generate-keyboard-case.py.
 USB_MOUTH_FROM_FOOTPRINT = 12.3
-LOW_HEAD_PROJECTION = 0.3
-FOLDING_FOOT_HEIGHT = 2.0
 CONTOUR_GAP = 0.65
 CONTOUR_PITCH = 0.5
 LATERAL_ALLOWANCE = 0.45
@@ -71,21 +69,17 @@ def drill(z, height, points, radius):
     return Part.makeCompound([cyl(radius, height, (x, y, z)) for x, y in points])
 
 
-def front_profile(keyboards):
-    """Find a common upper bound for the rear edges under each X interval."""
+def front_profile(keyboard, port):
+    """Find an upper bound for the rear edge under each X interval."""
     triangles = []
-    for keyboard in keyboards.values():
-        xiao = keyboard["XIAO"].BoundBox
-        dx = (xiao.XMin + xiao.XMax) / 2 - PLUG_X
-        for name in ("RightBase", "RightTop", "Keys", "PowerCover", "RearLid"):
-            if name not in keyboard:
-                continue
-            vertices, facets = keyboard[name].tessellate(0.06)
-            for facet in facets:
-                points = [(vertices[i].x-dx, vertices[i].y) for i in facet]
-                xx, yy = zip(*points)
-                if max(yy) >= BODY_Y-MAX_FRONT_EXTENSION-1 and max(xx) > -1 and min(xx) < LENGTH+1:
-                    triangles.append((min(xx), max(xx), points))
+    dx = port.x - PLUG_X
+    for name in ("RightBase", "RightTop", "Keys"):
+        vertices, facets = keyboard[name].tessellate(0.06)
+        for facet in facets:
+            points = [(vertices[i].x-dx, vertices[i].y) for i in facet]
+            xx, yy = zip(*points)
+            if max(yy) >= BODY_Y-MAX_FRONT_EXTENSION-1 and max(xx) > -1 and min(xx) < LENGTH+1:
+                triangles.append((min(xx), max(xx), points))
 
     def rear_limit(lo, hi):
         limit = BODY_Y-MAX_FRONT_EXTENSION
@@ -244,143 +238,82 @@ def checks(structural, components, holder):
             "internal_overlap_mm3":0, "checked_lid_lifts_mm":[0.25,1,3,8,15]}
 
 
-def open_shapes():
+def open_shapes(case_design):
     split = App.openDocument(str(ROOT / "FreeCAD/generated/torabo-tsuki-om-keyboard-case.FCStd"))
-    folding = App.openDocument(str(ROOT / "folding-unibody/short-cable/generated/folding-unibody-rev-a.FCStd"))
     fixed = App.openDocument(str(ROOT / "FreeCAD/generated/fixed19/Komoro-Fixed19.FCStd"))
-    attrs = {
-        "RightBase":"Print_right_tray","RightTop":"Print_right_plate","LeftBase":"Print_left_tray",
-        "CableCover":"Print_right_cable_cover","RightPCB":"Reference_right_PCB_reference",
-        "LeftTop":"Print_left_plate","Keys":"Reference_Keys_right","LeftKeys":"Reference_Keys_left",
-        "PowerCover":"Print_battery_cap","FrontLid":"Print_power_lid","RearLid":"Print_power_rear_lid",
-        "BallCover":"Print_trackball_cover","Ball":"Reference_Trackball_visual_only","XIAO":"Reference_right_XIAO_reference",
-    }
-    fold = {name:folding.getObject(attr).Shape.copy() for name,attr in attrs.items()}
-    split_shapes = {
+    shapes = {
         "RightBase":split.right_BottomTray.Shape.copy(), "RightTop":split.right_TopPlate.Shape.copy(),
         "LeftBase":split.left_BottomTray.Shape.translated(V(-144,0,0)),
         "LeftTop":split.left_TopPlate.Shape.translated(V(-144,0,0)),
         "BallCover":fixed.Cover.Shape.copy(),"Ball":fixed.Ball.Shape.copy(),
         "XIAO":split.right_XIAO_reference.Shape.copy(),"RightPCB":split.right_PCB_reference.Shape.copy(),
     }
-    for side,name in (("left","LeftKeys"),("right","Keys")):
-        original = split.getObject(f"{side}_PCB_reference").Shape.BoundBox
-        new = folding.getObject(f"Reference_{side}_PCB_reference").Shape.BoundBox
-        split_shapes[name] = fold[name].translated(V(
-            original.XMin-new.XMin-(144 if side=="left" else 0),original.YMin-new.YMin,0))
-    return {"Split":split_shapes,"Folding":fold}
+    pcb_top = shapes["RightPCB"].BoundBox.ZMax
+    for side, name, dx in (("left","LeftKeys",-144),("right","Keys",0)):
+        board_path = ROOT.parent / "pcb" / case_design["PCB_FILENAMES"][side]
+        footprints = case_design["_board_data"](board_path)["footprints"]
+        # Nominal keycap envelope for the desk rendering and clearance check.
+        shapes[name] = Part.makeCompound([
+            case_design["_rotated_box"](16, 16, fp["cad_x"]+dx, fp["cad_y"],
+                                        fp["cad_angle"], pcb_top+5, 5.5)
+            for fp in footprints if "CHOC_V2_SOCKET" in fp["name"]
+        ])
+    return shapes
 
 
-def usb_datums(keyboards):
-    case_design = runpy.run_path(str(ROOT / "FreeCAD/generate-keyboard-case.py"), run_name="library")
+def usb_datum(keyboard, case_design):
     offset_x, offset_y = case_design["XIAO_ASSEMBLY_CENTER_OFFSET"]
-    return {
-        version: V(
-            keyboard["XIAO"].BoundBox.Center.x + offset_y,
-            keyboard["XIAO"].BoundBox.Center.y - offset_x + USB_MOUTH_FROM_FOOTPRINT,
-            keyboard["RightPCB"].BoundBox.ZMax + case_design["XIAO_USB_CENTER_HEIGHT"],
-        )
-        for version, keyboard in keyboards.items()
-    }
+    body_center = keyboard["XIAO"].BoundBox.Center
+    return V(
+        body_center.x + offset_y,
+        body_center.y - offset_x + USB_MOUTH_FROM_FOOTPRINT,
+        keyboard["RightPCB"].BoundBox.ZMax + case_design["XIAO_USB_CENTER_HEIGHT"],
+    )
 
 
-def desktop_reference(keyboard, position):
-    """Use the main tray underside as the mounting datum in both versions."""
-    base_z = keyboard["RightBase"].BoundBox.ZMin
-    below_base_z = base_z
-    foot_height = 0.0
-    if "CableCover" in keyboard:
-        below_base_z = keyboard["CableCover"].BoundBox.ZMin - LOW_HEAD_PROJECTION
-        foot_height = FOLDING_FOOT_HEIGHT
-        # Reference feet are for the desktop render and fit check only.
-        for name, points, bottom in (
-            ("KeyboardFeet", [(55,20),(114,20),(55,65),(114,65)], base_z),
-            ("PowerFeet", [(position.x+x,position.y+y) for x in (10,86) for y in (8,19)], position.z),
-        ):
-            keyboard[name] = Part.makeCompound([cyl(3,foot_height,(x,y,bottom-foot_height))
-                                                 for x,y in points])
-            assert all(abs(foot.BoundBox.ZMax - bottom) < 1e-6 for foot in keyboard[name].Solids)
-
-    desk_z = base_z - foot_height
-    assert below_base_z >= desk_z - 1e-6
-    assert abs(position.z - base_z) < 1e-6
-    return desk_z, foot_height, below_base_z
-
-
-def check_external(parts, keyboards, datums, plug_start):
-    report, placements = {}, {}
-    moving_labels = ("LeftBase","LeftTop","LeftKeys")
-    for version, keyboard in keyboards.items():
-        port = datums[version]
-        position = V(port.x-PLUG_X,BODY_Y,0)
-        assert abs(port.z-(position.z+PLUG_Z)) < 1e-6, (version,"direct-solder USB-C height")
-        assert abs(port.y-(position.y+plug_start)) < 1e-6, (version,"USB-C mating plane")
-        desk_z, foot_height, lowest = desktop_reference(keyboard, position)
-        hardware = Part.makeCompound([shape for name,shape in keyboard.items()
-                                      if name not in ("XIAO","PowerFeet")])
-        rendered = [name for name in keyboard if name not in ("XIAO","RightPCB")]
-        placements[version] = dict(offset=list(position), names=rendered, desk_z=desk_z)
-        outer_names = ("Body","Lid","Clamp","PlugBody","Actuator")
-        installed = {name:parts[name].translated(position) for name in outer_names}
-        if foot_height:
-            installed["PowerFeet"] = keyboard["PowerFeet"]
-            # Check all of each pad's top surface sits under its own flat case.
-            for name, base in (("PowerFeet",installed["Body"]),("KeyboardFeet",keyboard["RightBase"])):
-                probe = keyboard[name].translated(V(0,0,0.1))
-                assert abs(base.common(probe).Volume - probe.Volume*0.1/foot_height)<1e-5, name
+def check_external(parts, keyboard, port, plug_start):
+    desk_z = keyboard["RightBase"].BoundBox.ZMin
+    position = V(port.x-PLUG_X,BODY_Y,desk_z)
+    assert abs(port.z-(position.z+PLUG_Z)) < 1e-6, "direct-solder USB-C height"
+    assert abs(port.y-(position.y+plug_start)) < 1e-6, "USB-C mating plane"
+    hardware = Part.makeCompound([shape for name,shape in keyboard.items() if name != "XIAO"])
+    rendered = [name for name in keyboard if name not in ("XIAO","RightPCB")]
+    outer_names = ("Body","Lid","Clamp","PlugBody","Actuator","PlugTip")
+    installed = {name:parts[name].translated(position) for name in outer_names}
+    for name,shape in installed.items():
+        clear(shape,hardware,name)
+    offsets = (0.5,2,4,8,12)
+    for amount in offsets:
         for name,shape in installed.items():
-            clear(shape,hardware,(version,name))
-        plug = parts["PlugTip"].translated(position)
-        clear(plug,hardware,(version,"USB-C metal plug"))
-        for amount in (0.5,2,4,8,12):
-            for name,shape in {**installed,"PlugTip":plug}.items():
-                clear(shape.translated(V(0,amount,0)),hardware,(version,"unplug",amount,name))
-        housing_gap = min(hardware.distToShape(installed[name])[0] for name in ("Body","Lid"))
-        assert housing_gap >= 0.45, (version,"printed housing clearance",housing_gap)
-        moulding_gap = hardware.distToShape(installed["PlugBody"])[0]
-        assert moulding_gap >= 0.35, (version,"plug moulding clearance",moulding_gap)
-        assert abs(installed["Body"].BoundBox.ZMin - position.z)<1e-6
-        report[version] = {
-            "right_pcb_top_z_mm":round(keyboard["RightPCB"].BoundBox.ZMax,3),
-            "xiao_usb_c_mouth_xyz_mm":[round(value,3) for value in port],
-            "tray_and_power_case_bottom_z_mm":position.z,
-            "desk_z_mm":round(desk_z,3),
-            "matched_reference_feet_effective_height_mm":foot_height,
-            "keyboard_lowest_rigid_z_mm":round(lowest,3),
-            "xiao_port_and_plug_axis_from_desk_mm":round(port.z-desk_z,3),
-            "port_axis_height_difference_mm":round(port.z-(position.z+PLUG_Z),6),
-            "housing_to_keyboard_mm":round(housing_gap,4),
-            "plug_moulding_to_keyboard_mm":round(moulding_gap,4),
-            "unplug_offsets_mm":[0.5,2,4,8,12],
-        }
-        for name in rendered:
-            mesh(keyboard[name], VIEW / f"{version}-{name}.stl")
-        if version=="Folding":
-            axis_z = runpy.run_path(str(ROOT / "folding-unibody/generate.py"),run_name="library")["AXIS_Z"]
-            folding_angles = sorted(set(range(0,181,5)) | set(range(175,181)))
-            swept = {**installed, "PlugTip":plug}
-            for name in moving_labels:
-                moving = keyboard[name]
-                for angle in folding_angles:
-                    rotated = moving.copy()
-                    rotated.rotate(V(0,0,axis_z),Y,angle)
-                    for other, shape in swept.items():
-                        if rotated.BoundBox.intersect(shape.BoundBox):
-                            clear(rotated,shape,(other,name,angle))
-                    if angle==180:
-                        mesh(rotated,VIEW/f"Closed-{name}.stl")
-            report[version]["folded_angles_checked_deg"] = folding_angles
-            placements["Closed"] = placements[version]
-    return report, placements
+            clear(shape.translated(V(0,amount,0)),hardware,("unplug",amount,name))
+    housing_gap = min(hardware.distToShape(installed[name])[0] for name in ("Body","Lid"))
+    assert housing_gap >= 0.45, ("printed housing clearance",housing_gap)
+    moulding_gap = hardware.distToShape(installed["PlugBody"])[0]
+    assert moulding_gap >= 0.35, ("plug moulding clearance",moulding_gap)
+    assert abs(installed["Body"].BoundBox.ZMin - desk_z)<1e-6
+    report = {
+        "right_pcb_top_z_mm":round(keyboard["RightPCB"].BoundBox.ZMax,3),
+        "xiao_usb_c_mouth_xyz_mm":[round(value,3) for value in port],
+        "tray_and_power_case_bottom_z_mm":round(desk_z,3),
+        "xiao_port_and_plug_axis_from_desk_mm":round(port.z-desk_z,3),
+        "port_axis_height_difference_mm":round(port.z-(position.z+PLUG_Z),6),
+        "housing_to_keyboard_mm":round(housing_gap,4),
+        "plug_moulding_to_keyboard_mm":round(moulding_gap,4),
+        "unplug_offsets_mm":list(offsets),
+    }
+    for name in rendered:
+        mesh(keyboard[name], VIEW / f"Split-{name}.stl")
+    return report, dict(offset=list(position), names=rendered, desk_z=desk_z)
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     VIEW.mkdir(parents=True,exist_ok=True)
-    keyboards = open_shapes()
-    datums = usb_datums(keyboards)
-    plug_start = datums["Split"].y-BODY_Y
-    profile = front_profile(keyboards)
+    case_design = runpy.run_path(str(ROOT / "FreeCAD/generate-keyboard-case.py"))
+    keyboard = open_shapes(case_design)
+    port = usb_datum(keyboard, case_design)
+    plug_start = port.y-BODY_Y
+    profile = front_profile(keyboard, port)
     body,lid,clamp = enclosure(profile)
     structural = dict(Body=body,Lid=battery_access(lid),Clamp=clamp,**retainers())
     components,holder = references(plug_start)
@@ -394,7 +327,7 @@ def main():
     report["case_mm"] = [round(value,3) for value in
                          (body.BoundBox.XLength,body.BoundBox.YLength,HEIGHT)]
     report["front_contour"] = {"nominal_offset_mm":CONTOUR_GAP, "profile_xy_mm":profile}
-    report["keyboard_fit"], placements = check_external(parts,keyboards,datums,plug_start)
+    report["keyboard_fit"], placement = check_external(parts,keyboard,port,plug_start)
     doc = App.newDocument("KomoroAAADirect")
     for name,shape in parts.items():
         obj = doc.addObject("Part::Feature",name)
@@ -409,7 +342,7 @@ def main():
         if name != "HolderClipB":
             filename = {"ElectronicsClamp":"electronics-clamp","HolderClipA":"holder-clip"}.get(name,name.lower())
             mesh(shape,OUT/f"{filename}.stl",printable=True)
-    (VIEW / "scenes.json").write_text(json.dumps(placements))
+    (VIEW / "scene.json").write_text(json.dumps(placement))
     (OUT / "validation.json").write_text(json.dumps(report,indent=2)+"\n")
     print("DIRECT_OK",report,flush=True)
 
