@@ -1,0 +1,320 @@
+{
+  "case_mm": [
+    96.0,
+    29.35,
+    20
+  ],
+  "closest_nominal_clearance_mm": {
+    "Holder": 0.15,
+    "Terminals": 0.1,
+    "PTC": 0.4,
+    "Boost": 0.35,
+    "Diode": 0.3,
+    "Switch": 0.0,
+    "Actuator": 0.45,
+    "PlugBody": 0.2,
+    "PlugTip": 3.4589,
+    "PlugTail": 0.6
+  },
+  "battery_opening_nominal_mm": [
+    48.6,
+    11.8
+  ],
+  "battery_service_vertical_path_overlap_mm3": 0,
+  "internal_overlap_mm3": 0,
+  "checked_lid_lifts_mm": [
+    0.25,
+    1,
+    3,
+    8,
+    15
+  ],
+  "front_contour": {
+    "nominal_offset_mm": 0.65,
+    "profile_xy_mm": [
+      [
+        0.0,
+        4.1
+      ],
+      [
+        0.5,
+        3.269
+      ],
+      [
+        1.0,
+        2.437
+      ],
+      [
+        2.5,
+        -0.056
+      ],
+      [
+        3.0,
+        -0.888
+      ],
+      [
+        4.0,
+        -2.55
+      ],
+      [
+        6.5,
+        -2.55
+      ],
+      [
+        7.0,
+        -4.5
+      ],
+      [
+        37.0,
+        -4.5
+      ],
+      [
+        37.5,
+        -2.685
+      ],
+      [
+        38.0,
+        -1.718
+      ],
+      [
+        38.5,
+        -1.194
+      ],
+      [
+        39.0,
+        -0.85
+      ],
+      [
+        39.5,
+        -0.628
+      ],
+      [
+        40.0,
+        -0.498
+      ],
+      [
+        40.5,
+        -0.451
+      ],
+      [
+        41.0,
+        -0.45
+      ],
+      [
+        42.0,
+        -0.45
+      ],
+      [
+        42.5,
+        -0.451
+      ],
+      [
+        43.0,
+        -0.498
+      ],
+      [
+        43.5,
+        -0.627
+      ],
+      [
+        44.0,
+        -0.852
+      ],
+      [
+        44.5,
+        -1.194
+      ],
+      [
+        45.0,
+        -1.717
+      ],
+      [
+        45.5,
+        -2.684
+      ],
+      [
+        46.0,
+        -4.5
+      ],
+      [
+        55.5,
+        -4.5
+      ],
+      [
+        56.0,
+        -3.881
+      ],
+      [
+        56.5,
+        -3.292
+      ],
+      [
+        57.0,
+        -2.923
+      ],
+      [
+        57.5,
+        -2.687
+      ],
+      [
+        58.0,
+        -2.552
+      ],
+      [
+        58.5,
+        -2.501
+      ],
+      [
+        59.0,
+        -2.5
+      ],
+      [
+        75.0,
+        -2.5
+      ],
+      [
+        75.5,
+        -2.501
+      ],
+      [
+        76.0,
+        -2.552
+      ],
+      [
+        76.5,
+        -2.687
+      ],
+      [
+        77.0,
+        -2.923
+      ],
+      [
+        77.5,
+        -3.292
+      ],
+      [
+        78.0,
+        -3.881
+      ],
+      [
+        78.5,
+        -5.35
+      ],
+      [
+        92.0,
+        -5.35
+      ],
+      [
+        92.5,
+        -4.169
+      ],
+      [
+        93.0,
+        -2.987
+      ],
+      [
+        95.0,
+        1.737
+      ],
+      [
+        95.5,
+        2.919
+      ],
+      [
+        96.0,
+        4.1
+      ]
+    ]
+  },
+  "keyboard_fit": {
+    "Split": {
+      "right_pcb_top_z_mm": 6.1,
+      "xiao_usb_c_mouth_xyz_mm": [
+        14.1,
+        71.7,
+        9.1
+      ],
+      "tray_and_power_case_bottom_z_mm": 0.0,
+      "desk_z_mm": 0.0,
+      "matched_reference_feet_effective_height_mm": 0.0,
+      "keyboard_lowest_rigid_z_mm": 0.0,
+      "xiao_port_and_plug_axis_from_desk_mm": 9.1,
+      "port_axis_height_difference_mm": 0.0,
+      "housing_to_keyboard_mm": 0.65,
+      "plug_moulding_to_keyboard_mm": 0.4,
+      "unplug_offsets_mm": [
+        0.5,
+        2,
+        4,
+        8,
+        12
+      ]
+    },
+    "Folding": {
+      "right_pcb_top_z_mm": 6.1,
+      "xiao_usb_c_mouth_xyz_mm": [
+        34.15,
+        71.7,
+        9.1
+      ],
+      "tray_and_power_case_bottom_z_mm": 0.0,
+      "desk_z_mm": -2.0,
+      "matched_reference_feet_effective_height_mm": 2.0,
+      "keyboard_lowest_rigid_z_mm": -1.5,
+      "xiao_port_and_plug_axis_from_desk_mm": 11.1,
+      "port_axis_height_difference_mm": 0.0,
+      "housing_to_keyboard_mm": 0.65,
+      "plug_moulding_to_keyboard_mm": 0.4,
+      "unplug_offsets_mm": [
+        0.5,
+        2,
+        4,
+        8,
+        12
+      ],
+      "folded_angles_checked_deg": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95,
+        100,
+        105,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135,
+        140,
+        145,
+        150,
+        155,
+        160,
+        165,
+        170,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180
+      ]
+    }
+  }
+}
