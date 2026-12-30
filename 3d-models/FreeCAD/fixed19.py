@@ -627,7 +627,7 @@ def configured_fixed_mount(tray):
     return parts, hardware, fit
 
 
-def build(src, out):
+def build(src, out, right_tray_stl):
     """Use the freshly constructed split base, never a previous fixed tray."""
 
     def local(obj):
@@ -687,7 +687,7 @@ def build(src, out):
             print(name, mesh.isSolid(), mesh.CountFacets, flush=True)
             assert mesh.isSolid()
             mesh.translate(C.x, C.y, 0)
-            mesh.write(str(out / (name + ".stl")))
+            mesh.write(str(right_tray_stl if name == "Tray" else out / "Cover.stl"))
             mesh.translate(-C.x, -C.y, 0)
         mesh.write("/tmp/komoro19-" + name + ".stl")
 

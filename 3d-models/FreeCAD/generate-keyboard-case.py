@@ -16,7 +16,6 @@ import math
 import os
 import re
 import runpy
-import shutil
 import struct
 from pathlib import Path
 
@@ -1301,7 +1300,7 @@ def main():
     fixed_dir = output_dir / "fixed19"
     fixed = runpy.run_path(str(script_path.with_name("fixed19.py")))
     right_tray = generated["right"][0]
-    right_tray.Shape = fixed["build"](doc, fixed_dir)
+    right_tray.Shape = fixed["build"](doc, fixed_dir, output_dir / "right-bottom-tray.stl")
     for obj in generated["right"]:
         for prop in ("TrackballMountSlotWidth", "TrackballMountSlotDepth",
                      "TrackballMountFrontLip", "TrackballMountSlotSouthShift",
@@ -1314,11 +1313,10 @@ def main():
 
     for side, (bottom, top) in generated.items():
         for part, obj in (("bottom-tray", bottom), ("top-plate", top)):
-            path = output_dir / f"{side}-{part}.stl"
             if obj is right_tray:
-                # Reuse the validated fine mesh without a second tessellation.
-                shutil.copyfile(fixed_dir / "Tray.stl", path)
+                # The fixed mount generator already exported the validated fine mesh.
                 continue
+            path = output_dir / f"{side}-{part}.stl"
             Mesh.export([obj], str(path))
             _close_stl_roundoff(path)
         Part.export([bottom], str(output_dir / f"{side}-bottom-tray.step"))
