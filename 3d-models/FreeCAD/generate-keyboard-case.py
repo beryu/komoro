@@ -180,6 +180,10 @@ MOUNT_CENTERS = {
 }
 SPLIT_BOSS_DIAMETER = 6.4
 SPLIT_MOUNT_SHIFT = 1.9
+# Extra PCB edge clearance on the inward side of the screw bosses only.
+BOSS_PCB_CLEARANCE = 1.15
+BOSS_RELIEF_BELOW_PCB = 0.30
+MIN_MELT_POCKET_RIM = 0.20
 MELT_DIAMETER = 5.0
 SPLIT_INSERT_RECESS = 0.50
 SPLIT_PLATE_RELIEF = 0.20
@@ -588,6 +592,10 @@ def _make_side(doc, repo_root: Path, side: str):
     case_cavity_face = cavity_face
     top_z = BOTTOM_THICKNESS + PCB_THICKNESS + TOP_PLATE_GAP
     pcb_bottom_z = top_z - PCB_THICKNESS
+    boss_relief_z = pcb_bottom_z - BOSS_RELIEF_BELOW_PCB
+    boss_pcb_relief = Part.Face(_offset_wire(pcb_wire, BOSS_PCB_CLEARANCE)).extrude(
+        App.Vector(0, 0, top_z - boss_relief_z + 0.1))
+    boss_pcb_relief.translate(App.Vector(0, 0, boss_relief_z))
 
     side_group = doc.addObject("App::Part", side.capitalize())
     side_group.Label = f"{side.capitalize()} case"
@@ -847,6 +855,7 @@ def _make_side(doc, repo_root: Path, side: str):
         bottom_shape = bottom_shape.cut(Part.makeCylinder(
             MELT_DIAMETER / 2, insert_recess + 0.1,
             App.Vector(mounting_hole["cad_x"], mounting_hole["cad_y"], insert_z)))
+        bottom_shape = bottom_shape.cut(boss.common(boss_pcb_relief))
 
     # Open the magnet pockets from the PCB side, leaving 0.5 mm of floor.
     magnet_centers = (
@@ -1029,12 +1038,12 @@ def _make_side(doc, repo_root: Path, side: str):
     )
     _add_dimension_properties(top_obj)
     _check_mounts(side, mounting_holes, bottom_shape, top_shape, pcb_reference_shape,
-                  data, top_z, boss_radius, insert_recess=insert_recess,
+                  data, top_z, boss_radius, boss_pcb_relief, insert_recess=insert_recess,
                   plate_relief=plate_relief, head_recess=head_recess, head_radius=SPLIT_HEAD_RADIUS)
     return bottom_obj, top_obj
 
 
-def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
+def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, boss_pcb_relief, *,
                   insert_recess, plate_relief, head_recess, head_radius):
     # Check the actual routed PCB, plus underside socket bounding boxes.
     # B.SilkS steps inward at local y=6.0. The far lobe extends to
@@ -1064,9 +1073,15 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
         pilot = cylinder(M2_INSERT_PILOT_DIAMETER / 2, floor, top_z)
         wall = cylinder(radius, floor, insert_z).cut(pilot)
         relief = cylinder(MELT_DIAMETER / 2, insert_z, top_z)
-        assert wall.cut(tray).Volume < 1e-6
+        assert wall.cut(boss_pcb_relief).cut(tray).Volume < 1e-6
         assert cylinder(M2_INSERT_PILOT_DIAMETER / 2, 0, floor).cut(tray).Volume < 1e-6
         assert pilot.common(tray).Volume + relief.common(tray).Volume < 1e-6
+        protected_wall = cylinder(MELT_DIAMETER / 2 + MIN_MELT_POCKET_RIM,
+                                  floor, top_z).cut(pilot).cut(relief)
+        assert protected_wall.cut(tray).Volume < 1e-6, (side, x, y)
+        boss = cylinder(radius, floor, top_z)
+        finish = tray.common(boss)
+        assert finish.common(boss_pcb_relief).Volume < 1e-6, (side, x, y)
         pad = cylinder(radius, top_z, top_z + TOP_THICKNESS)
         bore = cylinder(M2_TOP_CLEARANCE_DIAMETER / 2, top_z, top_z + TOP_THICKNESS)
         if plate_relief:
@@ -1079,7 +1094,7 @@ def _check_mounts(side, holes, tray, plate, pcb, data, top_z, radius, *,
             assert counterbore.common(plate).Volume < 1e-6
             pad = pad.cut(counterbore)
         assert pad.cut(bore).cut(plate).Volume + bore.common(plate).Volume < 1e-6
-        assert cylinder(radius, insert_z, top_z).cut(relief).cut(tray).Volume < 1e-6
+        assert cylinder(radius, insert_z, top_z).cut(relief).cut(boss_pcb_relief).cut(tray).Volume < 1e-6
         expanded = cylinder(radius + RADIAL_GROWTH, floor, top_z)
         melt = cylinder(MELT_DIAMETER / 2, insert_z, insert_z + UPWARD_GROWTH)
         gaps = [expanded.distToShape(obj)[0] for obj in (pcb, sockets)]
